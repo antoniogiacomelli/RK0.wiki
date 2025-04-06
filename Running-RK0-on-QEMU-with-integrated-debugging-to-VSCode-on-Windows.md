@@ -137,8 +137,6 @@ If you wish you can use the standard `cppdbg` making sure ARM Embedded toolchain
 2. **Connect Debugger**
    - Now in VSCode press F5 and debug normally.
  
-![image](https://github.com/user-attachments/assets/4e61ee79-bdba-4f75-8abf-1680f4a96042)
-
-
+![image](https://github.com/user-attachments/assets/791f90e7-09e5-4269-81eb-f3b2fe26ea8c)
 
 

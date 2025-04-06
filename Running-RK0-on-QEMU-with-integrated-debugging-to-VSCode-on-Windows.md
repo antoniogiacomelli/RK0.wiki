@@ -61,17 +61,14 @@ Below is a description:
 
 ## SET PATH FOR ARM EMBEDDED TOOLCHAIN ON MSYS2 ENVIRONMENT
 
-1. Open MSYS2 terminal
-2. Edit ~/.bashrc:
-   ```bash
-   nano ~/.bashrc
-   ```
-3. Add ARM Toolchain to PATH:
+On MSYS2 bash edit (standard is `nano`) your ~/.bashrc adding:
+
    ```bash
    export PATH=$PATH:/c/ProgramData/chocolatey/bin
    ```
-4. Save and reload:
-   ```bash
+ Save and reload:
+
+ ```bash
    source ~/.bashrc
    ```
 

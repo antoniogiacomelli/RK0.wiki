@@ -52,8 +52,7 @@ Below is a description:
                "CHERE_INVOKING": "1"
            }
        },
-       // other profiles...
-   }
+   
    ```
 4. Set MSYS2 as default terminal:
    ```json

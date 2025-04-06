@@ -72,11 +72,18 @@ And different from Windows you can launch from the IDE, instead of two-steps (la
 
 ```
 
-To install ARM Embedded Environment:
+- To install ARM Embedded Environment:
 
 ```shell
 brew tap ArmMbed/homebrew-formulae
 brew install arm-none-eabi-gcc
 ```
+
+- qemu:
+
+```shell
+brew install qemu
+```
+
 
 > "It works on my computer."

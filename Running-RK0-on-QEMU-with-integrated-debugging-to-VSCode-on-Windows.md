@@ -33,8 +33,7 @@ Below is a description:
    choco install qemu
    ```
 
-5. **Install Visual Studio Code and Extensions**
-   - [[VS Code](https://code.visualstudio.com/)](https://code.visualstudio.com/)
+5. On VSCode install extensions:
    - C/C++ Extension
    - Cortex-Debug Extension
 
@@ -98,7 +97,7 @@ Below is a description:
        ]
    }
    ```
-If you wish you can use the standard `cppdbg` making sure ARM Embedded tool chain is on your Windows PATH environment variable
+If you wish you can use the standard `cppdbg` making sure ARM Embedded toolchain is on your Windows PATH environment variable
    ```json
 
         {

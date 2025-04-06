@@ -1,7 +1,7 @@
 # RK0 RTOS Debugging with VS Code on Windows
 
 Note:
-There are several ways to do this. I ensured that no changes to the Makefiles were needed while having an integrated environment, so I set up MSYS2 Bash as the default terminal for VSCode instead of PowerShell. 
+There are several ways to do this. I ensured that no changes to the provided Makefiles are needed, while having an integrated environment, so I set up MSYS2 Bash as the default terminal for VSCode instead of PowerShell. 
 Since I had installed the ARM EMBEDDED package on Windows using **Chocolate*y***, I exported the path to the MSYS2 environment.
 Alternatively, you could install the ARM EMBEDDED package using _pacman_ on MSYS2. 
 

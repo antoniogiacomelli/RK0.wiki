@@ -2,7 +2,7 @@
 
 Note:
 There are several ways to do this. I ensured that no changes to the Makefiles were needed by using MSYS2 Bash as the default terminal for VSCode instead of PowerShell. 
-Since I had installed the ARM EMBEDDED package on Windows using Chocolate, I exported the path to the MSYS2 environment.
+Since I had installed the ARM EMBEDDED package on Windows using Chocolate_y_, I exported the path to the MSYS2 environment.
 Alternatively, you could install the ARM EMBEDDED package using _pacman_ on MSYS2. 
 
 To be allowed to step through debugging while seeing the output window - as an actual RS232 terminal - we run `make qemu-debug` and launch VSCode to attach to GDB server.

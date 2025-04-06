@@ -45,7 +45,7 @@ On VSCode settings,
    ```json
    "terminal.integrated.profiles.windows": {
        "MSYS2 Bash": {
-           "path": "C:\\msys64\\usr\\bin\\bash.exe", // this is the default path
+           "path": "C:\\msys64\\usr\\bin\\bash.exe", // check your path
            "args": ["--login", "-i"],
            "env": {
                "MSYSTEM": "MINGW64",
@@ -67,7 +67,7 @@ Alternatively, you could install the ARM EMBEDDED package using _pacman_ on MSYS
 On MSYS2 bash edit (standard is `nano`) your `~/.bashrc` adding:
 
    ```bash
-   export PATH=$PATH:/c/ProgramData/chocolatey/bin # this is where chocolatey put it on my machine
+   export PATH=$PATH:/c/ProgramData/chocolatey/bin # check your path
    ```
  Save and reload:
 
@@ -134,3 +134,4 @@ If you wish you can use the standard `cppdbg` making sure ARM Embedded toolchain
    - Now in VSCode press F5 and debug normally.
  
 ![image](https://github.com/user-attachments/assets/4e61ee79-bdba-4f75-8abf-1680f4a96042)
+

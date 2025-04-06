@@ -12,6 +12,10 @@ Below is a description:
 
 ## TOOLS
 
+- Chocolatey for Package manager
+- ARM-Embedded toolchain
+- MSYS2/MINGW64 for a UNIX environment
+
 1. **Install Chocolatey** - Windows package manager
    ```
    Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
@@ -36,7 +40,7 @@ Below is a description:
    - C/C++ Extension
    - Cortex-Debug Extension
 
-## Configure VS Code Terminal
+## Configure VS Code Terminal as MSYS2 Bash
 
 On VSCode settings, 
 
@@ -134,4 +138,7 @@ If you wish you can use the standard `cppdbg` making sure ARM Embedded toolchain
    - Now in VSCode press F5 and debug normally.
  
 ![image](https://github.com/user-attachments/assets/4e61ee79-bdba-4f75-8abf-1680f4a96042)
+
+
+
 

@@ -39,13 +39,14 @@ Below is a description:
 
 ## Configure VS Code Terminal
 
-1. Open VS Code settings (Ctrl+,)
-2. Search for "terminal.integrated.profiles.windows"
-3. Add MSYS2 profile to settings.json:
+On VSCode settings, 
+
+1. Search for "terminal.integrated.profiles.windows"
+2. Add MSYS2 profile to settings.json:
    ```json
    "terminal.integrated.profiles.windows": {
        "MSYS2 Bash": {
-           "path": "C:\\msys64\\usr\\bin\\bash.exe",
+           "path": "C:\\msys64\\usr\\bin\\bash.exe", // this is the default path
            "args": ["--login", "-i"],
            "env": {
                "MSYSTEM": "MINGW64",
@@ -61,7 +62,7 @@ Below is a description:
 
 ## SET PATH FOR ARM EMBEDDED TOOLCHAIN ON MSYS2 ENVIRONMENT
 
-On MSYS2 bash edit (standard is `nano`) your ~/.bashrc adding:
+On MSYS2 bash edit (standard is `nano`) your `~/.bashrc` adding:
 
    ```bash
    export PATH=$PATH:/c/ProgramData/chocolatey/bin

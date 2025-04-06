@@ -67,7 +67,7 @@ Alternatively, you could install the ARM EMBEDDED package using _pacman_ on MSYS
 On MSYS2 bash edit (standard is `nano`) your `~/.bashrc` adding:
 
    ```bash
-   export PATH=$PATH:/c/ProgramData/chocolatey/bin // this is where chocolatey put it on my machine
+   export PATH=$PATH:/c/ProgramData/chocolatey/bin # this is where chocolatey put it on my machine
    ```
  Save and reload:
 

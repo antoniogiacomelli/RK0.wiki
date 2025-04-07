@@ -1,5 +1,7 @@
 # Debugging with VS Code on Windows
 
+_The building system as provided is text-based GDB. This is how you can attach it to an VSCode on Windows._
+
 Note:
 There are several ways to do this. I ensured that no changes to the provided Makefiles are needed, while having an integrated environment, so I set up MSYS2 Bash as the default terminal for VSCode instead of PowerShell. 
 

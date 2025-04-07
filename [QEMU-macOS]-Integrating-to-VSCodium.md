@@ -85,5 +85,3 @@ brew install arm-none-eabi-gcc
 brew install qemu
 ```
 
-
-> "It works on my computer."

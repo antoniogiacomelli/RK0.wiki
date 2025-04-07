@@ -1,6 +1,6 @@
 On macOS, the issue I had was that the standard debugger type `cppdbg` would not attach to GDB. The `cortex-debug` extension solved the issue —I have not investigated it. 
 
-Anyway, since you have a UNIX environment already, you just need to configure VSCodium - (VSCode must be the same)
+Anyway, since you have a UNIX environment already, you just need to configure VSCode - (I actually used VSCodium)
 And different from Windows you can launch from the IDE, instead of two-steps (launch from terminal, then attaching to gdb)
 
 > tasks.json

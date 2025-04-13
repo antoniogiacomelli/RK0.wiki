@@ -1,144 +1,164 @@
 # Debugging with VS Code on Windows
 
-_The building system as provided is text-based GDB. This is how you can attach it to VSCode on Windows._
+_The build system uses GDB in text mode by default. This guide shows how to connect VS Code to QEMU on Windows._
 
-Note:
-There are several ways to do this. I ensured that no changes to the provided Makefiles are needed, while having an integrated environment, so I set up MSYS2 Bash as the default terminal for VSCode instead of PowerShell. 
+> There are several ways to do this. This method requires no modification to the Makefiles, and provides an integrated workflow. It configures **MSYS2 Bash** as the default terminal in VS Code (instead of PowerShell).
 
+To debug and view UART output as an RS232 terminal, run `make qemu-debug` and attach VS Code to the GDB server.
 
-To be allowed to step through debugging while seeing the output window - as an actual RS232 terminal - we run `make qemu-debug` and launch VSCode to attach to GDB server.
+---
 
-Below is a description:
+## 🧰 Tools Used
 
+- [Chocolatey](https://chocolatey.org/) (Windows package manager)
+- ARM Embedded Toolchain
+- MSYS2 / MINGW64 (UNIX-like shell)
+- QEMU for ARM
+- VS Code with extensions:
+  - **C/C++**
+  - **Cortex-Debug**
 
+---
 
-## TOOLS
+## 🛠 Install Dependencies
 
-- Chocolatey for Package manager
-- ARM-Embedded toolchain
-- MSYS2/MINGW64 for a UNIX environment
+1. **Install Chocolatey**
 
-1. **Install Chocolatey** - Windows package manager
-   ```
-   Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
-   ```
+```powershell
+Set-ExecutionPolicy Bypass -Scope Process -Force; `
+[System.Net.ServicePointManager]::SecurityProtocol = `
+[System.Net.ServicePointManager]::SecurityProtocol -bor 3072; `
+iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+```
 
-2. **Install ARM Embedded Toolchain**
-   ```
-   choco install gcc-arm-embedded
-   ```
+2. **Install toolchain and QEMU**
 
-3. **Install MSYS2**
-   ```
-   choco install msys2
-   ```
+```bash
+choco install gcc-arm-embedded
+choco install msys2
+choco install qemu
+```
 
-4. **Install QEMU**
-   ```
-   choco install qemu
-   ```
+---
 
-5. On VSCode install extensions:
-   - C/C++ Extension
-   - Cortex-Debug Extension
+## ⚙️ Configure MSYS2 as the VS Code Terminal
 
-## Configure VS Code Terminal as MSYS2 Bash
+In VS Code:
 
-On VSCode settings, 
+1. Open **Settings**
+2. Search for: `terminal.integrated.profiles.windows`
+3. Edit your `settings.json`:
 
-1. Search for "terminal.integrated.profiles.windows"
-2. Add MSYS2 profile to settings.json:
-   ```json
-   "terminal.integrated.profiles.windows": {
-       "MSYS2 Bash": {
-           "path": "C:\\msys64\\usr\\bin\\bash.exe", // check your path
-           "args": ["--login", "-i"],
-           "env": {
-               "MSYSTEM": "MINGW64",
-               "CHERE_INVOKING": "1"
-           }
-       },
-   
-   ```
-4. Set MSYS2 as default terminal:
-   ```json
-   "terminal.integrated.defaultProfile.windows": "MSYS2 Bash"
-   ```
+```json
+"terminal.integrated.profiles.windows": {
+  "MSYS2 Bash": {
+    "path": "C:\\msys64\\usr\\bin\\bash.exe",
+    "args": ["--login", "-i"],
+    "env": {
+      "MSYSTEM": "MINGW64",
+      "CHERE_INVOKING": "1"
+    }
+  }
+},
+"terminal.integrated.defaultProfile.windows": "MSYS2 Bash"
+```
 
-## SET PATH FOR ARM EMBEDDED TOOLCHAIN ON MSYS2 ENVIRONMENT
+📝 Adjust the path if needed based on your MSYS2 installation.
 
-Since we had installed the ARM EMBEDDED package on Windows using **Chocolate*y***, we need to export its path to the MSYS2 environment.
-Alternatively, you could install the ARM EMBEDDED package using _pacman_ on MSYS2. 
+---
 
-On MSYS2 bash edit (standard is `nano`) your `~/.bashrc` adding:
+## 🔧 Set PATH for ARM Toolchain in MSYS2
 
-   ```bash
-   export PATH=$PATH:/c/ProgramData/chocolatey/bin # check your path
-   ```
- Save and reload:
+The Chocolatey-installed `arm-none-eabi-gcc` is outside MSYS2’s default path.
 
- ```bash
-   source ~/.bashrc
-   ```
+Edit your MSYS2 `~/.bashrc`:
 
-## Configure Debugging
+```bash
+export PATH=$PATH:/c/ProgramData/chocolatey/bin  # adjust path if needed
+```
 
-1. Create .vscode/launch.json:
-   ```json
-   {
-       "version": "0.2.0",
-       "configurations": [
-           {
-               "name": "Debug RK0 (Connect to QEMU)",
-               "type": "cortex-debug",
-               "request": "launch",
-               "servertype": "external",
-               "gdbPath": "arm-none-eabi-gdb",
-               "gdbTarget": "localhost:1234",
-               "cwd": "${workspaceRoot}",
-               "executable": "${workspaceRoot}/Build/rk0_app.elf",
-               "armToolchainPath": "C:/ProgramData/chocolatey/bin"
-           }
-       ]
-   }
-   ```
-If you wish you can use the standard `cppdbg` making sure ARM Embedded toolchain is on your Windows PATH environment variable
-   ```json
+Then reload:
 
-        {
-            "name": "Debug RK0 (cppdbg)",
-            "type": "cppdbg",
-            "request": "launch",
-            "program": "${workspaceRoot}/Build/rk0_app.elf",
-            "miDebuggerPath": "arm-none-eabi-gdb",
-            "miDebuggerServerAddress": "localhost:1234",
-            "cwd": "${workspaceRoot}",
-            "stopAtEntry": false,
-            "environment": [],
-            "MIMode": "gdb",
-            "setupCommands": [
-                {
-                    "description": "Enable pretty-printing for gdb",
-                    "text": "-enable-pretty-printing",
-                    "ignoreFailures": true
-                }
-            ]
-        }
-    
+```bash
+source ~/.bashrc
+```
 
-   ```
+---
 
-## RUNNING
+## 🐞 Configure Debugging in VS Code
+
+### Option 1: Using Cortex-Debug
+
+Create `.vscode/launch.json`:
+
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug RK0 (Connect to QEMU)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "external",
+      "gdbPath": "arm-none-eabi-gdb",
+      "gdbTarget": "localhost:1234",
+      "cwd": "${workspaceRoot}",
+      "executable": "${workspaceRoot}/Build/rk0_app.elf",
+      "armToolchainPath": "C:/ProgramData/chocolatey/bin"
+    }
+  ]
+}
+```
+
+---
+
+### Option 2: Using `cppdbg` (if preferred)
+
+```json
+{
+  "name": "Debug RK0 (cppdbg)",
+  "type": "cppdbg",
+  "request": "launch",
+  "program": "${workspaceRoot}/Build/rk0_app.elf",
+  "miDebuggerPath": "arm-none-eabi-gdb",
+  "miDebuggerServerAddress": "localhost:1234",
+  "cwd": "${workspaceRoot}",
+  "stopAtEntry": false,
+  "environment": [],
+  "MIMode": "gdb",
+  "setupCommands": [
+    {
+      "description": "Enable pretty-printing for GDB",
+      "text": "-enable-pretty-printing",
+      "ignoreFailures": true
+    }
+  ]
+}
+```
+
+---
+
+## ▶️ Running
 
 1. **Start QEMU in Debug Mode**
-   - In MSYS2 terminal:
-   ```bash
-   make qemu-debug
-   ```
 
-2. **Connect Debugger**
-   - Now in VSCode press F5 and debug normally.
- 
-![image](https://github.com/user-attachments/assets/791f90e7-09e5-4269-81eb-f3b2fe26ea8c)
+```bash
+make qemu-debug
+```
 
+2. **Launch Debugger in VS Code**
 
+Open the Run panel and press `F5`.
+
+---
+
+![UART + GDB integration](https://github.com/user-attachments/assets/791f90e7-09e5-4269-81eb-f3b2fe26ea8c)
+*VS Code attached to QEMU GDB server, UART output visible.*
+
+---
+
+## ✅ Notes
+
+- This setup avoids modifying kernel Makefiles
+- UART output appears within the GDB session, via QEMU semihosted console
+- MSYS2 simplifies integration with GNU Make for future portability

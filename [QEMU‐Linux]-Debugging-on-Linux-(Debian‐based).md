@@ -1,6 +1,6 @@
 🐧 Debugging on Linux (Debian-based)
 
-If you're on Linux, you're probably not using VS Code anyway *(bad for you)* — but here's how it would work.
+If you're on Linux, you're probably not using VS Code anyway  — but here's how it would work.
 
 ---
 
@@ -29,4 +29,3 @@ It's the same process, just with a GUI.
 
 ---
 
-_vim, vi e fui embora_

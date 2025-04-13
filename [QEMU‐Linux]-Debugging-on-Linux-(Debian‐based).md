@@ -1,8 +1,5 @@
 🐧 Debugging on Linux (Debian-based)
 
-> This setup is untested but expected to work similarly to macOS.  
-> Feedback welcome.
-
 If you're on Linux, you're probably not using VS Code anyway *(bad for you)* — but here's how it would work.
 
 ---

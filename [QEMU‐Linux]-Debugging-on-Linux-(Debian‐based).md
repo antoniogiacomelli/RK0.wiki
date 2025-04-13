@@ -1,4 +1,5 @@
-🐧 Debugging on Linux (Debian-based)
+## 🐧 Debugging on Linux (Debian-based)
+
 
 If you're on Linux, you're probably not using VS Code anyway  — but here's how it would work.
 

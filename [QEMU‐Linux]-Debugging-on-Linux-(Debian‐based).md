@@ -1,6 +1,6 @@
-🐧 Debugging on Linux (Debian-based) 
+🐧 Debugging on Linux (Debian-based)
 
-> This setup is untested but is expected to work similarly to macOS.  
+> This setup is untested but expected to work similarly to macOS.  
 > Feedback welcome.
 
 If you're on Linux, you're probably not using VS Code anyway *(bad for you)* — but here's how it would work.
@@ -11,7 +11,7 @@ If you're on Linux, you're probably not using VS Code anyway *(bad for you)* —
 
 ```bash
 sudo apt update
-sudo apt install gcc-arm-none-eabi gdb-multiarch qemu-system-arm make
+sudo apt install gcc-arm-none-eabi qemu-system-arm make
 ```
 
 ---
@@ -19,20 +19,8 @@ sudo apt install gcc-arm-none-eabi gdb-multiarch qemu-system-arm make
 ### 🧪 Terminal Debug Flow (No IDE)
 
 ```bash
-make qemu-debug
-arm-none-eabi-gdb Build/rk0_app.elf
-```
-
-Inside GDB:
-
-```gdb
-target remote :1234
-```
-
-If using `gdb-multiarch`:
-
-```gdb
-set architecture arm
+make qemu-debug    # starts QEMU and waits for GDB
+make gdb           # connects GDB to the QEMU server
 ```
 
 ---

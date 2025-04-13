@@ -1,4 +1,4 @@
-# Debugging with VS Code on Windows
+# 🟦 Debugging with VS Code on Windows
 
 _The build system uses GDB in text mode by default. This guide shows how to connect VS Code to QEMU on Windows._
 

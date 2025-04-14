@@ -93,7 +93,3 @@ brew install arm-none-eabi-gcc
 ```bash
 brew install qemu
 ```
-
----
-
-You now have an integrated debug setup using **Cortex-Debug** with **QEMU** for RK0 on macOS 

@@ -1,4 +1,4 @@
-## 👹  Debugging on macOS (VSCodium + QEMU)
+# 👹  Debugging on macOS (VSCodium + QEMU)
 
 On macOS, I encountered an issue where the standard `cppdbg` debugger type would not attach to GDB.  
 Using the `cortex-debug` extension solved the problem — I haven't investigated why.

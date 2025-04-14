@@ -18,6 +18,10 @@ sudo apt install gcc-arm-none-eabi qemu-system-arm make
 
 ```bash
 make qemu-debug    # starts QEMU and waits for GDB
+```
+Open another terminal:
+
+```bash
 make gdb           # connects GDB to the QEMU server
 ```
 

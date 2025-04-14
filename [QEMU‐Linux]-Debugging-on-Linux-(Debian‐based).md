@@ -26,7 +26,6 @@ make gdb           # connects GDB to the QEMU server
 ### 🧌 If You're Using VS Code (somehow)
 
 Use the same `launch.json` and `tasks.json` as in the macOS section.  
-It's the same process, just with a GUI.
 
 ---
 

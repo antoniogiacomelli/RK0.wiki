@@ -8,7 +8,7 @@ To debug and view UART output as an RS232 terminal, run `make qemu-debug` and at
 
 ---
 
-## 🧰 Tools Used
+## Tools Used
 
 - [Chocolatey](https://chocolatey.org/) (Windows package manager)
 - ARM Embedded Toolchain
@@ -20,7 +20,7 @@ To debug and view UART output as an RS232 terminal, run `make qemu-debug` and at
 
 ---
 
-## 🛠 Install Dependencies
+## Install Dependencies
 
 1. **Install Chocolatey**
 
@@ -41,7 +41,7 @@ choco install qemu
 
 ---
 
-## ⚙️ Configure MSYS2 as the VS Code Terminal
+## Configure MSYS2 as the VS Code Terminal
 
 In VS Code:
 
@@ -63,13 +63,13 @@ In VS Code:
 "terminal.integrated.defaultProfile.windows": "MSYS2 Bash"
 ```
 
-📝 Adjust the path if needed based on your MSYS2 installation.
+(Adjust the path if needed).
 
 ---
 
-## 🔧 Set PATH for ARM Toolchain in MSYS2
+## Set PATH for ARM Toolchain in MSYS2
 
-The Chocolatey-installed `arm-none-eabi-gcc` is outside MSYS2’s default path.
+The Chocolatey-installed `arm-none-eabi-gcc` is outside MSYS2 path.
 
 Edit your MSYS2 `~/.bashrc`:
 
@@ -85,7 +85,7 @@ source ~/.bashrc
 
 ---
 
-## 🐞 Configure Debugging in VS Code
+## Configure Debugging in VS Code
 
 ### Option 1: Using Cortex-Debug
 
@@ -138,7 +138,7 @@ Create `.vscode/launch.json`:
 
 ---
 
-## ▶️ Running
+## Running
 
 1. **Start QEMU in Debug Mode**
 

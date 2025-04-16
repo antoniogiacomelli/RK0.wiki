@@ -10,7 +10,7 @@ Unlike on Windows, you can launch QEMU directly from the IDE — no need for man
 
 ---
 
-### 🛠 `tasks.json`
+### `tasks.json`
 
 ```json
 {
@@ -54,7 +54,7 @@ Unlike on Windows, you can launch QEMU directly from the IDE — no need for man
 
 ---
 
-### 🐞 `launch.json`
+### `launch.json`
 
 ```json
 {
@@ -79,16 +79,16 @@ Unlike on Windows, you can launch QEMU directly from the IDE — no need for man
 
 ---
 
-### 📦 Installing Dependencies
+### Installing Dependencies
 
-#### 🔧 ARM Embedded Toolchain
+#### ARM Embedded Toolchain
 
 ```bash
 brew tap ArmMbed/homebrew-formulae
 brew install arm-none-eabi-gcc
 ```
 
-#### 🖥️ QEMU
+#### QEMU
 
 ```bash
 brew install qemu

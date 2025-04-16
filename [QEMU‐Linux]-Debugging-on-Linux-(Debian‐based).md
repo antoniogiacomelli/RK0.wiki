@@ -5,7 +5,7 @@ If you're on Linux, you're probably not using VS Code anyway  — but here's how
 
 ---
 
-### 🛠 Install Dependencies
+### Install Dependencies
 
 ```bash
 sudo apt update
@@ -14,7 +14,7 @@ sudo apt install gcc-arm-none-eabi qemu-system-arm make
 
 ---
 
-### 🧪 Terminal Debug Flow (No IDE)
+### Text Debug Flow
 
 ```bash
 make qemu-debug    # starts QEMU and waits for GDB
@@ -27,9 +27,7 @@ make gdb           # connects GDB to the QEMU server
 
 ---
 
-### 🧌 If You're Using VS Code (somehow)
-
-Use the same `launch.json` and `tasks.json` as in the macOS section.  
+For VSCode, `launch.json` and `tasks.json` on  macOS section might need minimal to no modification.  
 
 ---
 

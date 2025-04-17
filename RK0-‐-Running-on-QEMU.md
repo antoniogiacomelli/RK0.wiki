@@ -77,8 +77,8 @@ arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234"
 
 The kernel expects a platform-specific application under `app/<arch>/`. You may define your tasks in `application.c` and configure the kernel in:
 
-- `core/inc/kconfig.h`
-- `core/inc/kenv.h`
+- `<arch>/inc/kconfig.h`
+- `<arch>/inc/kenv.h`
 
 ## Screenshots
 

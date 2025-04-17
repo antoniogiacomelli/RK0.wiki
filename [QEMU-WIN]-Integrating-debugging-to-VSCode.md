@@ -125,10 +125,10 @@ Create `.vscode/launch.json`:
 
 ```json
 {
-  "name": "Debug RK0 (cppdbg - ARMv6M)",
+  "name": "Debug RK0 (cppdbg - ARMv7M)",
   "type": "cppdbg",
   "request": "launch",
-  "program": "${workspaceRoot}/build/armv6m/rk0_demo.elf",
+  "program": "${workspaceRoot}/build/armv7m/rk0_demo.elf",
   "miDebuggerPath": "arm-none-eabi-gdb",
   "miDebuggerServerAddress": "localhost:1234",
   "cwd": "${workspaceRoot}",
@@ -145,7 +145,7 @@ Create `.vscode/launch.json`:
 }
 ```
 
-Update the path to match your target architecture if switching to `armv7m`.
+Update the path to match your target architecture if switching to `armv6m`.
 
 ---
 

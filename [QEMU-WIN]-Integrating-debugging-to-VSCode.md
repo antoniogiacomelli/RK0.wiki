@@ -165,3 +165,6 @@ Open the Run panel and press `F5`.
 
 ![UART + GDB integration](https://github.com/user-attachments/assets/791f90e7-09e5-4269-81eb-f3b2fe26ea8c)
 *VS Code attached to QEMU GDB server, UART output visible.*
+
+
+> ⚠️ ARMv6M emulated platform is failing on some RK0 use-cases. These failures do not happen on real Cortex-M0 hardware and I still could not find a workaround.

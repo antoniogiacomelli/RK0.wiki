@@ -96,7 +96,7 @@ This will start QEMU and open a GDB server on `localhost:1234`.
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug RK0 (QEMU on macOS)",
+      "name": "Debug RK0 - ARMv7M",
       "cwd": "${workspaceFolder}",
       "executable": "${workspaceFolder}/build/armv7m/rk0_demo.elf",
       "request": "attach",

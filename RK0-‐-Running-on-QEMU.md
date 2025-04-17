@@ -7,7 +7,7 @@ A quickstart build setup for exploring the RK0 real-time kernel on emulated Cort
 - ARM GCC Toolchain (`arm-none-eabi-gcc`)
 - QEMU for ARM (`qemu-system-arm`)
 
-> This setup does not provide `newlib` syscall integration. If required, supply your own `syscalls.c`.
+> Newlib is the C Standard lib for ARM GCC; it is not within the RK0 source code.
 
 ## Target Platforms
 

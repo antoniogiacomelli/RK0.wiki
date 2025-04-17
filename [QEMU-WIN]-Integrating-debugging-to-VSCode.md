@@ -2,15 +2,15 @@
 
 _The build system uses GDB in text mode by default. This guide shows how to connect VS Code to QEMU on Windows._
 
-> There are several ways to do this. This method requires no modification to the Makefiles, and provides an integrated workflow. It configures **MSYS2 Bash** as the default terminal in VS Code (instead of PowerShell).
+> This workflow requires no modification to the Makefile. It configures **MSYS2 Bash** as the default terminal in VS Code and integrates GDB with QEMU semihosting output.
 
-To debug and view UART output as an RS232 terminal, run `make qemu-debug` and attach VS Code to the GDB server.
+To debug and view UART output as an RS232 terminal, run `make qemu-debug-<arch>` and attach VS Code to the GDB server.
 
 ---
 
 ## Tools Used
 
-- [Chocolatey](https://chocolatey.org/) (Windows package manager)
+- [[Chocolatey](https://chocolatey.org/)](https://chocolatey.org/) (Windows package manager)
 - ARM Embedded Toolchain
 - MSYS2 / MINGW64 (UNIX-like shell)
 - QEMU for ARM
@@ -63,13 +63,9 @@ In VS Code:
 "terminal.integrated.defaultProfile.windows": "MSYS2 Bash"
 ```
 
-(Adjust the path if needed).
-
 ---
 
 ## Set PATH for ARM Toolchain in MSYS2
-
-The Chocolatey-installed `arm-none-eabi-gcc` is outside MSYS2 path.
 
 Edit your MSYS2 `~/.bashrc`:
 
@@ -96,15 +92,28 @@ Create `.vscode/launch.json`:
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug RK0 (Connect to QEMU)",
+      "name": "Debug RK0 (QEMU ARMv6-M)",
       "type": "cortex-debug",
       "request": "launch",
       "servertype": "external",
       "gdbPath": "arm-none-eabi-gdb",
       "gdbTarget": "localhost:1234",
       "cwd": "${workspaceRoot}",
-      "executable": "${workspaceRoot}/Build/rk0_app.elf",
-      "armToolchainPath": "C:/ProgramData/chocolatey/bin"
+      "executable": "${workspaceRoot}/build/armv6m/rk0_demo.elf",
+      "armToolchainPath": "C:/ProgramData/chocolatey/bin",
+      "device": "Cortex-M0"
+    },
+    {
+      "name": "Debug RK0 (QEMU ARMv7-M)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "external",
+      "gdbPath": "arm-none-eabi-gdb",
+      "gdbTarget": "localhost:1234",
+      "cwd": "${workspaceRoot}",
+      "executable": "${workspaceRoot}/build/armv7m/rk0_demo.elf",
+      "armToolchainPath": "C:/ProgramData/chocolatey/bin",
+      "device": "Cortex-M3"
     }
   ]
 }
@@ -112,14 +121,14 @@ Create `.vscode/launch.json`:
 
 ---
 
-### Option 2: Using `cppdbg` (if preferred)
+### Option 2: Using `cppdbg`
 
 ```json
 {
-  "name": "Debug RK0 (cppdbg)",
+  "name": "Debug RK0 (cppdbg - ARMv6M)",
   "type": "cppdbg",
   "request": "launch",
-  "program": "${workspaceRoot}/Build/rk0_app.elf",
+  "program": "${workspaceRoot}/build/armv6m/rk0_demo.elf",
   "miDebuggerPath": "arm-none-eabi-gdb",
   "miDebuggerServerAddress": "localhost:1234",
   "cwd": "${workspaceRoot}",
@@ -136,6 +145,8 @@ Create `.vscode/launch.json`:
 }
 ```
 
+Update the path to match your target architecture if switching to `armv7m`.
+
 ---
 
 ## Running
@@ -143,7 +154,7 @@ Create `.vscode/launch.json`:
 1. **Start QEMU in Debug Mode**
 
 ```bash
-make qemu-debug
+make qemu-debug-armv6m   # or qemu-debug-armv7m
 ```
 
 2. **Launch Debugger in VS Code**
@@ -154,5 +165,3 @@ Open the Run panel and press `F5`.
 
 ![UART + GDB integration](https://github.com/user-attachments/assets/791f90e7-09e5-4269-81eb-f3b2fe26ea8c)
 *VS Code attached to QEMU GDB server, UART output visible.*
-
-

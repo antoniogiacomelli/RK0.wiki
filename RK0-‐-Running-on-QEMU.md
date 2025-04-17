@@ -1,7 +1,7 @@
 
 This page describes how to build RK0 to run on emulated Cortex-M platforms using QEMU.
 
-> ⚠️ Microbit ARMv6M emulated platform is failing on some RK0 use-cases. These failures do not happen on real Cortex-M0 hardware and I still could not find a workaround. Recommend trying Cortex-M3 build only.
+> ❌ Microbit ARMv6M emulated platform is failing. These failures *do not happen on real Cortex-M0 hardware* and I still could not find a workaround. Recommend trying Cortex-M3 build only.
 
 ## Requirements
 

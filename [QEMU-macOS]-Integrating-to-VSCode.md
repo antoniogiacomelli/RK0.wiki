@@ -121,6 +121,4 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 1. Build and start QEMU in the background using the Run Panel (⏵).
 2. Launch the **Debug** configuration — VSCodium will attach to QEMU.
 
-![UART + GDB integration](https://github.com/user-attachments/assets/791f90e7-09e5-4269-81eb-f3b2fe26ea8c)
-*VSCodium attached to QEMU GDB server, UART output visible.*
 

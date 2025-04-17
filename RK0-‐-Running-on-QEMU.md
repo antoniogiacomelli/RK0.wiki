@@ -89,6 +89,5 @@ Debugging from VSCodium:
 
 ![GDB session in VSCodium using Cortex-Debug](https://github.com/user-attachments/assets/b9074038-06b3-49ee-a693-1fe4ee3568a9)
 
-## Learn More
 
-📖 [[See the Wiki](https://github.com/antoniogiacomelli/RK0/wiki)](https://github.com/antoniogiacomelli/RK0/wiki)
+📖 See the Wiki pages that describe how integrate VSCode with QEMU+GDB for a unified debugging environment

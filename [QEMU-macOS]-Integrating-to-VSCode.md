@@ -122,3 +122,5 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 2. Launch the **Debug** configuration — VSCodium will attach to QEMU.
 
 
+
+> ⚠️ ARMv6M emulated platform is failing on some RK0 use-cases. These failures do not happen on real Cortex-M0 hardware and I still could not find a workaround.

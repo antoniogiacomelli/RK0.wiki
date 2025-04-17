@@ -114,7 +114,7 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 }
 ```
 
-> 🔁 Adjust the architecture and paths accordingly if using ARMv6-M (`armv6m`).
+> Adjust the architecture and paths accordingly if using ARMv6-M (`armv6m`).
 
 ---
 

@@ -10,7 +10,7 @@ To debug and view UART output as an RS232 terminal, run `make qemu-debug-<arch>`
 
 ## Tools Used
 
-- [[Chocolatey](https://chocolatey.org/)](https://chocolatey.org/) (Windows package manager)
+- [Chocolatey](https://chocolatey.org/) (Windows package manager)
 - ARM Embedded Toolchain
 - MSYS2 / MINGW64 (UNIX-like shell)
 - QEMU for ARM

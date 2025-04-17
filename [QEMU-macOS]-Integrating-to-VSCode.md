@@ -1,14 +1,60 @@
-# 👹  Debugging on macOS (VSCodium + QEMU)
+# 👹 Debugging with VSCodium on macOS
 
-On macOS, I encountered an issue where the standard `cppdbg` debugger type would not attach to GDB.  
-Using the `cortex-debug` extension solved the problem — I haven't investigated why.
+This guide demonstrates how to debug RK0 using **QEMU** and **VSCodium** (or **VS Code**) on macOS.
 
-Since macOS provides a UNIX environment by default, setup is straightforward.  
-I used **VSCodium**, but this also applies to standard **VS Code**.
-
-Unlike on Windows, you can launch QEMU directly from the IDE — no need for manual terminal steps.
+> Unlike Windows, macOS provides a UNIX-like shell out of the box — no extra terminal configuration required.
+> 
+> The `cortex-debug` extension is **recommended**, since `cppdbg` often fails to attach to GDB correctly.
 
 ---
+
+## Tools Used
+
+- Homebrew (package manager)
+- ARM Embedded Toolchain
+- QEMU for ARM
+- VSCodium / VS Code with extensions:
+  - **C/C++**
+  - **Cortex-Debug**
+
+---
+
+## Installing Dependencies
+
+### ARM Embedded Toolchain
+
+```bash
+brew tap ArmMbed/homebrew-formulae
+brew install arm-none-eabi-gcc
+```
+
+### QEMU
+
+```bash
+brew install qemu
+```
+
+---
+
+## Building RK0
+
+Run from the RK0 project root:
+
+```bash
+make ARCH=armv6m      # or armv7m
+```
+
+To debug:
+
+```bash
+make qemu-debug-armv6m   # or qemu-debug-armv7m
+```
+
+This will start QEMU and open a GDB server on `localhost:1234`.
+
+---
+
+## Configure VS Code / VSCodium
 
 ### `tasks.json`
 
@@ -17,19 +63,18 @@ Unlike on Windows, you can launch QEMU directly from the IDE — no need for man
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Build RK0 for Cortex-M3",
+      "label": "Build RK0 for ARMv7-M",
       "type": "shell",
-      "command": "make m3",
+      "command": "make ARCH=armv7m",
       "group": {
         "kind": "build",
         "isDefault": true
-      },
-      "problemMatcher": []
+      }
     },
     {
       "label": "Start QEMU in Debug Mode",
       "type": "shell",
-      "command": "make qemu-debug",
+      "command": "make qemu-debug-armv7m",
       "isBackground": true,
       "problemMatcher": {
         "pattern": {
@@ -37,22 +82,14 @@ Unlike on Windows, you can launch QEMU directly from the IDE — no need for man
         },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": "Starting QEMU in debug mode",
-          "endsPattern": "Connect with"
+          "beginsPattern": "Start GDB with:",
+          "endsPattern": "localhost:1234"
         }
       }
-    },
-    {
-      "label": "Clean Project",
-      "type": "shell",
-      "command": "make clean",
-      "problemMatcher": []
     }
   ]
 }
 ```
-
----
 
 ### `launch.json`
 
@@ -61,9 +98,9 @@ Unlike on Windows, you can launch QEMU directly from the IDE — no need for man
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug RK0 in QEMU",
-      "cwd": "${workspaceRoot}",
-      "executable": "${workspaceRoot}/Build/rk0_app.elf",
+      "name": "Debug RK0 (QEMU on macOS)",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/armv7m/rk0_demo.elf",
       "request": "attach",
       "type": "cortex-debug",
       "servertype": "external",
@@ -77,19 +114,15 @@ Unlike on Windows, you can launch QEMU directly from the IDE — no need for man
 }
 ```
 
+> 🔁 Adjust the architecture and paths accordingly if using ARMv6-M (`armv6m`).
+
 ---
 
-### Installing Dependencies
+## Running
 
-#### ARM Embedded Toolchain
+1. Build and start QEMU in the background using the Run Panel (⏵).
+2. Launch the **Debug** configuration — VSCodium will attach to QEMU.
 
-```bash
-brew tap ArmMbed/homebrew-formulae
-brew install arm-none-eabi-gcc
-```
+![UART + GDB integration](https://github.com/user-attachments/assets/791f90e7-09e5-4269-81eb-f3b2fe26ea8c)
+*VSCodium attached to QEMU GDB server, UART output visible.*
 
-#### QEMU
-
-```bash
-brew install qemu
-```

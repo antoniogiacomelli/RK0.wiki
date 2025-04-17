@@ -39,13 +39,13 @@ brew install qemu
 Run from the RK0 project root:
 
 ```bash
-make ARCH=armv6m      # or armv7m
+make ARCH=armv7m   
 ```
 
 To debug:
 
 ```bash
-make qemu-debug-armv6m   # or qemu-debug-armv7m
+make qemu-debug-armv7m
 ```
 
 This will start QEMU and open a GDB server on `localhost:1234`.

@@ -1,5 +1,7 @@
 
-A quickstart build setup for exploring the RK0 real-time kernel on emulated Cortex-M platforms using QEMU.
+This page describes how to build RK0 to run on emulated Cortex-M platforms using QEMU.
+
+> ⚠️ ARMv6M emulated platform is failing on some RK0 use-cases. These failures do not happen on real Cortex-M0 hardware and I still could not find a workaround. 
 
 ## Requirements
 

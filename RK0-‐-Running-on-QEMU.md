@@ -1,4 +1,3 @@
-# RK0 — Running on QEMU
 
 A quickstart build setup for exploring the RK0 real-time kernel on emulated Cortex-M platforms using QEMU.
 

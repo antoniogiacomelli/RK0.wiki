@@ -36,7 +36,7 @@ sudo apt install qemu-system-arm
 
 ![image](https://github.com/user-attachments/assets/7bba6fae-0950-4166-a65d-b59401d4cdef)
 
-And then just follow the [recipe for the json files.](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-WIN%5D-Integrating-debugging-to-VSCode/_edit#configure-debugging-in-vs-code)
+And then just follow the [recipe for the json files.](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-WIN%5D-Integrating-debugging-to-VSCode#configure-debugging-in-vs-code)
 
 
 ## Install Dependencies

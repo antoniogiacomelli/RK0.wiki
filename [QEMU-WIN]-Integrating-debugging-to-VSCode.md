@@ -25,7 +25,7 @@ To debug and view UART output as an RS232 terminal, run `make qemu-debug-<arch>`
 
 > ℹ️ You can integrate WSL to VSCode. https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
 
-> After integrated you run (assuming you are with the default Ubuntu)
+> On WSL terminal you run (assuming you are with the default Ubuntu)
 
 ```bash
 sudo apt update 
@@ -36,7 +36,7 @@ sudo apt install qemu-system-arm
 
 ![image](https://github.com/user-attachments/assets/7bba6fae-0950-4166-a65d-b59401d4cdef)
 
-And then just follow the [recipe for the json files.](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-WIN%5D-Integrating-debugging-to-VSCode#configure-debugging-in-vs-code)
+And as you started VSCode from a UNIX terminal,follow the [recipe for the json files](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode#configure-vs-code--vscodium) described for macOS.
 
 
 ## Using MSYS2/MINGW64

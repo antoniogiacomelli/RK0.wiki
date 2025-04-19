@@ -39,7 +39,7 @@ sudo apt install qemu-system-arm
 And then just follow the [recipe for the json files.](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-WIN%5D-Integrating-debugging-to-VSCode#configure-debugging-in-vs-code)
 
 
-## Install Dependencies
+## Using MSYS2/MINGW64
 
 1. **Install Chocolatey**
 

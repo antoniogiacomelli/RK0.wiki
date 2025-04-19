@@ -160,21 +160,20 @@ Create `.vscode/launch.json`:
 }
 ```
 
-Update the path to match your target architecture if switching to `armv6m`.
-
----
-
 ## Running
 
 1. **Start QEMU in Debug Mode**
 
 ```bash
-make qemu-debug-armv6m   # or qemu-debug-armv7m
+make qemu-debug
 ```
 
 2. **Launch Debugger in VS Code**
 
 Open the Run panel and press `F5`.
+
+
+PS: if using WSL you can just launch (with the .json like the one used on macOS).
 
 ---
 
@@ -183,4 +182,3 @@ Open the Run panel and press `F5`.
 
 ---
 
-> ⚠️ ARMv6M emulated platform is failing on some RK0 use-cases. These failures do not happen on real Cortex-M0 hardware and I still could not find a workaround.

@@ -45,7 +45,7 @@ make ARCH=armv7m
 To debug:
 
 ```bash
-make qemu-debug-armv7m
+make qemu-debug
 ```
 
 This will start QEMU and open a GDB server on `localhost:1234`.

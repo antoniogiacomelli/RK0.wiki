@@ -3,19 +3,18 @@
 
 ---
 
-### Install Dependencies
+### Dependencies
 
 ```bash
-sudo apt update
 sudo apt install gcc-arm-none-eabi qemu-system-arm 
 ```
 
-For Debian-based you install and use
+>For Debian-based you install and use:
+
 ```bash
 sudo apt install gdb-multiarch # not gdb-arm-none-eabi
 ```
  
-
 ---
 
 ### Text Debug Flow
@@ -27,7 +26,8 @@ make qemu-debug   # starts QEMU and waits for GDB
 Open another terminal 
 
 ```bash
-gdb-multiarch  build/armv7m/rk0_demo.elf -ex 'target remote localhost:1234' # run within the project directory
+# within the project directory
+gdb-multiarch  build/armv7m/rk0_demo.elf -ex 'target remote localhost:1234' 
 
 ```
 

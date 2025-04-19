@@ -9,7 +9,7 @@ If you're on Linux, you're probably not using VS Code anyway  — but here's how
 
 ```bash
 sudo apt update
-sudo apt install gcc-arm-none-eabi qemu-system-arm make
+sudo apt install gcc-arm-none-eabi gdb-arm-none-eabi qemu-system-arm make
 ```
 
 ---

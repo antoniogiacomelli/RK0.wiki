@@ -17,7 +17,7 @@ This configuration supports two QEMU machine models:
 
 > ❌ **DEPRECATED** Microbit ARMv6M emulated platform is failing. These failures **do not happen on real Cortex-M0 hardware**.
 
-Use `ARCH=armv6m` or `ARCH=armv7m` to select the target.
+
 
 ## File Structure
 

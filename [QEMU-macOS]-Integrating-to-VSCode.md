@@ -1,4 +1,4 @@
-# :apple: Debugging with VSCodium on macOS
+# :apple:  Debugging with VSCodium on macOS
 
 This guide demonstrates how to debug RK0 using **QEMU** and **VSCodium** (or **VS Code**) on macOS.
 

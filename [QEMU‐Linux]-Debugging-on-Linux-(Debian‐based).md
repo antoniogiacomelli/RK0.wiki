@@ -1,8 +1,6 @@
 # 🐧 Debugging on Linux (Debian-based)
 
 
-If you're on Linux, you're probably not using VS Code anyway;
-
 ---
 
 ### Install Dependencies

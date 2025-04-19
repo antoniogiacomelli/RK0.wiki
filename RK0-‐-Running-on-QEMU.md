@@ -16,7 +16,7 @@ This configuration supports two QEMU machine models:
 
 - **ARMv7-M (Cortex-M3)**: `lm3s6965evb` (TI Stellaris LM3S)
 
-> ❌ **DEPRECATED** Microbit ARMv6M emulated platform is failing. These failures **do not happen on real Cortex-M0 hardware**.
+> ❌ **DEPRECATED** micro:bit ARMv6M emulated platform is failing. These failures **do not happen on real Cortex-M0 hardware**.
 
 
 
@@ -31,12 +31,12 @@ This configuration supports two QEMU machine models:
 │       ├── inc/
 │       └── src/
 ├── arch/
-│   ├── armv6m/           # 🐰 ARMv6M port
+│   ├── armv6m/           # ARMv6M port
 │   │   ├── kernel/
 │   │   │   ├── inc/
 │   │   │   └── src/
 │   │   └── linker.ld
-│   └── armv7m/           # 🐰 ARMv7M port
+│   └── armv7m/           # ARMv7M port
 │       ├── kernel/
 │       │   ├── inc/
 │       │   └── src/

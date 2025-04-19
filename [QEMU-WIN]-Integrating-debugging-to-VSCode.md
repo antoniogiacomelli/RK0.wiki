@@ -1,5 +1,7 @@
 # 🟦 Debugging with VS Code on Windows
 
+This tutorial shows how to integrate VSCode with GDB+QEMU on Windows.
+
 ---
 
 ## Tools Used

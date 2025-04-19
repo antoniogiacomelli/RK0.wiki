@@ -6,9 +6,8 @@ This guide demonstrates how to debug RK0 using **QEMU** and **VSCodium** (or **V
 
 ---
 
-## Tools Used
+## Tools
 
-- Homebrew (package manager)
 - ARM Embedded Toolchain
 - QEMU for ARM
 - VSCodium / VS Code with extensions:

@@ -34,7 +34,7 @@ sudo apt install gcc-arm-none-eabi
 sudo apt install qemu-system-arm
 ```
 
-![image](https://github.com/user-attachments/assets/7bba6fae-0950-4166-a65d-b59401d4cdef)
+![image](https://github.com/user-attachments/assets/a4f22779-2a22-49e1-a5df-b6b9805da814)
 
 And as you started VSCode from a UNIX terminal,follow the [recipe for the json files](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode#configure-vs-code--vscodium) described for macOS.
 

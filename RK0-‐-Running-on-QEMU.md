@@ -1,3 +1,4 @@
+# :rabbit2: RK0 on QEMU
 
 This page describes how to build RK0 to run on emulated Cortex-M platforms using QEMU.
 

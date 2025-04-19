@@ -1,11 +1,5 @@
 # 🟦 Debugging with VS Code on Windows
 
-_The build system uses GDB in text mode by default. This guide shows how to connect VS Code to QEMU on Windows._
-
-> This workflow requires no modification to the Makefile. It configures **MSYS2 Bash** as the default terminal in VS Code and integrates GDB with QEMU semihosting output.
-
-To debug and view UART output as an RS232 terminal, run `make qemu-debug-<arch>` and attach VS Code to the GDB server.
-
 ---
 
 ## Tools Used

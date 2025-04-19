@@ -173,7 +173,7 @@ make qemu-debug
 Open the Run panel and press `F5`.
 
 
-PS: if using WSL you can just launch (with the .json like the one used on macOS).
+>PS: if using WSL you can just launch that VSCode will attach to GDB (with the .json like the one used on macOS).
 
 ---
 

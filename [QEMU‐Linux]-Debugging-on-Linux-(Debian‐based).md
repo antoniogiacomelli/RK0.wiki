@@ -21,7 +21,7 @@ sudo apt install arm-multiarch
 ### Text Debug Flow
 
 ```bash
-make qemu-debug-armv7m    # starts QEMU and waits for GDB
+make qemu-debug   # starts QEMU and waits for GDB
 ```
 
 Open another terminal:

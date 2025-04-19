@@ -31,11 +31,6 @@ gdb-multiarch  build/armv7m/rk0_demo.elf -ex 'target remote localhost:1234'
 
 ```
 
-
-
 ![image](https://github.com/user-attachments/assets/5ab99fbe-4adb-42b9-9ce7-2c18eb237e65)
-
-
-
 
 

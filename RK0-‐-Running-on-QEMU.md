@@ -55,16 +55,10 @@ To build and run for ARMv7-M (Cortex-M3):
 make ARCH=armv7m qemu
 ```
 
-To build and run for ARMv6-M (Cortex-M0):
-
-```bash
-make ARCH=armv6m qemu
-```
-
 To start in debug mode:
 
 ```bash
-make ARCH=armv7m qemu-debug   # or qemu-debug-armv6m
+make ARCH=armv7m qemu-debug  
 ```
 
 Then connect with GDB in a second terminal:

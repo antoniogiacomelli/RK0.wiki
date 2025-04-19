@@ -24,10 +24,10 @@ sudo apt install gdb-multiarch # not gdb-arm-none-eabi
 make qemu-debug   # starts QEMU and waits for GDB
 ```
 
-Open another terminal:
+Open another terminal 
 
 ```bash
-gdb-multiarch  build/armv7m/rk0_demo.elf -ex 'target remote localhost:1234'
+gdb-multiarch  build/armv7m/rk0_demo.elf -ex 'target remote localhost:1234' # run within the project directory
 
 ```
 

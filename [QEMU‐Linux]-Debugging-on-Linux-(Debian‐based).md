@@ -10,9 +10,9 @@ sudo apt update
 sudo apt install gcc-arm-none-eabi qemu-system-arm make
 ```
 
-For Debian-based you install
+For Debian-based you install and use
 ```bash
-sudo apt install arm-multiarch
+sudo apt install gdb-multiarch # not gdb-arm-none-eabi
 ```
  
 

@@ -10,7 +10,7 @@
 - ARM GCC Toolchain (`arm-none-eabi-gcc`)
 - QEMU for ARM (`qemu-system-arm`)
 
-> Newlib is the C Standard lib for ARM GCC; it is not within the RK0 source code.
+:information_source:  The standard C lib within ARM GCC toolchain is Newlib. It is not included with RK0 source code.
 
 ## Target Platforms
 

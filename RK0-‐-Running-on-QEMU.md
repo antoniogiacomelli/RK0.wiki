@@ -1,12 +1,10 @@
-<h1 align="left">RK0 on QEMU <img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="10%" align="left" alt="image"></h1>
+<h1 align="left">RK0 running on QEMU<img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="10%" align="left" alt="image"></h1>
 
 ---
 
-
-This page describes how to build RK0 to run on emulated Cortex-M platforms using QEMU.
+**This page describes how to run RK0 on an emulated ARMv7M CPU**
 
 ---
-
 ## Requirements
 
 - ARM GCC Toolchain (`arm-none-eabi-gcc`)

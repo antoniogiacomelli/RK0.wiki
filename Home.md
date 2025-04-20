@@ -1,7 +1,6 @@
-<h1 align="left">RK0 - The Real-Time Kernel 0 <img src="https://github.com/user-attachments/assets/b8b5693b-197e-4fd4-b51e-5865bb568447" width="7%" align="left" alt="image"></h1>
-
----
 
 
 
-This is special right here.
+<img src="https://github.com/user-attachments/assets/5baabcd7-7c85-45d5-b892-f7291a846aec" width="10%" align="center">
+
+

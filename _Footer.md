@@ -1,0 +1,1 @@
+_Copyright (C) 2025 Antonio Giacomelli | www.kernel0.org_

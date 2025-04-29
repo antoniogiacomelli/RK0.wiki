@@ -7,7 +7,13 @@
 ---
 
 ## ⚠️  QEMU 10.0 (tag 22-Apr-2025) is incompatible with the RK0 `lm3s6965evb` target  
-Use QEMU 9.2.x until further notice.
+
+- The upstream QEMU 10.0 release (tagged 22 Apr 2025) introduces M-profile/NVIC changes that crash the `lm3s6965evb` board *before your RK0 firmware even starts*.  
+
+- The fault is entirely in the new QEMU code.
+
+-  Until upstream fixes the regression, build or install **QEMU 9.2.x**.
+
 
 ## Requirements
 

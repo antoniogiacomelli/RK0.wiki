@@ -5,6 +5,10 @@
 **This page describes how to run RK0 on an emulated ARMv7M CPU**
 
 ---
+
+> ⚠️⚠️⚠️⚠️⚠️⚠️
+> **QEMU 10.0** *last release* is not functional with RK0. Use QEMU version *9.2.0*. 
+
 ## Requirements
 
 - ARM GCC Toolchain (`arm-none-eabi-gcc`)

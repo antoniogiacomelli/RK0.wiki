@@ -6,8 +6,7 @@
 
 ---
 
-> ⚠️⚠️⚠️⚠️⚠️⚠️
-> **QEMU 10.0** *last release* is not functional with RK0. Use QEMU version *9.2.0*. 
+## ⚠️ **QEMU 10.0** *last release* is not functional with RK0. Proven QEMU version is *9.2.0*.
 
 ## Requirements
 

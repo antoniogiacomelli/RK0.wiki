@@ -6,7 +6,8 @@
 
 ---
 
-## ⚠️ **QEMU 10.0** *last release* is not functional with RK0. Proven QEMU version is *9.2.0*.
+## ⚠️  QEMU 10.0 (tag 22-Apr-2025) is incompatible with the RK0 `lm3s6965evb` target  
+Use QEMU 9.2.x until further notice.
 
 ## Requirements
 

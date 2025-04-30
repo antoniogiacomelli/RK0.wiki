@@ -53,7 +53,7 @@
 │   ├── inc/
 │   └── src/
 ├── build/                # Output directory (created automatically)
-└── Makefile              # Cross-platform build system with QEMU targets
+└── Makefile              # Build system with QEMU targets
 ```
 
 ## Building and Running

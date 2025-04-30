@@ -32,10 +32,10 @@
 
 ```text
 ├── app/
-│   ├── armv6m/           # Application code for Cortex-M0
+│   ├── armv6m/           
 │   │   ├── inc/
 │   │   └── src/
-│   └── armv7m/           # Application code for Cortex-M3
+│   └── armv7m/           # Application code for QEMU target
 │       ├── inc/
 │       └── src/
 ├── arch/

@@ -23,9 +23,7 @@
 
 :information_source:  The standard C lib within ARM GCC toolchain is Newlib. It is not included with RK0 source code.
 
-## Target Platforms
-
-This configuration supports two QEMU machine models:
+## Target platform
 
 - **ARMv7-M (Cortex-M3)**: `lm3s6965evb` (TI Stellaris LM3S)
 

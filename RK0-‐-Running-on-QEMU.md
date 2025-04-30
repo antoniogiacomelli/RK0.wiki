@@ -29,9 +29,6 @@ This configuration supports two QEMU machine models:
 
 - **ARMv7-M (Cortex-M3)**: `lm3s6965evb` (TI Stellaris LM3S)
 
-> ❌ **DEPRECATED** micro:bit ARMv6M emulated platform is failing. These failures **do not happen on real Cortex-M0 hardware**.
-
-
 
 ## File Structure
 

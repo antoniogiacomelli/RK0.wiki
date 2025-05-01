@@ -31,29 +31,26 @@
 ## File Structure
 
 ```text
-├── app/
-│   ├── armv6m/           
-│   │   ├── inc/
-│   │   └── src/
-│   └── armv7m/           # Application code for QEMU target
-│       ├── inc/
-│       └── src/
 ├── arch/
 │   ├── armv6m/           # ARMv6M port
 │   │   ├── kernel/
 │   │   │   ├── inc/
 │   │   │   └── src/
-│   │   └── linker.ld
+│   │   └──app/
+│   │       ├── inc/
+│   │       └── src/
 │   └── armv7m/           # ARMv7M port
-│       ├── kernel/
-│       │   ├── inc/
-│       │   └── src/
-│       └── linker.ld
-├── core/
+│        ├──kernel/
+│        │  ├── inc/
+│        │  └── src/
+│        └──app/
+│           ├── inc/
+│           └── src/
+├── core/                # Kernel common 
 │   ├── inc/
 │   └── src/
-├── build/                # Output directory (created automatically)
-└── Makefile              # Build system with QEMU target
+├── build/               # Output directory (created automatically)
+└── Makefile             # Build system for QEMU target
 ```
 
 ## Building and Running
@@ -78,10 +75,10 @@ arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234"
 
 ## Customising the Application
 
-The kernel expects a platform-specific application under `app/<arch>/`. You may define your tasks in `application.c` and configure the kernel in:
+The kernel expects a platform-specific application under `/<arch>/app/`. You may define your tasks in `application.c` and configure the kernel in:
 
-- `<arch>/inc/kconfig.h`
-- `<arch>/inc/kenv.h`
+- `<arch>/kernel/inc/kconfig.h`
+- `<arch>/kernel/inc/kenv.h`
 
 ## Screenshots
 

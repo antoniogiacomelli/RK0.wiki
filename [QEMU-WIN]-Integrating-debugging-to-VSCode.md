@@ -22,7 +22,9 @@ This tutorial shows how to integrate VSCode with GDB+QEMU on Windows.
 
 You can integrate WSL to VSCode.
 
-In this case I recommend connecting VSCode to the WSL.
+- In this case I recommend connecting VSCode to the WSL. 
+- Install the same packages as for described for [Debian-based Linux](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU%E2%80%90Linux%5D-Debugging-on-Linux-(Debian%E2%80%90based))
+- To the json files you follow the same [setup for macOS](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode), replacing `arm-none-eabi-gdb` for `gdb-multi-arch`.
 
 ## Using MSYS2/MINGW64
 
@@ -96,24 +98,11 @@ Create `.vscode/launch.json`:
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug RK0 (QEMU ARMv6-M)",
-      "type": "cortex-debug",
-      "request": "launch",
-      "servertype": "external",
-      "gdbPath": "arm-none-eabi-gdb",
-      "gdbTarget": "localhost:1234",
-      "cwd": "${workspaceRoot}",
-      "executable": "${workspaceRoot}/build/armv6m/rk0_demo.elf",
-      "armToolchainPath": "C:/ProgramData/chocolatey/bin",
-      "device": "Cortex-M0"
-    },
-    {
       "name": "Debug RK0 (QEMU ARMv7-M)",
       "type": "cortex-debug",
       "request": "launch",
       "servertype": "external",
-      "gdbPath": "arm-none-eabi-gdb",
-      "gdbTarget": "localhost:1234",
+      "gdbPath": "arm-none-eabi-gdb", 
       "cwd": "${workspaceRoot}",
       "executable": "${workspaceRoot}/build/armv7m/rk0_demo.elf",
       "armToolchainPath": "C:/ProgramData/chocolatey/bin",

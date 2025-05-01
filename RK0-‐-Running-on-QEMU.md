@@ -49,7 +49,7 @@
 ├── core/                # Kernel common 
 │   ├── inc/
 │   └── src/
-├── build/               # Output directory (created automatically)
+├── build/               # Output directory 
 └── Makefile             # Build system for QEMU target
 ```
 

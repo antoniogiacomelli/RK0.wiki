@@ -71,7 +71,7 @@ This will start QEMU and open a GDB server on `localhost:1234`.
     {
       "label": "Start QEMU in Debug Mode",
       "type": "shell",
-      "command": "make qemu-debug-armv7m",
+      "command": "make qemu-debug",
       "isBackground": true,
       "problemMatcher": {
         "pattern": {

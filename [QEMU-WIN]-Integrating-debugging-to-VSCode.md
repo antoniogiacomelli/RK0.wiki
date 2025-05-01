@@ -24,9 +24,9 @@ You can integrate WSL to VSCode.
 
 - In this case I recommend connecting VSCode to the WSL. 
 - Install the same packages as described for [Debian-based Linux](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU%E2%80%90Linux%5D-Debugging-on-Linux-(Debian%E2%80%90based))
-- To the json files you follow the same [setup for macOS](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode), replacing `arm-none-eabi-gdb` for `gdb-multi-arch`.
+- For .json files, follow the same [setup for macOS](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode), replacing `arm-none-eabi-gdb` for `gdb-multi-arch`.
 
-
+**The following steps are for those skipping WSL:**
 
 ## Using MSYS2/MINGW64
 
@@ -151,9 +151,6 @@ make qemu-debug
 2. **Launch Debugger in VS Code**
 
 Open the Run panel and press `F5`.
-
-
->PS: if using WSL you can just launch that VSCode will attach to GDB (with the .json like the one used on macOS).
 
 ---
 

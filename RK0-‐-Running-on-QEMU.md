@@ -70,8 +70,9 @@ make ARCH=armv7m qemu-debug
 Then connect with GDB in a second terminal:
 
 ```bash
-arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234"
+arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234" # for a Debian-based OS, use `gdb-multiarch`
 ```
+
 
 ## Customising the Application
 

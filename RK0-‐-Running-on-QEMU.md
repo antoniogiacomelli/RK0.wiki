@@ -46,7 +46,7 @@
 │        └──app/
 │           ├── inc/
 │           └── src/
-├── core/                # Kernel common 
+├── core/                # System core  
 │   ├── inc/
 │   └── src/
 ├── build/               # Output directory 

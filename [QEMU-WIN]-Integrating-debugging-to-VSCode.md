@@ -26,6 +26,8 @@ You can integrate WSL to VSCode.
 - Install the same packages as described for [Debian-based Linux](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU%E2%80%90Linux%5D-Debugging-on-Linux-(Debian%E2%80%90based))
 - For .json files, follow the same [setup for macOS](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode), replacing `arm-none-eabi-gdb` for `gdb-multi-arch`.
 
+![image](https://github.com/user-attachments/assets/02c10730-ad4d-4470-a56b-d1fe9cdfa6ce)
+
 **The following steps are for those skipping WSL:**
 
 ## Using MSYS2/MINGW64

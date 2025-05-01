@@ -1,6 +1,7 @@
 # 🟦 Debugging with VS Code on Windows
 
-This tutorial shows how to integrate VSCode with GDB+QEMU on Windows.
+This tutorial shows how to integrate VSCode with GDB+QEMU on Windows. 
+
 
 ---
 
@@ -19,21 +20,9 @@ This tutorial shows how to integrate VSCode with GDB+QEMU on Windows.
 
 ## Using WSL
 
-You can integrate WSL to VSCode. https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-vscode
+You can integrate WSL to VSCode.
 
-On WSL terminal you run 
-
-```bash
-sudo apt update 
-sudo apt install make 
-sudo apt install gcc-arm-none-eabi
-sudo apt install qemu-system-arm
-```
-
-![image](https://github.com/user-attachments/assets/a4f22779-2a22-49e1-a5df-b6b9805da814)
-
-:information_source: And as you started VSCode from a UNIX terminal,follow the [recipe for the json files](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode#configure-vs-code--vscodium) described for macOS.
-
+In this case I recommend connecting VSCode to the WSL.
 
 ## Using MSYS2/MINGW64
 

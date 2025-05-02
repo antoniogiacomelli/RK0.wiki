@@ -29,9 +29,9 @@ You can integrate WSL to VSCode.
 ![image](https://github.com/user-attachments/assets/3588341c-4af5-4894-a050-9c8a6985ca4d)
 *VSCode forwarded to WSL and GDB server*
 
-## The following steps are for those skipping WSL
+## The following steps work if you do not wish to use WSL for some reason
 
-## Using MSYS2/MINGW64
+## Use MSYS2/MINGW64
 
 1. **Install Chocolatey**
 

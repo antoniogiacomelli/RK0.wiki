@@ -1,7 +1,6 @@
 <h1 align="left">RK0 running on QEMU<img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="10%" align="center" alt="image"></h1>
 
 
-
 **This page describes how to run RK0 on an emulated ARMv7M CPU**
 
 ---
@@ -31,24 +30,25 @@
 ## File Structure
 
 ```text
+
 ├── arch/
 │   ├── armv6m/           # ARMv6M port
-│   │   ├── kernel/
-│   │   │   ├── inc/
-│   │   │   └── src/
-│   │   └──app/
+│   │   └── kernel/
 │   │       ├── inc/
 │   │       └── src/
+|   |
 │   └── armv7m/           # ARMv7M port
-│        ├──kernel/
-│        │  ├── inc/
-│        │  └── src/
-│        └──app/
+│        └──kernel/
 │           ├── inc/
 │           └── src/
 ├── core/                # System core  
 │   ├── inc/
 │   └── src/
+|
+├── app/                 # Application  
+│   ├── inc/
+│   └── src/
+|
 ├── build/               # Output directory 
 └── Makefile             # Build system for QEMU target
 ```
@@ -77,7 +77,7 @@ arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234"
 
 ## Customising the Application
 
-The kernel expects a platform-specific application under `/<arch>/app/`. You may define your tasks in `application.c` and configure the kernel in:
+Include `application.h` in your `main.c` - this is where you will create the tasks and initialise the kernel. You may define your tasks in `application.c` and configure the kernel in:
 
 - `<arch>/kernel/inc/kconfig.h`
 - `<arch>/kernel/inc/kenv.h`

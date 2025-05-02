@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="https://github.com/user-attachments/assets/b357fd39-c018-4568-9435-5adfff93b065" width="30%" alt="Kabe, the RTabbit">
+  <img src="https://kernel0org.wordpress.com/wp-content/uploads/2025/04/kabestudy.png?w=300" width="30%" alt="Kabe, the RTabbit">
 </h1>
 
 <h3 align="center">Dude, where is my hardware?</h3>

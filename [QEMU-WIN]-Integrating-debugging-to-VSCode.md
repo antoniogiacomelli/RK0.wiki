@@ -22,7 +22,7 @@ This tutorial shows how to integrate VSCode with GDB+QEMU on Windows.
 
 You can integrate WSL to VSCode.
 
-- In this case I recommend connecting VSCode to the WSL. 
+- In this case, I prefer connecting VSCode to the WSL (and having the source code in the subsystem instead of accessing a /mnt/ partition in Win). 
 - Install the same packages as described for [Debian-based Linux](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU%E2%80%90Linux%5D-Debugging-on-Linux-(Debian%E2%80%90based))
 - For .json files, follow the same [setup for macOS](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode), replacing `arm-none-eabi-gdb` for `gdb-multi-arch`.
 

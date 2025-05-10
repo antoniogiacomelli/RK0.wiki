@@ -1,39 +1,40 @@
 # 🟦 Debugging with VS Code on Windows
 
+
 This tutorial shows how to integrate VSCode with GDB+QEMU on Windows. 
-
-
----
-
-## Tools Used
-
-
-- ARM Embedded Toolchain
-- MSYS2 / MINGW64 (UNIX-like shell) or WSL
-- [Chocolatey](https://chocolatey.org/) (Windows package manager, if not using WSL)
-- QEMU for ARM
-- VS Code with extensions:
-  - **C/C++**
-  - **Cortex-Debug**
 
 ---
 
 ## Using WSL
 
-You can integrate WSL to VSCode.
+The easiest way is using the WSL subsystem.
 
 - In this case, I prefer connecting VSCode to the WSL (and having the source code in the subsystem instead of accessing a /mnt/ partition in Win). 
+
 - Install the same packages as described for [Debian-based Linux](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU%E2%80%90Linux%5D-Debugging-on-Linux-(Debian%E2%80%90based))
+
 - For .json files, follow the same [setup for macOS](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode), replacing `arm-none-eabi-gdb` for `gdb-multi-arch`.
+
+- You call `code` from the WSL bash terminal. It will call the VSCode installed on your Windows:
+```bash
+antonio@winbox:~$ uname -a
+Linux winbox 5.15.167.4-microsoft-standard-WSL2 #1 SMP Tue Nov 5 00:21:55 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+antonio@winbox:~$ which code
+/mnt/c/Users/anton/AppData/Local/Programs/Microsoft VS Code/bin/code
+```
 
 ![image](https://github.com/user-attachments/assets/3588341c-4af5-4894-a050-9c8a6985ca4d)
 *VSCode forwarded to WSL and GDB server*
 
 ## The following steps work if you do not wish to use WSL for some reason
 
+To be compatible with the Makefile, these steps install a UNIX-like bash environment for Windows (MSYS2), configure it, and set MSYS2 bash as the VSCode terminal.
+
 ## Use MSYS2/MINGW64
 
 1. **Install Chocolatey**
+
+At a _Win PowerShell_:
 
 ```powershell
 Set-ExecutionPolicy Bypass -Scope Process -Force; `

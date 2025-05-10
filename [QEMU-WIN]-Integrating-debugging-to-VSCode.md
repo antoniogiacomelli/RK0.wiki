@@ -95,6 +95,9 @@ source ~/.bashrc
 
 ## Configure Debugging in VS Code
 
+_Install the extensions `cortex-debug` and `C/C++`._
+
+
 ### Option 1: Using Cortex-Debug
 
 Create `.vscode/launch.json`:

@@ -2,7 +2,7 @@
 
 This page describes how to debug RK0 using **QEMU** and **VSCodium** (or **VS Code***) on macOS. 
 
-> The `cortex-debug` extension was needed; `cppdbg` fails to attach to GDB/LLGDB. 
+> The `cortex-debug` extension was needed; `cppdbg` fails to attach to GDB/LLDB. 
 
 ---
 

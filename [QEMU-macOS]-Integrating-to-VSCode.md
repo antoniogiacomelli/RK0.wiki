@@ -2,18 +2,6 @@
 
 This page describes how to debug RK0 using **QEMU** and **VSCodium** (or **VS Code***) on macOS. 
 
-> The `cortex-debug` extension was needed; `cppdbg` fails to attach to GDB/LLDB. 
-
----
-
-## Tools
-
-- ARM Embedded Toolchain
-- QEMU for ARM
-- VSCodium / VS Code with extensions:
-  - **C/C++**
-  - **Cortex-Debug**
-
 ---
 
 ## Installing Dependencies
@@ -88,6 +76,9 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 ```
 
 ### `launch.json`
+
+> PS: On macOS, the `cppdbg` debugger type often fails to attach to GDB/LLDB. I use the `cortex-debug` only. I can't say if using pure VSCode (and not VSCodium as I do) would solve the issue.
+
 
 ```json
 {

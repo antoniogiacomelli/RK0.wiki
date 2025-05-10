@@ -15,7 +15,7 @@ The easiest way is using the WSL subsystem.
 
 - For .json files, follow the same [setup for macOS](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode), replacing `arm-none-eabi-gdb` for `gdb-multi-arch`.
 
-- You call `code` from the WSL bash terminal. It will call the VSCode installed on your Windows:
+- You call `code` from the WSL bash terminal. It will dispatch the VSCode installed on your Windows:
 ```bash
 antonio@winbox:~$ uname -a
 Linux winbox 5.15.167.4-microsoft-standard-WSL2 #1 SMP Tue Nov 5 00:21:55 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux

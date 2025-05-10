@@ -21,7 +21,6 @@ This page describes how to debug RK0 using **QEMU** and **VSCodium** (or **VS Co
 ### ARM Embedded Toolchain
 
 ```bash
-brew tap ArmMbed/homebrew-formulae
 brew install arm-none-eabi-gcc
 ```
 

@@ -107,6 +107,6 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 ## Running
 
 1. Build and start QEMU in the background using the Run Panel.
-2. Launch the **Debug** configuration — VSCodium will attach to QEMU.
+2. Launch the **Debug** configuration — VSCodium will attach to GDB server.
 
 ![image](https://github.com/user-attachments/assets/bdfa7187-cb4e-4dd4-a64e-27ad0684bd2c)

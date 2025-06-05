@@ -72,14 +72,6 @@ arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234"
 # for a Debian-based OS, use `gdb-multiarch`
 ```
 
-
-## Customising the Application
-
-Include `application.h` in your `main.c` - this is where you will create the tasks and initialise the kernel. You may define your tasks in `application.c` and configure the kernel in:
-
-- `<arch>/kernel/inc/kconfig.h`
-- `<arch>/kernel/inc/kenv.h`
-
 ## Screenshots
 
 Here’s RK0 running on QEMU, showing UART output via GDB semihosting (QEMU 9.2.0 / macOS 15.2):

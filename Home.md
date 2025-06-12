@@ -51,7 +51,7 @@ do { \
 int main(void)
 {
 
- /* setup the hardware platform */
+ /* setup the hardware platform, this is using the HAL provided by the platform */
   HAL_Init();
   SystemClock_Config();
   MX_GPIO_Init();

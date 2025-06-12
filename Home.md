@@ -99,10 +99,12 @@ RK_SEMA       binSema;
 
 VOID kApplicationInit(VOID)
 {
-    /* parms: task handle address, task entry function, arguments, task name, stack address, stack size, priority, preemptible/non-preemptible */	
+    /* parms: task handle address, task entry function, arguments, task name, stack address, stack size, 
+       priority, preemptible/non-preemptible */	
     kassert(!kCreateTask(&task1Handle, Task1, RK_NO_ARGS, "Task1", stack1, STACKSIZE, 1, RK_PREEMPT));
     kassert(!kCreateTask(&task2Handle, Task2, RK_NO_ARGS, "Task2", stack2, STACKSIZE, 2, RK_PREEMPT));
     kassert(!kCreateTask(&task3Handle, Task3, RK_NO_ARGS, "Task3", stack3, STACKSIZE, 3, RK_PREEMPT));
+
    /* initialise a binary semaphore as full */
     kassert(!kSemaBinInit(&binSema, 1));
 }
@@ -126,7 +128,6 @@ VOID Task2(VOID *args)
      /*middle prio task code */   
    }
 }
-
 
 VOID Task3(VOID *args)
 {

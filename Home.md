@@ -89,13 +89,13 @@ K_DECLARE_TASK(task1Handle, Task1, stack1, STACKSIZE)
 K_DECLARE_TASK(task2Handle, Task2, stack2, STACKSIZE)
 K_DECLARE_TASK(task3Handle, Task3, stack3, STACKSIZE)
 
-/* Declare kernel objects here */
+/* Other kernel objects */
 
 RK_SEMA       binSema;
 
 
-/* This function is mandatory: you create the tasks whose data had been declared by the macro */
-/* And initialise any kernel objects */
+/* This function is mandatory: you create the tasks whose data were declared by the macro on the top of the file, */
+/* and initialise other kernel objects */
 
 VOID kApplicationInit(VOID)
 {

@@ -33,8 +33,11 @@ The `core/` and `arch/` folders are not intended to be changed.
 UART_HandleTypeDef huart2; /* BSP type for UART */
 
 
-/* this is a helper setting the SystemTick for 1ms. Very important to have SVCall priority effectively higher than
-SysTick and PendSV. PendSV is preferable lower than SysTick, can be equal - but never higher */
+/* 
+  This is a helper setting mandatory interrupts. Systick is set @ 1ms period. 
+- SVCall priority should be higher than SysTick and PendSV. 
+- PendSV is preferable lower than SysTick, could be equal - but never higher 
+*/
 
 #define RK_CORE_INIT() \
 do { \
@@ -134,4 +137,4 @@ VOID Task3(VOID *args)
      /*lowest prio task code */   
    }
 }
-
+```

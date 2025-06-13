@@ -76,11 +76,11 @@ arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234"
 
 Here’s RK0 running on QEMU, showing UART output via GDB semihosting (QEMU 9.2.0 / macOS 15.2):
 
-![UART output shown in GDB TUI mode](https://github.com/user-attachments/assets/9059c565-80ba-4829-9a45-683f4a7312c2)
+![UART output shown in GDB TUI mode](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos2-1.png)
 
 Debugging from VSCodium:
 
-![GDB session in VSCodium using Cortex-Debug](https://github.com/user-attachments/assets/b9074038-06b3-49ee-a693-1fe4ee3568a9)
+![GDB session in VSCodium using Cortex-Debug](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
 
 
 📖 See the Wiki pages that describe how integrate VSCode with QEMU+GDB for a unified debugging environment

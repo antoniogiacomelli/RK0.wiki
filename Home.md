@@ -1,6 +1,6 @@
 # About _RK0_
 
-Today, many real-time kernels for constrained embedded devices promise ambitious features: sophisticated abstractions, comprehensive security features, and extensive portability—often within extremely tight resource constraints. While these approaches have their merits in certain contexts, they can inadvertently introduce complexity, overhead, and hidden challenges.
+Today, many real-time kernels for constrained embedded devices promise ambitious features: sophisticated abstractions, comprehensive security features, and extensive portability—often within extremely tight resource constraints. While these approaches have their merits in certain contexts, the hidden complexity is overlooked.
 
 Designed explicitly for constrained embedded scenarios, _RK0_ deliberately avoids real-time anti-patterns associated with unnecessary complexity.
 

@@ -8,7 +8,7 @@ Nowadays, real-time kernels for constrained embedded goes like this...
 RK0 is self-conscious - _ridiculously_ embedded, just beyond bare metal. From day 0, its design targets deterministic behaviour, simple contracts, and non-opaque services. _RK0_ fits embedded constrained devices as we know them. It satisfies those fueled by the craft, who enjoy dialling in, feeling they have the _system_ under control. 
 
 
-On times that 8-layer abstractions and device-trees on a ~32KB RAM device are regarded as "revolutionary" -- contradicting what we formerly knew as _real-time anti-patterns_ -- _RK0_ is proudly old-fashioned. 
+On times that 8-layer abstractions and device-trees on a ~32KB RAM device are labeled as "revolutionary" - despite being _real-time anti-patterns_ - _RK0_ is proudly old-fashioned. 
 
 
 

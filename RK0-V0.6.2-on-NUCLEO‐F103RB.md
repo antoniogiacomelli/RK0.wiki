@@ -20,9 +20,9 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 
   * Already covered on the QEMU wiki
 
-> Note I am using the OpenOCD flasher, but the firmware in the debug pod was replaced by *JLink*. 
-> I highly recommend you do that as it Segger JLink provides better debugging capabilities than the ST-Link.
-> You can find out how to do that here: https://www.segger.com/products/debug-probes/j-link/models/other-j-links/st-link-on-board/
+> Note the Makefile assumes the firmware in the debug pod is *JLink*. 
+> Segger JLink provides better debugging capabilities than the ST-Link.
+> You can find out how to update your firmware here: https://www.segger.com/products/debug-probes/j-link/models/other-j-links/st-link-on-board/
 
 ### OpenOCD
 

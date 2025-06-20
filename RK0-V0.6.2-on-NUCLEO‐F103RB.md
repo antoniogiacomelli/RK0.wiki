@@ -1,4 +1,3 @@
-# RK0 V0.6.2 on NUCLEO-F103RB
 
 ## Building system
 

@@ -3,12 +3,12 @@
 
 RK0 does work in real hardware and has been tested in several boards based on ARMV6/7M. These boards include, but are not limited to:
 
-- STM32F0 Discovery (Cortex-M0)
+- STM32F0Discovery (Cortex-M0)
 - Nucleo STM32F030R8 (Cortex-M0)
 - Nucleo STM32G071RB (Cortex-M0+)
 - Nucleo STM32F401RB (Cortex-M4F)
-- Nucleo STM32F407ZI (Cortex-M7)
-- Arduine DUE with Atmel SAM32X8E (Cortex-M3)
+- Nucleo STM32F767ZI (Cortex-M7)
+- Arduino DUE with (Atmel/Microchip SAM32X8ECortex-M3)
 
 ### Here you can find a building system for an STM32F013RB (Cortex M3). The source code includes the STM32 HAL and a Makefile.
 
@@ -109,6 +109,9 @@ The demo application is the one depicting one of the most advanced _RK0_ feature
 ![image](https://kernel0.org/wp-content/uploads/2025/06/prioinvstm32f103rb.png)
 
 
-  
+## Using STM32CubeIDE from back to back
 
+You can simply avoid any quirks from dealing with makefiles and deal with the quirks of an IDE, there are benefits and drawbacks. 
+In this [link](https://kernel0.org/deploying-rk0-v0-4-0-on-a-real-board-nucleo-f030r8/) you find a very detailed tutorial to integrate RK0 to a NUCLEOF30R8 using STM32CubeIDE on Windows (but it is the same thing for Linux and macOS).
+Note it is not the most current version; while there might be some differences on the file tree, the most important aspects remain.
 

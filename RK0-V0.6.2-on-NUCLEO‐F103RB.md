@@ -12,7 +12,7 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 
 ## Building system for an STM32F103RB (Cortex M3) 
 
-[Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/rk0_nuf103rb.zip)
+📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/rk0_nuf103rb.zip)
 
 ### Setup
 
@@ -116,5 +116,5 @@ You can simply avoid any quirks from dealing with makefiles and deal with the qu
 
 In this [link](https://kernel0.org/deploying-rk0-on-a-stm32f030r8/) you find a very detailed tutorial for deploying RK0 to a NUCLEOF030R8 using STM32CubeIDE on Windows (it is the same thing for Linux and macOS).
 
-Note that it is an older RK0 version. While there are differences in the file tree and the API, the most important aspects for deploying RK0 on any NUCLEO BOARD using the CubeIDE remains.
+Note that it is an older RK0 version. While there are differences in the file tree and the API, the most important aspects for deploying RK0 on any Nucleo Board using the CubeIDE remains.
 

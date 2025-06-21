@@ -10,7 +10,7 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 - Nucleo STM32F767ZI (Cortex-M7)
 - Arduino DUE with (Atmel/Microchip SAM32X8ECortex-M3)
 
-### Here you can find a building system for an STM32F013RB (Cortex M3). The source code includes the STM32 HAL and a Makefile.
+### Here you can find a building system for an STM32F103RB (Cortex M3). The source code includes the STM32 HAL and a Makefile.
 
 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/rk0_nuf103rb.zip)
 

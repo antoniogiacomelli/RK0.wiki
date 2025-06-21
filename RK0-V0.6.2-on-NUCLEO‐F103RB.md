@@ -26,7 +26,7 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 
 ### OpenOCD
 
-  * Linux:
+  * Linux (Debian-based):
 
 ```bash
 sudo apt install openocd
@@ -40,7 +40,7 @@ brew install openocd # or open-ocd
 
   * Windows
     
-_Use WSL or MSYS2_.
+_Use WSL (apt) or MSYS2 (pacman)_.
 
 
 

@@ -11,7 +11,7 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 
 ## Building system for an STM32F103RB (Cortex M3) 
 
-📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/rk0_nuf103rb.zip)
+📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/rk0_nuf103rb-2.zip)
 
 ### Setup
 

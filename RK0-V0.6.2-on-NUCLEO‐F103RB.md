@@ -111,7 +111,7 @@ The demo application is the one depicting one of the most advanced _RK0_ feature
 
 ## Using STM32CubeIDE from back to back
 
-You can simply avoid any quirks from dealing with makefiles and deal with the quirks of an IDE, there are benefits and drawbacks. 
-In this [link](https://kernel0.org/deploying-rk0-v0-4-0-on-a-real-board-nucleo-f030r8/) you find a very detailed tutorial to integrate RK0 to a NUCLEOF30R8 using STM32CubeIDE on Windows (but it is the same thing for Linux and macOS).
-Note it is not the most current version; while there might be some differences on the file tree, the most important aspects remain.
+You can simply avoid any quirks from dealing with makefiles and deal with the quirks of an EclipseIDE, there are benefits and drawbacks. It facilitates debugging and configuration.
+In this [link](https://kernel0.org/deploying-rk0-v0-4-0-on-a-real-board-nucleo-f030r8/) you find a very detailed tutorial to integrate RK0 to a NUCLEOF030R8 using STM32CubeIDE on Windows (it is the same thing for Linux and macOS).
+Note it is not the most current RK0 version; while there might be some differences on the file tree, the most important aspects for dealing with the tool applies.
 

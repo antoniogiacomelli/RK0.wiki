@@ -116,5 +116,5 @@ You can simply avoid any quirks from dealing with makefiles and deal with the qu
 
 In this [link](https://kernel0.org/deploying-rk0-v0-4-0-on-a-real-board-nucleo-f030r8/) you find a very detailed tutorial to integrate RK0 to a NUCLEOF030R8 using STM32CubeIDE on Windows (it is the same thing for Linux and macOS).
 
-Note that it is an older RK0 version. While there are differences in the file tree and the API, the most important aspects for using the tool apply for deploying RK0 on any NUCLEO BOARD using the IDE.
+Note that it is an older RK0 version. While there are differences in the file tree and the API, the most important aspects for deploying RK0 on any NUCLEO BOARD using the CubeIDE remains.
 

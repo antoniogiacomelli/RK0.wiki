@@ -26,6 +26,8 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 
 ### OpenOCD
 
+*Open On-Chip Debugger* is used to _flash_ the image on the chip.
+
   * Linux (Debian-based):
 
 ```bash

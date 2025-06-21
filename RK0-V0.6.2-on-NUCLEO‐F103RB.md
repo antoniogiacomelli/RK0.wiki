@@ -4,7 +4,6 @@
 RK0 does work in real hardware and has been tested in several boards based on ARMv6/7M, some of them:
 
 - STM32F0Discovery (Cortex-M0)
-- Nucleo STM32F030R8 (Cortex-M0)
 - Nucleo STM32G071RB (Cortex-M0+)
 - Nucleo STM32F401RB (Cortex-M4F)
 - Nucleo STM32F767ZI (Cortex-M7)

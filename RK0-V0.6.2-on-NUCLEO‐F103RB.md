@@ -108,11 +108,13 @@ The demo application is the one depicting one of the most advanced _RK0_ feature
 
 ![image](https://kernel0.org/wp-content/uploads/2025/06/prioinvstm32f103rb.png)
 
+_For the record, the extensive use of printf adds code and stack overhead. Nevertheless, I kept the STM32HAL entirely so you can use as a platform. So, the image is quite fat. Anyway, when building, the makefile prints the size of the objects, and you will see _RK0_ itself still keeps the announced footprint (core features compiled for RELEASE!)._
 
 ## Using STM32CubeIDE from back to back
 
 You can simply avoid any quirks from dealing with makefiles and deal with the quirks of an EclipseIDE, there are benefits and drawbacks. It facilitates debugging and configuration.
-In this [link](https://kernel0.org/deploying-rk0-v0-4-0-on-a-real-board-nucleo-f030r8/) you find a very detailed tutorial to integrate RK0 to a NUCLEOF030R8 using STM32CubeIDE on Windows (it is the same thing for Linux and macOS).
-Note it is not the most current RK0 version; while there are differences on the file tree and the API, the most important aspects for dealing with the tool applies, and for any NUCLEO BOARD.
 
-_For the record, the extensive use of printf adds code and stack overhead. Nevertheless, I kept the STM32HAL entirely so you can use as a platform. So, the image is quite fat. Anyway, when building, the makefile prints the size of the objects, and you will see _RK0_ itself still keeps the announced footprint (core features compiled for RELEASE!)._
+In this [link](https://kernel0.org/deploying-rk0-v0-4-0-on-a-real-board-nucleo-f030r8/) you find a very detailed tutorial to integrate RK0 to a NUCLEOF030R8 using STM32CubeIDE on Windows (it is the same thing for Linux and macOS).
+
+Note that it is an older RK0 version. While there are differences in the file tree and the API, the most important aspects for using the tool apply for deploying RK0 on any NUCLEO BOARD using the IDE.
+

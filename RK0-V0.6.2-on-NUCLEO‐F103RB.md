@@ -106,7 +106,7 @@ shutdown command invoked
 
 ### The Demo Application
 
-The demo application is the one demonstrating one of the most advanced _RK0_ features that is the ability to handle priority inversion within nested locks.
+The demo application demonstrates one of the nicest _RK0_ features that is the ability to handle priority inversion within nested locks.
 
 ![image](https://kernel0.org/wp-content/uploads/2025/06/prioinvstm32f103rb.png)
 

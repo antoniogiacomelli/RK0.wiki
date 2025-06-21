@@ -5,7 +5,7 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 
 - STM32F0 Discovery (Cortex-M0)
 - Nucleo STM32F030R8 (Cortex-M0)
-- Nucleo STM32FG071RB (Cortex-M0+)
+- Nucleo STM32G071RB (Cortex-M0+)
 - Nucleo STM32F401RB (Cortex-M4F)
 - Nucleo STM32F407ZI (Cortex-M7)
 - Arduine DUE with Atmel SAM32X8E (Cortex-M3)

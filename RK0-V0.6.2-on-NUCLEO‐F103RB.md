@@ -3,13 +3,13 @@
 
 RK0 does work in real hardware and has been tested in several boards based on ARMv6/7M, some of them:
 
-- STM32F0Discovery (Cortex-M0)
-- Nucleo STM32G071RB (Cortex-M0+)
-- Nucleo STM32F401RE (Cortex-M4F)
-- Nucleo STM32F767ZI (Cortex-M7)
+- STM32F0 Discovery (Cortex-M0)
+- Nucleo-G071RB (Cortex-M0+)
+- Nucleo-F401RE (Cortex-M4F)
+- Nucleo-F767ZI (Cortex-M7)
 - Arduino DUE (Cortex-M3)
 
-## Building system for an STM32F103RB (Cortex M3) 
+## Building system for an Nucleo-F103RB (CM3) 
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/rk0_nuf103rb-2.zip)
 
@@ -111,7 +111,7 @@ The demo application demonstrates one of the nicest _RK0_ features that is the a
 
 ## Using STM32CubeIDE from back to back
 
-In this [link](https://kernel0.org/deploying-rk0-on-a-stm32f030r8/) you find a very detailed tutorial for deploying RK0 on a NUCLEOF030R8 using STM32CubeIDE on Windows (it is the same thing for Linux and macOS).
+In this [link](https://kernel0.org/deploying-rk0-on-a-stm32f030r8/) you find a very detailed tutorial for deploying RK0 on a Nucleo-F030R8 (CM0) using STM32CubeIDE on Windows (it is the same thing for Linux and macOS).
 
 Note that it is not updated to the current RK0 version. While there are differences in the file tree and the API, the most important aspects for deploying RK0 on any Nucleo Board using the CubeIDE remains. 
 

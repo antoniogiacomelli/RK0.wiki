@@ -109,8 +109,6 @@ The demo application demonstrates one of the nicest _RK0_ features that is the a
 
 ![image](https://kernel0.org/wp-content/uploads/2025/06/prioinvstm32f103rb.png)
 
-_For the record, the extensive use of printf adds code and stack overhead. Nevertheless, I kept the STM32HAL entirely so you can use as a platform. So, the image is quite fat. Anyway, when building, the makefile prints the size of the objects, and you will see _RK0_ itself still keeps the announced footprint (core features compiled for RELEASE!)._
-
 ## Using STM32CubeIDE from back to back
 
 In this [link](https://kernel0.org/deploying-rk0-on-a-stm32f030r8/) you find a very detailed tutorial for deploying RK0 on a NUCLEOF030R8 using STM32CubeIDE on Windows (it is the same thing for Linux and macOS).

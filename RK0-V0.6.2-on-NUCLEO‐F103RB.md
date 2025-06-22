@@ -9,7 +9,7 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 - Nucleo-F767ZI (Cortex-M7)
 - Arduino DUE (Cortex-M3)
 
-## Building system for an Nucleo-F103RB (CM3) 
+## Building system for a Nucleo-F103RB (CM3) 
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/rk0_nuf103rb-2.zip)
 

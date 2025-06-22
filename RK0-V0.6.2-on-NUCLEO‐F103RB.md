@@ -109,11 +109,5 @@ The demo application demonstrates one of the nicest _RK0_ features that is the a
 
 ![image](https://kernel0.org/wp-content/uploads/2025/06/prioinvstm32f103rb.png)
 
-## Using STM32CubeIDE from back to back
-
-In this [link](https://kernel0.org/deploying-rk0-on-a-stm32f030r8/) you find a very detailed tutorial for deploying RK0 on a Nucleo-F030R8 (CM0) using STM32CubeIDE on Windows (it is the same thing for Linux and macOS).
-
-Note that it is not updated to the current RK0 version. While there are differences in the file tree and the API, the most important aspects for deploying RK0 on any Nucleo Board using the CubeIDE remains. 
-
 
 

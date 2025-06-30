@@ -103,12 +103,6 @@ verified 12996 bytes in 0.203253s (62.441 KiB/s)
 shutdown command invoked
 ```
 
-### The Demo Application
-
-The demo application demonstrates one of the nicest _RK0_ features that is the ability to handle priority inversion within nested locks.
-
-![image](https://kernel0.org/wp-content/uploads/2025/06/prioinvstm32f103rb.png)
-
 ## Nucleo-F030R8 with STM32CubeIDE
 
 [This tutorial](https://kernel0.org/deploying-rk0-on-a-stm32f030r8/) describes how to deploy RK0 on a Nucleo board using the STM32CubeIDE flow. While its a former version with different API and file tree, the steps remain valid for any STM board + CubeIDE.

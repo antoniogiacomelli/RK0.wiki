@@ -13,6 +13,8 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/rk0_nuf103rb-2.zip)
 
+> Note the version in the package is V0.6.2. You can easily update to the current version by replacing files.
+
 ### Setup
 
 * ARM Embedded Toolchain

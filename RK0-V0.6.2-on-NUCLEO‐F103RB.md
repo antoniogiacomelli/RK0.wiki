@@ -107,6 +107,6 @@ shutdown command invoked
 
 ## Nucleo-F030R8 with STM32CubeIDE
 
-[This tutorial](https://kernel0.org/deploying-rk0-on-a-stm32f030r8/) describes how to deploy RK0 on a Nucleo board using the STM32CubeIDE flow. While its a former version with different API and file tree, the steps remain valid for any STM board + CubeIDE.
+[This tutorial](https://kernel0.org/deploying-rk0-on-a-stm32f030r8/) describes how to deploy RK0 on a Nucleo-F030R8 (CM0) using the STM32CubeIDE flow. While it is a former version with a different API and file tree, the steps remain valid for any STM board + CubeIDE.
 
 

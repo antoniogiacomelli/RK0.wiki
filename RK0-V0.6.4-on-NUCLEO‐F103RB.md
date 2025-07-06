@@ -12,7 +12,7 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 
 ## Building system for a Nucleo-F103RB (CM3) 
 
-📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/07/rk0_nuf103rb.zip)
+📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/07/rk0_nuf103rb-1.zip)
 
 
 ### Setup

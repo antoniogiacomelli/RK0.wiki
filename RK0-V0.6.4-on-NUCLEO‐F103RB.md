@@ -105,4 +105,6 @@ verified 12996 bytes in 0.203253s (62.441 KiB/s)
 shutdown command invoked
 ```
 
+![image](https://github.com/user-attachments/assets/aeb1519c-5615-477b-90e4-ec90af7d9c40)
+
 

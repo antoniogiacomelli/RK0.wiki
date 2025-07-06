@@ -4,6 +4,7 @@
 RK0 does work in real hardware and has been tested in several boards based on ARMv6/7M, some of them:
 
 - STM32F0 Discovery (Cortex-M0)
+- Nucleo-F030R8 (Cortex-M0)
 - Nucleo-G071RB (Cortex-M0+)
 - Nucleo-F401RE (Cortex-M4F)
 - Nucleo-F767ZI (Cortex-M7)
@@ -11,9 +12,8 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 
 ## Building system for a Nucleo-F103RB (CM3) 
 
-📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/rk0_nuf103rb-2.zip)
+📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/07/rk0_nuf103rb.zip)
 
-> Note the version in the package is V0.6.2. You can easily update to the current version by replacing files.
 
 ### Setup
 
@@ -104,9 +104,5 @@ verified 12996 bytes in 0.203253s (62.441 KiB/s)
 
 shutdown command invoked
 ```
-
-## Nucleo-F030R8 with STM32CubeIDE
-
-[This tutorial](https://kernel0.org/deploying-rk0-on-a-stm32f030r8/) describes how to deploy RK0 on a Nucleo-F030R8 (CM0) using the STM32CubeIDE flow. While it is a former version with a different API and file tree, the steps remain valid for any STM board + CubeIDE.
 
 

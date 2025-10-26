@@ -6,9 +6,17 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 - STM32F0 Discovery (Cortex-M0)
 - Nucleo-F030R8 (Cortex-M0)
 - Nucleo-G071RB (Cortex-M0+)
+- Nucleo-F103RB (Cortex-M3)
 - Nucleo-F401RE (Cortex-M4F)
 - Nucleo-F767ZI (Cortex-M7)
 - Arduino DUE (Cortex-M3)
+
+
+## STM32Cube IDE Project
+
+This is a exported project of RK0 integrated to a Nucleo F401-RE board
+
+📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/rk0_080_f401re_cube.zip)
 
 ## Building system for a Nucleo-F103RB (CM3) 
 

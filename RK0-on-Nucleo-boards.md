@@ -21,7 +21,7 @@ The debugger configuration is assuming a debug pod updated to SEGGER J-LINK firm
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/rk0_080_f401re_cube.zip)
 
 
-<img width="1043" height="1042" alt="image" src="https://github.com/user-attachments/assets/4c196d0c-2257-4bf6-8d64-f40f2ac4bee2" />
+<img width="1506" height="967" alt="image" src="https://github.com/user-attachments/assets/e444fb72-cd40-4e57-866e-ccbd9f75ac96" />
 
 
 ## RK0 v0.6.4 Building system for a Nucleo-F103RB (CM3) 

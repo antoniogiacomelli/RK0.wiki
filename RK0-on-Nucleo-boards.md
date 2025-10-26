@@ -1,5 +1,4 @@
-
-## Building system
+# Prototyping boards
 
 RK0 does work in real hardware and has been tested in several boards based on ARMv6/7M, some of them:
 
@@ -12,12 +11,17 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 - Arduino DUE (Cortex-M3)
 
 
-## STM32Cube IDE Project (RK0 latest version)
+## STM32Cube IDE Project for Nucleo-F401RE (CM4F / RK0 v0.8.0-dev)
 
-This is a STM32CubeIDE exported project of RK0 integrated to a Nucleo F401RE board.
-You might only need to import the project using the STM32CubeIDE (Win/Linux/macOS).
+This is a STM32CubeIDE exported project of _RK0 v0.8.0-dev_ integrated to a _Nucleo F401RE_ board.
+You might only need to import the project using the [STM32CubeIDE](https://www.st.com/en/development-tools/stm32cubeide.html) (Win/Linux/macOS).
+
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/rk0_080_f401re_cube.zip)
+
+
+<img width="1043" height="1042" alt="image" src="https://github.com/user-attachments/assets/4c196d0c-2257-4bf6-8d64-f40f2ac4bee2" />
+
 
 ## RK0 v0.6.4 Building system for a Nucleo-F103RB (CM3) 
 

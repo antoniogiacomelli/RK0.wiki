@@ -27,6 +27,7 @@ The debugger configuration is assuming a debug pod updated to SEGGER J-LINK firm
 ## RK0 v0.6.4 Building system for a Nucleo-F103RB (CM3) 
 
 This is an independent building system (not attached to any IDE) for RK0 v0.6.4 (older version) on a Nucleo F103RB.
+You can use this file-tree to update for the latest RK0 version.
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/07/rk0_nuf103rb-1.zip)
 

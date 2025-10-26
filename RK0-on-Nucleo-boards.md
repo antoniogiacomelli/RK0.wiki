@@ -16,6 +16,7 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 This is a STM32CubeIDE exported project of _RK0 v0.8.0-dev_ integrated to a _Nucleo F401RE_ board.
 You might only need to import the project using the [STM32CubeIDE](https://www.st.com/en/development-tools/stm32cubeide.html) (Win/Linux/macOS).
 
+The debugger configuration is assuming a debug pod updated to SEGGER J-LINK firmware. If not the case, just reconfigure the Debug Launch.
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/rk0_080_f401re_cube.zip)
 

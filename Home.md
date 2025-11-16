@@ -4,4 +4,4 @@
 
 * Sections explaining QEMU building system and its integration to VSCode on macOS, Windows and Linux are available on the Wiki links.
 
-* Projects for Nucleo boards can be downloaded: an STM32CubeIDE project and a building system that is not attached to any specific IDE.
+* Nucleo boards: an STM32CubeIDE project and a building system that is not attached to any specific IDE, are available for download.

@@ -1,4 +1,3 @@
-# About
 
 _RK0_ is built for MCU-based control systems where deterministic behaviour is critical. Determinism and clear semantics are core design guidelines. 
 

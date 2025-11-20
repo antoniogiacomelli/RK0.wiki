@@ -14,7 +14,7 @@ _RK0_ is built for MCU-based control systems where deterministic behaviour is cr
 
 - Fixed-size memory pools avoid fragmentation and unpredictable memory latency. 
 
-- Timers are optimised for precision and low overhead.
+- Timers (delay, periodic, bounded waiting and callout) are optimised for precision and low-overhead (O(1)).
 
 
 

@@ -3,11 +3,11 @@
 
 _RK0_ is built for MCU-based control systems where deterministic behaviour is critical. Determinism and clear semantics are core design guidelines. 
 
-- It supports two complementary programming models on the top of a O(1) priority-based preemptive scheduling:
+* It supports two complementary programming models on the top of a O(1) priority-based preemptive scheduling:
 
-* *  Shared-memory (procedural) – the classic model: tasks synchronise via semaphores, event flags and condition variables to share data and coordinate execution. he kernel implements fully transitive priority inheritance on mutex. 
+  * Shared-memory (procedural) – the classic model: tasks synchronise via semaphores, event flags and condition variables to share data and coordinate execution. he kernel implements fully transitive priority inheritance on mutex. 
 
-* *  Message-passing – tasks exchange data through message queues, ports, and mailboxes, sending fixed-size messages between 'isolated' contexts. Ports leverage priority boosting/demotion for a client-server model. 
+  * Message-passing – tasks exchange data through message queues, ports, and mailboxes, sending fixed-size messages between 'isolated' contexts. Ports leverage priority boosting/demotion for a client-server model. 
 
 
 - The Most-Recent Message Protocol is a 1-to-many, purpose-built message passing mechanism to avoid stale data on control-loops.

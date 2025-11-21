@@ -1,9 +1,9 @@
 
 # RK0 Wiki
 
-_RK0_ is built for MCU-based control systems where deterministic behaviour is critical. Determinism and clear semantics are core design guidelines. 
+_RK0_ is built for MCU-based control systems where deterministic behaviour is critical. Determinism and clear semantics are core design guidelines. It provides an O(1) preemptive, priority-based scheduler.
 
-* It supports two complementary programming models on the top of a O(1) priority-based preemptive scheduling:
+* Two complementary programming models are supported:
 
   * Shared-memory (procedural) – the classic model: tasks synchronise via semaphores, event flags and condition variables to share data and coordinate execution. he kernel implements fully transitive priority inheritance on mutex. 
 

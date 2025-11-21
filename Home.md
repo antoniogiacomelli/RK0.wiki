@@ -20,7 +20,7 @@ _RK0_ is built for MCU-based control systems where deterministic behaviour is cr
 
 *** 
 
-* The examples provided within this repo and/or projects for Nucleo boards along with the [Docbook](https://antoniogiacomelli.github.io/RK0/) provide enough guidance on creating tasks and initialising the kernel. The configuration is on the file `kconfig.h` and is self-documented. API is on `kapi.h` and is also self-documented. 
+* A comprehensive [Docbook](https://antoniogiacomelli.github.io/RK0/) along with the examples within this repo and/or projects for Nucleo boards provide enough guidance for kernel usage. 
 
 * Sections explaining QEMU building system and its integration to VSCode on macOS, Windows and Linux are available on the Wiki links.
 

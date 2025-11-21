@@ -5,7 +5,7 @@ _RK0_ is built for MCU-based control systems where deterministic behaviour is cr
 
 * Two complementary programming models are supported:
 
-  * Shared-memory (procedural) – the classic model: tasks synchronise via semaphores, event flags and condition variables to share data and coordinate execution. he kernel implements fully transitive priority inheritance on mutex. 
+  * Shared-memory (procedural) – the classic model: tasks synchronise via semaphores, event flags and condition variables to share data and coordinate execution. Mutexes support fully transitive priority inheritance. 
 
   * Message-passing – tasks exchange data through message queues, ports, and mailboxes, sending fixed-size messages between 'isolated' contexts. Ports leverage priority boosting/demotion for a client-server model. 
 

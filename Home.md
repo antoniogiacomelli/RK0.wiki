@@ -7,7 +7,7 @@ _RK0_ is built for MCU-based control systems where deterministic behaviour is cr
 
   * Shared-memory (procedural) – the classic model: tasks synchronise via semaphores, event flags and condition variables to share data and coordinate execution. Mutexes support fully transitive priority inheritance. 
 
-  * Message-passing – tasks exchange data through message queues, ports, and mailboxes, sending fixed-size messages between 'isolated' contexts. Ports leverage priority boosting/demotion for a client-server model. 
+  * Message-passing – tasks exchange data through message queues, ports, and mailboxes, between 'isolated' contexts. Ports leverage priority boosting/demotion for a client-server model. 
 
 
 - The Most-Recent Message Protocol is a 1-to-many, purpose-built message passing mechanism to avoid stale data on control-loops.

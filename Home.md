@@ -31,12 +31,11 @@ _RK0_ is built for MCU-based control systems where deterministic behaviour is cr
 
 ***
 
-### More info
-
+### More help?
 
 * Sections explaining QEMU building system and its integration to VSCode on macOS, Windows and Linux are available on the Wiki links.
 
-* A comprehensive [Docbook](https://antoniogiacomelli.github.io/RK0/) explains the kernel mechanisms, design rationale and usage examples.
+* A comprehensive [Docbook](https://antoniogiacomelli.github.io/RK0/) explains kernel mechanisms (including the design rationale) and usage examples.
 
-* Complete design (QEMU and Nucleo boards) are available and are useful to understand how structure your code.
+* Complete application code for QEMU (on this repo) and Nucleo boards (on a wiki page) and are useful for understanding how to structure your code.
 

@@ -9,7 +9,7 @@ _RK0_ is designed for MCU-based control systems where deterministic behaviour is
 
    * Shared-memory (procedural) – tasks synchronise using semaphores/mutexes, event flags, and condition variables to share data and coordinate execution. Remarkably, mutexes support fully transitive priority inheritance.
 
-   * Message-passing – tasks exchange data through message queues, ports, and mailboxes, operating within ‘isolated’ contexts.
+   * Message-passing – tasks exchange data through message queues or ports.
 
        * Message queues are flexible, offering blocking or non-blocking, first or last-message semantics, and, along with scheduler policy, are a natural fit for event-based design patterns (e.g., the actor model).
 

@@ -1,18 +1,23 @@
 
 # RK0 Wiki
 
-_RK0_ is built for MCU-based control systems where deterministic behaviour is critical. Determinism and clear semantics are core design guidelines. It provides an O(1) preemptive, priority-based scheduler.
+_RK0_ is built for MCU-based control systems where deterministic behaviour is critical. Determinism and clear semantics are core design guidelines. 
 
-* Two complementary programming models are supported:
+* It provides an O(1) preemptive priority-based scheduler. The `choose-next` algorithm takes ~4 cycles on ARMv7m and ~11 cycles on ARMv6M. 
 
-  * Shared-memory (procedural) – the classic model: tasks synchronise via semaphores, event flags and condition variables to share data and coordinate execution. Mutexes support fully transitive priority inheritance. 
+* The kernel mechanisms allows for two complementary programming paradigms:
 
-  * Message-passing – tasks exchange data through message queues, ports, and mailboxes, between 'isolated' contexts. Ports leverage priority boosting/demotion for a client-server model. 
+   *  Shared-memory (procedural) – tasks synchronise via semaphores/mutexes, event flags and condition variables to share data and coordinate execution. Remarkably, mutexes support fully transitive priority inheritance. 
 
+   *   Message-passing – tasks exchange data through message queues, ports, and mailboxes, between 'isolated' contexts. 
 
-- The Most-Recent Message Protocol is a 1-to-many, purpose-built message passing mechanism to avoid stale data on control-loops.
+       * Message Queues are flexible providing blocking or non-blocking, first or last-message semantics, and along with the scheduler policy suits event-based design patterns (e.g., the actor model).
+   
+       * Ports leverage priority boosting/demotion for synchronous client-server model. 
 
-- Fixed-size memory pools avoid fragmentation and unpredictable memory latency. 
+- The Most-Recent Message Protocol is a 1-to-many, purpose-built message-passing mechanism for control-loops.
+
+- Well-proven fixed-size Memory Allocator avoids fragmentation and unpredictable memory latency (O(1)). 
 
 - Timers (delay, periodic, bounded waiting and callout) are optimised for precision and low-overhead (O(1)).
 

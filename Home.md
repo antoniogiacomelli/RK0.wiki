@@ -31,8 +31,14 @@ _RK0_ is built for MCU-based control systems where deterministic behaviour is cr
 
 ***
 
-* A comprehensive [Docbook](https://antoniogiacomelli.github.io/RK0/) along with the examples within this repo and/or projects for Nucleo boards provide enough guidance for kernel usage. 
+### More info
+
 
 * Sections explaining QEMU building system and its integration to VSCode on macOS, Windows and Linux are available on the Wiki links.
 
 * Nucleo boards: an STM32CubeIDE project and a building system that is not attached to any specific IDE, are available for download.
+
+* A comprehensive [Docbook](https://antoniogiacomelli.github.io/RK0/) explains the kernel mechanisms, design rationale and usage examples.
+
+* Full application examples (either for QEMU or for Nucleo boards) provide enough information on how to structure the file tree, `main()` function and the application.
+

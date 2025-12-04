@@ -20,7 +20,7 @@ _RK0_ is built for MCU-based control systems where deterministic behaviour is cr
 
 ## Configuring the kernel
 
-- `core\kconfig.h` has defines to enable/disable features and other crucial configurations. 
+- `core/kconfig.h` has defines to enable/disable features and other crucial configurations. 
 
 - It is a must that the number of tasks in your application matches the number defined in `RK_CONF_N_USRTASKS`, as well as the lowest effective priority task number (the highest number) matches what is defined in `RK_CONF_MIN_PRIO` (maximum priority is 31).
 

@@ -11,7 +11,7 @@ _RK0_ is designed for MCU-based control systems where deterministic behaviour is
 
    * Message-passing – tasks exchange data through message queues, ports, and mailboxes, operating within ‘isolated’ contexts.
 
-       * Message queues are flexible, offering blocking or non-blocking, first or last-message semantics, and complementing the scheduler policy to suit event-based design patterns (e.g., the actor model).
+       * Message queues are flexible, offering blocking or non-blocking, first or last-message semantics, and, along with scheduler policy, are a natural fit for event-based design patterns (e.g., the actor model).
 
        * Ports utilise priority boosting/demotion for synchronous client-server patterns.
 

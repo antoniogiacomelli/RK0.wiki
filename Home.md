@@ -38,5 +38,5 @@ _RK0_ is built for MCU-based control systems where deterministic behaviour is cr
 
 * A comprehensive [Docbook](https://antoniogiacomelli.github.io/RK0/) explains the kernel mechanisms, design rationale and usage examples.
 
-* Complete designs (QEMU and Nucleo boards) are available and are useful to understand how structure your code.
+* Complete design (QEMU and Nucleo boards) are available and are useful to understand how structure your code.
 

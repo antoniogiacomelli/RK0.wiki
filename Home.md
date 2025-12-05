@@ -1,26 +1,6 @@
 
 # RK0 Wiki
 
-_RK0_ is designed for MCU-based control systems demanding real-time correctness. Determinism by construction and clear semantics are core design principles.
-
-* It implements an O(1) preemptive priority-based scheduler aligned with Rate-Monotonic Scheduling.
- 
-* The kernel mechanisms support two complementary programming paradigms:
-
-   * _Shared variables:_ Semaphores, Mutexes, Task's Event Flags and Condition Variables are used to coordinate Tasks execution and communication. Remarkably, Mutexes support fully transitive priority inheritance.
-
-   * _Message-passing:_ coordination and data exchange is performed altogether via Message Queues (Mailboxes) and Ports.
-Message queues are flexible, offering blocking or non-blocking, first or last-message semantics, plus ownership. 
-Ports are server endpoints for synchronous client-server, and handle priority inversion.
-        The Most-Recent Message Protocol is a higher-level, 1-to-many mechanism, purpose-built for control loops: it guarantees data freshness and integrity.
-
-- A well-proven fixed-size Memory Allocator ensures efficient memory management, avoiding fragmentation and providing predictable memory latency (O(1)).
-
-- Timers (sleep delays, bounded waiting, and callouts) are optimised for precision and low overhead (O(1)).
-
-- Features are modular (self-contained) and composable. 
-
-***
 
 ## Configuring the kernel
 

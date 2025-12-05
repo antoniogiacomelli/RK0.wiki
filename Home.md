@@ -101,3 +101,10 @@ needed core interrupts */
 * Complete application code for QEMU (on this repo) and Nucleo boards (on a wiki page) are useful for understanding how to structure your code.
 
 * [www.kernel0.org/blog](www.kernel0.org/blog)
+
+***
+
+
+
+ 
+

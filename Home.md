@@ -20,7 +20,9 @@
 
 /* Declare kernel objects */
 
-/* Tasks: manually or using the macro _declare_, task function name, stack buffer (RK_STACK) and size (words)  */
+/* Tasks: manually or using the macro _declare_, task function name, 
+stack buffer (RK_STACK) and size (words)  */
+
 RK_DECLARE(t1Handle, Task1, task1StackBuf, TASK1_STACKSIZ)
 
 /* Other objects (mem allocator, msg queues, semaphores, etc.) 

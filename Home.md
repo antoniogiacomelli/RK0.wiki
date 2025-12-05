@@ -41,8 +41,8 @@ VOID ApplicationInit(VOID)
 
 }
 
-/* all declared objects must be visible for the unit that 
-task functions are defined an*/
+/* all declared objects must be visible for the unit which 
+ task functions are defined */
 
 VOID Task1(VOID* args)
 {

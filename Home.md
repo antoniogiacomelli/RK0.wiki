@@ -7,10 +7,9 @@ _RK0_ is designed for MCU-based control systems demanding real-time correctness.
  
 * The kernel mechanisms support two complementary programming paradigms:
 
-   * Shared-memory: applications use semaphores, mutexes, task flags, or condition variables to coordinate execution and communication. Remarkably, mutexes support fully transitive priority inheritance.
+   * Shared-memory: Semaphores, Mutexes, Task Notification and Condition Variables are used to coordinate Tasks execution and communication. Remarkably, mutexes support fully transitive priority inheritance.
 
-   * Message-passing – coordination and data exchange is performed altogether via Message Queues (Mailboxes) and Ports.
-
+   * Message-passing: coordination and data exchange is performed altogether via Message Queues (Mailboxes) and Ports.
        * Message queues are flexible, offering blocking or non-blocking, first or last-message semantics, plus ownership. 
        * Ports are server endpoints for synchronous client-server, and handle priority inversion.
        * The Most-Recent Message Protocol is a higher-level, 1-to-many mechanism, purpose-built for control loops: it guarantees data freshness and integrity.

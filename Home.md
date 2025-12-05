@@ -1,7 +1,7 @@
 
 # RK0 Wiki
 
-## General application pattern
+## General application structure
 
 **In `app\application.h`**
 

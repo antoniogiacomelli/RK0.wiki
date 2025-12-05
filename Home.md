@@ -10,6 +10,8 @@
 
 /* custom includes, what is shared with main.c, for instance */
 
+```
+
 **In `app\application.c`**
 
 ```C

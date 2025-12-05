@@ -29,7 +29,7 @@ and backing storage they need
 
 RK_OBJ_TYPE objInstance;
 
-myAppType_t memPartition[N_BLOCKS] __K_ALIGN(4);
+myAppType_t typeMemPool[N_BLOCKS] __K_ALIGN(4);
 
 
 /* Mandatory  */

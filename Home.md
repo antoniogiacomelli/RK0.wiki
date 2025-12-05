@@ -3,23 +3,21 @@
 
 _RK0_ is designed for MCU-based control systems where deterministic behaviour is crucial. Determinism and clear semantics are core design principles.
 
-* It offers an O(1) preemptive priority-based scheduler. The `choose-next` algorithm takes approximately 4 cycles on ARMv7m and 11 cycles on ARMv6M.
-
+* It offers an O(1) preemptive priority-based scheduler. T
 * The kernel mechanisms support two complementary programming paradigms:
 
    * Shared-memory (procedural) – tasks synchronise using semaphores/mutexes, event flags, and condition variables to share data and coordinate execution. Remarkably, mutexes support fully transitive priority inheritance.
 
    * Message-passing – tasks exchange data through message queues or ports.
 
-       * Message queues are flexible, offering blocking or non-blocking, first or last-message semantics, and, along with scheduler policy, are a natural fit for event-based design patterns (e.g., the actor model).
-
-       * Ports utilise priority boosting/demotion for synchronous client-server patterns.
+       * Message queues are flexible, offering blocking or non-blocking, first or last-message semantics, ownership. Because of the scheduler policy, message passing in RK0 is a natural fit for event-based design patterns (e.g., the actor model).
+       * Ports are server endpoints for synchronous client-server, and handle priority inversion.
 
 - The Most-Recent Message Protocol is a purpose-built 1-to-many message-passing mechanism for control loops.
 
 - A well-proven fixed-size Memory Allocator ensures efficient memory management, avoiding fragmentation and providing predictable memory latency (O(1)).
 
-- Timers (delay, periodic, bounded waiting, and callout) are optimised for precision and low overhead (O(1)).
+- Timers (sleep delays, bounded waiting, and callouts) are optimised for precision and low overhead (O(1)).
 
 ***
 

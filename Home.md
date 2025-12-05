@@ -37,7 +37,7 @@ VOID ApplicationInit(VOID)
 
 }
 
-/* tasks handles must be visible for the compilation unit task functions are declared */
+/* tasks handles must be visible for the compilation unit task functions are defined */
 
 VOID Task1(VOID* args)
 {

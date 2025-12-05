@@ -4,6 +4,7 @@
 ## General application pattern
 
 **In application.h**
+
 ```C
 #include <kapi.h>
 

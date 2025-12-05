@@ -1,6 +1,80 @@
 
 # RK0 Wiki
 
+## General application pattern
+
+**In application.h**
+```C
+#include <kapi.h>
+
+/* custom includes, what is shared with main.c, for instance */
+
+**In `app\application.c`**
+
+```C
+#include <application.h>
+
+
+/* Declare kernel objects */
+
+
+/* Tasks: manually or using the macro _declare_ variables for task handle,
+stack storage name and size in words  */
+
+RK_DECLARE(t1Handle, Task1, task1StackBuf, TASK1_STACKSIZ)
+
+/* Other objects (mem allocator, msg queues, semaphores, etc.) 
+and backing storage they need
+*/
+
+RK_OBJ_TYPE objInstance;
+
+
+/* Mandatory  */
+VOID ApplicationInit(VOID)
+{
+   /* create/initialise tasks and other kernel objects */
+
+}
+
+/* tasks handles must be visible for the compilation unit task functions are declared */
+
+VOID Task1(VOID* args)
+{
+   K_UNUSE(args);
+
+   while(1)
+
+   {
+      /* code */
+   }
+}
+
+```
+**In main.c**
+
+```C
+/* bsp, hal */
+#include <board.h>
+#include <application.h>
+
+
+/* initialise hardware-dependent code (i/o, nvm, file system, etc) */
+
+    kCoreInit(); /* minimal core config: systick settings and 
+needed core interrupts */
+
+    kInit(); /* initialise kernel and launch scheduler */
+
+    while(1)
+    {
+       /* suggested */
+       kErrHandler(RK_FAULT_APP_CRASH);
+      
+    }
+
+}
+```
 
 ## Configuring the kernel
 
@@ -14,11 +88,9 @@
 
 ***
 
-### More help?
 
 * Sections explaining the QEMU building system and its integration to VSCode on macOS, Windows, and Linux are available on the Wiki links.
 
 * A comprehensive [Docbook](https://antoniogiacomelli.github.io/RK0/) explains kernel mechanisms (including the design rationale) and usage examples.
 
 * Complete application code for QEMU (on this repo) and Nucleo boards (on a wiki page) are useful for understanding how to structure your code.
-

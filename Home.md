@@ -3,7 +3,7 @@
 
 ## General application pattern
 
-**In application.h**
+**In `app\application.h**`
 
 ```C
 #include <kapi.h>

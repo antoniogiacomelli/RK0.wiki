@@ -7,18 +7,19 @@ _RK0_ is designed for MCU-based control systems demanding real-time correctness.
  
 * The kernel mechanisms support two complementary programming paradigms:
 
-   * Shared-memory (procedural) – tasks synchronise using semaphores/mutexes, event flags, and condition variables to share data and coordinate execution. Remarkably, mutexes support fully transitive priority inheritance.
+   * Shared-memory: applications use semaphores, mutexes, task flags, or condition variables to coordinate execution and communication. Remarkably, mutexes support fully transitive priority inheritance.
 
-   * Message-passing – tasks exchange data through message queues or ports.
+   * Message-passing – coordination and data exchange is performed altogether via Message Queues (Mailboxes) and Ports.
 
-       * Message queues are flexible, offering blocking or non-blocking, first or last-message semantics, ownership. Because of the scheduler policy, message passing in RK0 is a natural fit for event-based design patterns (e.g., the actor model).
+       * Message queues are flexible, offering blocking or non-blocking, first or last-message semantics, plus ownership. 
        * Ports are server endpoints for synchronous client-server, and handle priority inversion.
-
-- The Most-Recent Message Protocol is a higher-level, 1-to-many mechanism, purpose-built for control loops: it guarantees data freshness and integrity.
+       * The Most-Recent Message Protocol is a higher-level, 1-to-many mechanism, purpose-built for control loops: it guarantees data freshness and integrity.
 
 - A well-proven fixed-size Memory Allocator ensures efficient memory management, avoiding fragmentation and providing predictable memory latency (O(1)).
 
 - Timers (sleep delays, bounded waiting, and callouts) are optimised for precision and low overhead (O(1)).
+
+- Features are modular (self-contained) and composable. 
 
 ***
 

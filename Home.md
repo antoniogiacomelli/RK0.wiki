@@ -109,7 +109,7 @@ needed core interrupts */
 
 * A comprehensive [Docbook](https://antoniogiacomelli.github.io/RK0/) explains kernel mechanisms (including the design rationale) and usage examples.
 
-* Besides the QEMU build (on this repo), there are builds for Nucleo boards (on a wiki page) - one that does not assume any IDE, and a complete project for STM32CubeIDE - that can guide on how structure the design.
+* Besides the QEMU build (on this repository), there are builds for Nucleo boards (on a wiki page). One of these builds doesn’t assume any IDE, and there’s a project for STM32CubeIDE. These can guide you on how to structure your design.
 
 * Currently the kernel only compiles with ARM-GCC and needs the CMSIS-GCC interface (found in `core\inc\cmsis_gcc.h`).
 

@@ -31,7 +31,7 @@
 RK_DECLARE(t1Handle, Task1, task1StackBuf, TASK1_STACKSIZ)
 
 /* Other objects (mem allocator, msg queues, semaphores, etc.) 
-and backing storage they need
+and any backing storage they need
 */
 
 RK_OBJ_TYPE objInstance;
@@ -43,10 +43,11 @@ myAppType_t typeMemPool[N_BLOCKS] __K_ALIGN(4);
 VOID ApplicationInit(VOID)
 {
    /* create/initialise tasks and other kernel objects */
+   /* see kapi.h */
 
 }
 
-/* all declared objects must be visible for the unit which 
+/* all task objects must be visible for the unit which 
  task functions are defined */
 
 VOID Task1(VOID* args)
@@ -56,7 +57,8 @@ VOID Task1(VOID* args)
    while(1)
 
    {
-      /* code */
+      /* task will run until preempted by a higher priority task, 
+         blocking or yielding */
    }
 }
 

@@ -60,14 +60,14 @@ RK_OBJ_TYPE objInstance;
 myAppType_t typeMemPool[N_BLOCKS] K_ALIGN(4);
 
 
-/* Mandatory  */
+/* Mandatory function: initialise tasks and other objects  */
 VOID ApplicationInit(VOID)
 {
-   /* create/initialise tasks and other kernel objects */
-   /* see kapi.h */
+   /* initialise tasks and other kernel objects */
    /* low-level scheduler will start when this function returns */
    /* use assertions for init calls */
-
+   /* see kapi.h */
+   
 }
 
 /* Define Tasks */

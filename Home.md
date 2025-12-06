@@ -116,9 +116,5 @@ needed core interrupts */
 
 * [www.kernel0.org/blog](www.kernel0.org/blog)
 
-***
 
-
-
- 
 

@@ -28,7 +28,7 @@
 - size (words) (UINT)
  */
 
-RK_DECLARE(t1Handle, Task1, task1StackBuf, TASK1_STACKSIZ)
+RK_DECLARE(t1Handle, Task1, task1StackBuf, TASK1_STACKSIZ) /* RK_ prefixed macros do not need a trailing ';' */
 
 /* Other objects (mem allocator, msg queues, semaphores, etc.) 
 and any backing storage they need

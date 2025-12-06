@@ -45,7 +45,7 @@ VOID ApplicationInit(VOID)
 {
    /* create/initialise tasks and other kernel objects */
    /* see kapi.h */
-   /* low-level scheduler will start upon returning this function */
+   /* low-level scheduler will start when this function returns */
    /* use assertions for init calls */
 
 }

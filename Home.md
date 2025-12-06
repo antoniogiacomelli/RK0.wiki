@@ -108,7 +108,7 @@ needed core interrupts */
 
 * A comprehensive [Docbook](https://antoniogiacomelli.github.io/RK0/) explains kernel mechanisms (including the design rationale) and usage examples.
 
-* Complete application code for QEMU (on this repo) and Nucleo boards (on a wiki page) are useful for understanding how to structure your code.
+* Besides the QEMU build (on this repo), there are builds for Nucleo boards (on a wiki page) - one that does not assume any IDE, and a complete project for STM32CubeIDE - that can guide on how structure the design.
 
 * [www.kernel0.org/blog](www.kernel0.org/blog)
 

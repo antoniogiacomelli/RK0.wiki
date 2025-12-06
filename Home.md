@@ -36,7 +36,9 @@
 #include <application.h>
 
 
-/* Declare kernel objects */
+/*** Declare kernel objects ***/
+
+/* -- Tasks: */
 
 /* this convenience macro */
 RK_DECLARE(t1Handle, Task1, task1StackBuf, 128) 
@@ -49,7 +51,7 @@ RK_DECLARE(t1Handle, Task1, task1StackBuf, 128)
 
 /* RK_ prefixed macros don’t require a trailing ‘;’ */
 
-/* Other objects (mem allocator, msg queues, semaphores, etc.) 
+/* -- Other objects: e.g., mem allocator, mesg queues, semaphores, etc.,
 and any backing storage they need
 */
 
@@ -67,6 +69,8 @@ VOID ApplicationInit(VOID)
    /* use assertions for init calls */
 
 }
+
+/* Define Tasks */
 
 /* all task objects must be visible for the unit which 
  task functions are defined */

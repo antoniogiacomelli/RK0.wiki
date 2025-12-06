@@ -101,7 +101,6 @@ needed core interrupts */
 
 - If you’re using application timers, the stack size of the system task that runs the callouts might need to be adjusted on `RK_CONF_TIMHANDLER_STACKSIZE`. Remember, this value is in words (a word has 4 bytes). If you’re including any hooks on the IdleTask, also adjust `RK_CONF_IDLE_STACKSIZE`. These values must be a multiple of 8, which is a general rule for stack sizes.
 
-- To declare the objects needed for a task, you can use the convenience macro `RK_DECLARE_TASK()`. Check `kapi.h` for more information. Importantly, convenience macros that start with `RK_` don’t need a trailing `;` because they’re not meant to be seen as functions (some don’t even take arguments). Macros that start with a `K_` are function-like macros.
 
 
 ***

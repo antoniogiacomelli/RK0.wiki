@@ -1,6 +1,24 @@
 
 # RK0 Wiki
 
+
+
+## Configuring the kernel
+
+- `core/kconfig.h` contains defines to enable or disable features and other critical configurations.
+
+- It is essential that the number of tasks in your application matches the number defined in `RK_CONF_N_USRTASKS`, and the lowest effective priority value (the highest number) is defined in `RK_CONF_MIN_PRIO` (maximum is 31).
+
+- If you’re using application timers, the stack size of the system task that runs the callouts might need to be adjusted on `RK_CONF_TIMHANDLER_STACKSIZE`. Remember, this value is in words (a word has 4 bytes). If you’re including any hooks on the IdleTask, also adjust `RK_CONF_IDLE_STACKSIZE`. These values must be a multiple of 8, which is a general rule for stack sizes.
+
+- **Stack Sizes**:
+
+    - As a rule of thumb, the minimal stack size for a task should be 64 WORDs if little work is performed (and FPU is not enabled).
+
+    - If _FPU is enabled_ and the task uses float-point unit math, 96 WORDs is the theoretical minimum. You probably need more. 
+
+    - Stack address are to be aligned to 8-byte boundary, and the stack size must be a multiple of 8.
+
 ## General application structure
 
 **In `app\application.h`**
@@ -21,14 +39,22 @@
 /* Declare kernel objects */
 
 /* 
-  Tasks: declare manually or using the convenience macro, 
+  Tasks need theses
 - task handle object (RK_TASK_HANDLE type)
 - task function name (which signature is VOID-(VOID*)) 
-- stack buffer (RK_STACK) 
-- size (words) (UINT)
+- stack buffer (RK_STACK) aligned to an 8 byte boundary. 
+- stack size (words, multiple of 8) (UINT)
  */
 
-RK_DECLARE(t1Handle, Task1, task1StackBuf, TASK1_STACKSIZ) 
+/* this convenience macro */
+RK_DECLARE(t1Handle, Task1, task1StackBuf, 128) 
+
+/* expands to:
+    VOID Task1(VOID *args);                              
+    RK_STACK task1StackBuf[128] K_ALIGN(8);                  
+    RK_TASK_HANDLE t1Handle;
+/*
+
 /* RK_ prefixed macros don’t require a trailing ‘;’ */
 
 /* Other objects (mem allocator, msg queues, semaphores, etc.) 
@@ -92,16 +118,6 @@ needed core interrupts */
 
 }
 ```
-
-## Configuring the kernel
-
-- `core/kconfig.h` contains defines to enable or disable features and other critical configurations.
-
-- It is essential that the number of tasks in your application matches the number defined in `RK_CONF_N_USRTASKS`, and the lowest effective priority value (the highest number) is defined in `RK_CONF_MIN_PRIO` (maximum is 31).
-
-- If you’re using application timers, the stack size of the system task that runs the callouts might need to be adjusted on `RK_CONF_TIMHANDLER_STACKSIZE`. Remember, this value is in words (a word has 4 bytes). If you’re including any hooks on the IdleTask, also adjust `RK_CONF_IDLE_STACKSIZE`. These values must be a multiple of 8, which is a general rule for stack sizes.
-
-
 
 ***
 

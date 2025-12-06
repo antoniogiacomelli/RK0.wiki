@@ -94,7 +94,11 @@ VOID Task1(VOID* args)
 #include <application.h>
 
 
-/* initialise hardware-dependent code and 3rd-party libraries (plls, i/o, nvm, file system, etc) */
+    HAL_Init(); /* initialise PLLs, I/O, etc. */
+  
+    othersInit(); /* other 3rd party libs, (file system, comm stacks, etc.) */   
+
+    /* -- RK0 specifics -- */    
 
     kCoreInit(); /* minimal core config: systick settings and 
 needed core interrupts */

@@ -74,7 +74,7 @@ VOID Task1(VOID* args)
 #include <application.h>
 
 
-/* initialise hardware-dependent code (i/o, nvm, file system, etc) */
+/* initialise hardware-dependent code (plls, i/o, nvm, file system, etc) */
 
     kCoreInit(); /* minimal core config: systick settings and 
 needed core interrupts */

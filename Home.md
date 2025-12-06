@@ -20,8 +20,13 @@
 
 /* Declare kernel objects */
 
-/* Tasks: manually or using the macro _declare_, task function name, 
-stack buffer (RK_STACK) and size (words)  */
+/* 
+  Tasks: declare manually or using the convenience macro, 
+- task handle object (RK_TASK_HANDLE type)
+- task function name (which signature is VOID-(VOID*)) 
+- stack buffer (RK_STACK) 
+- size (words) (UINT)
+ */
 
 RK_DECLARE(t1Handle, Task1, task1StackBuf, TASK1_STACKSIZ)
 

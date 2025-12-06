@@ -38,14 +38,6 @@
 
 /* Declare kernel objects */
 
-/* 
-  Tasks need theses
-- task handle object (RK_TASK_HANDLE type)
-- task function name (which signature is VOID-(VOID*)) 
-- stack buffer (RK_STACK) aligned to an 8 byte boundary. 
-- stack size (words, multiple of 8) (UINT)
- */
-
 /* this convenience macro */
 RK_DECLARE(t1Handle, Task1, task1StackBuf, 128) 
 

@@ -97,6 +97,8 @@ VOID Task1(VOID* args)
       /* task will run until preempted by a higher priority task, 
          blocking or yielding 
          (there is no built-in time-slice in the scheduler) 
+         See the scheduler behaviour (Handling the scheduler section)
+         in the Docbook
       */
    }
 }

@@ -21,20 +21,31 @@
 
 ## General application structure
 
-**In `app\application.h`**
-
+`app\application.c`
 ```C
-#include <kapi.h>
+#include <board.h> /* platform specific */
+#include <kapi.h> /* kernel api */
+#include <application.h>  /* application specific */
 
-/* custom includes, what is shared with main.c, for instance */
 
-```
+int main(void)
+{
+    HAL_Init(); /* board init plls, io, etc. */
 
-**In `app\application.c`**
+    otherInits(); /* 3rd party init filesystems, comm stacks etc */    
 
-```C
-#include <application.h>
+    /* RK0 API */
+    kCoreInit(); /* init minimal core interrupts for the kernel */
+    
+    kInit(); /* init scheduler */
 
+    while(1)
+    {  
+        /* suggested */
+        kErrHandler(RK_FAULT_APP_CRASH);   
+    }
+ 
+}
 
 /*** Declare kernel objects ***/
 
@@ -88,37 +99,7 @@ VOID Task1(VOID* args)
       */
    }
 }
-
 ```
-**In main.c**
-
-```C
-/* bsp, hal */
-#include <board.h>
-#include <application.h>
-
-
-    HAL_Init(); /* initialise PLLs, I/O, etc. */
-  
-    othersInit(); /* other 3rd party libs, (file system, comm stacks, etc.) */   
-
-    /* -- RK0 specifics -- */    
-
-    kCoreInit(); /* minimal core config: systick settings and 
-needed core interrupts */
-
-    kInit(); /* initialise kernel and launch scheduler */
-
-    while(1)
-    {
-       /* suggested */
-       kErrHandler(RK_FAULT_APP_CRASH);
-      
-    }
-
-}
-```
-
 ***
 
 

@@ -128,7 +128,7 @@ ULONG queryVal;
 
 kTaskFlagsQuery(task1Handle, &queryVal);
 
-/* `NULL` is asking to the caller signal flags */
+/* `NULL` is telling to query the caller's flags */
 kTaskFlagsQuery(NULL, &queryVal);
 ```
 

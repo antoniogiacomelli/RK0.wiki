@@ -11,18 +11,15 @@
 
 - **Stack Sizes**:
 
-    - If you’re using application timers, the stack size of the system task that runs the callouts might need to be adjusted on `RK_CONF_TIMHANDLER_STACKSIZE`. Remember, this value is in words (a word has 4 bytes). If you’re including any hooks on the IdleTask, also adjust `RK_CONF_IDLE_STACKSIZE`. These values must be a multiple of 8, which is a general rule for stack sizes.
+    - Stack addresses are to be aligned to an 8-byte boundary, and the stack size must be a multiple of 8. Failing to follow these rules will end up on a crash, sooner or later.
 
+    - If you’re using application timers, the stack size of the system task that runs the callouts might need to be adjusted on `RK_CONF_TIMHANDLER_STACKSIZE`. Remember, this value is in words (a word has 4 bytes). If you’re including any hooks on the IdleTask, also adjust `RK_CONF_IDLE_STACKSIZE`. 
 
     - As a rule of thumb, the minimal stack size for a task should be 64 WORDs if little work is performed (and FPU is not enabled).
 
     - If _FPU is enabled_ and the task uses float-point unit math, 96 WORDs is the theoretical minimum. You probably need more. 
 
     - System Stack: initial size is defined on `linker.ld`, symbol `Min_Stack_Size`. In this case, you need to account for the depth of `main()`, `kApplicationInit()`, and all interrupt handlers. Assume interrupts will always add to the worst static depth, and make sure to account for nested interrupts.
-
-
-
-    - Stack address are to be aligned to 8-byte boundary, and the stack size must be a multiple of 8.
 
 ## General application structure
 

@@ -18,6 +18,10 @@
 
     - If _FPU is enabled_ and the task uses float-point unit math, 96 WORDs is the theoretical minimum. You probably need more. 
 
+    - System Stack: initial size is defined on linker.ld and on the symbol `Min_Stack_Size`. In this case, you need to account for the depth of `main()`, `kApplicationInit()`, and all interrupt handlers. Assume interrupts will always add to the worst static depth, and make sure to account for nested interrupts.
+
+
+
     - Stack address are to be aligned to 8-byte boundary, and the stack size must be a multiple of 8.
 
 ## General application structure

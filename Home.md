@@ -104,6 +104,42 @@ VOID Task1(VOID* args)
    }
 }
 ```
+
+## API Convention
+
+- A kernel call starts with a lowercase `k`. Typically it is followed by a kernel object identifier and an action.
+
+```C
+kSemaphorePend(&sema, 800); /* pend on a semaphore; 800 ticks time-out */
+```
+
+   - When k is followed by an action, it is acting on the caller task.
+
+```C
+kSleepDelay(150); /* sleep-delay the caller task for 150 ticks */
+```
+
+- Some calls can act either on the caller or on another task:
+
+```C
+/* stores the signal flags of the task identified by task1Handle on ULONG queryVal */
+
+ULONG queryVal;
+
+kTaskFlagsQuery(task1Handle, &queryVal);
+
+/* `NULL` is asking to the caller signal flags */
+kTaskFlagsQuery(NULL, &queryVal);
+```
+
+**Return Values**
+
+- With a few exceptions, kernel calls return a signed (`RK_ERR` type) error code. 
+- `0` (`RK_ERR_SUCCESS`) is a successful operation. 
+- Any negative value indicates failure. 
+- A positive value is an unsuccessful operation, but will not lead the system to failure (e.g., any unsuccessful try operation).
+
+
 ***
 
 

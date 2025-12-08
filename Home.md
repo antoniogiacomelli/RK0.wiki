@@ -21,6 +21,24 @@
 
     - System Stack: normally initial size is defined on `linker.ld` (for QEMU ARMv7M build is the symbol `Min_Stack_Size` (in BYTES)). In this case, you need to account for the depth of `main()`, `kApplicationInit()`, and all interrupt handlers. Assume interrupts will always add to the worst static depth, and make sure to account for nested interrupts.
 
+## The scheduler
+
+In _RK0_, tasks with the same priority will work cooperatively. This is different from schedulers that employ a _time-slice_ or a _quantum_ for round-robin: after this time expires, task is put at the _tail_ of the _Ready Queue_. 
+
+- A task can assume three states: `READY`, `RUNNING` or `WAITING`. The `WAITING` state is logically split into different states associated to the waiting condition.
+- The scheduler's behaviour is to choose the highest priority READY task to run. Always.
+- The scheduler works on a First-In-First-Out discipline for tasks with the same priority.
+- A task must switch to the _READY_ state before being eligible for scheduling. 
+- A task will switch from _RUNNING_ to _READY_ if yielding or if being preempted by a higher priority task. Otherwise it can only go to a _WAITING_ state, and eventually switch back to _READY_.
+- When a task is preempted by a higher priority task, it switches from _RUNNING_ to _READY_ and is placed back on the _head_ position of its Ready Queue. This means that it will be resumed as soon as it is the highest priority ready task again. 
+- On the contrary, if a task _yields_, it tells the scheduler it has completed its cycle. Then, it will be enqueued on the ready queue tail - the last queue position.
+- When a task _waits_ it is suspended until a condition is satisfied.
+- When the condition is satisfied, it switches from _WAITING_ to _READY_, and is enqueued on the tail.
+- So, tasks with the same priority cooperate by either _yielding_ or _waiting_. 
+- If a task never yields or waits, other tasks with the same or lower priority _will starve_.
+- Finally, Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_. 
+
+
 ## General application structure
 
 `app\application.c`
@@ -97,9 +115,6 @@ VOID Task1(VOID* args)
    {
       /* task will run until preempted by a higher priority task, 
          blocking or yielding 
-         (there is no built-in time-slice in the scheduler) 
-         See the scheduler behaviour (Handling the scheduler section)
-         in the Docbook
       */
    }
 }
@@ -140,8 +155,8 @@ kTaskFlagsQuery(NULL, &queryVal);
 - A positive value indicates an unsuccessful operation, but it will not lead to a system failure (e.g., any unsuccessful try operation).
 
 
-***
 
+***
 
 * Sections explaining the QEMU building system and its integration to VSCode on macOS, Windows, and Linux are available on the Wiki links.
 

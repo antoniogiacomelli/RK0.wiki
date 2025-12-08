@@ -54,7 +54,7 @@ int main(void)
 /* -- Tasks: */
 
 /* this convenience macro */
-RK_DECLARE(t1Handle, Task1, task1StackBuf, 128) 
+RK_DECLARE_TASK(t1Handle, Task1, task1StackBuf, 128) 
 
 /* expands to:
     VOID Task1(VOID *args);                              

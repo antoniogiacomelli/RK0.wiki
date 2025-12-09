@@ -23,11 +23,10 @@
 
 ## The scheduler
 
-In _RK0_, tasks with the same priority will work cooperatively. This is different from schedulers that employ a _time-slice_ or a _quantum_ for round-robin: after this time expires, task is put at the _tail_ of the _Ready Queue_. 
-
 - A task can assume three states: `READY`, `RUNNING` or `WAITING`. The `WAITING` state is logically split into different states associated to the waiting condition.
+- There is no built-in time-slice.
 - The scheduler's behaviour is to choose the highest priority READY task to run. Always.
-- The scheduler works on a First-In-First-Out discipline for tasks with the same priority.
+- First-In-First-Out policy applies for tasks with the equal priority.
 - A task must switch to the _READY_ state before being eligible for scheduling. 
 - A task will switch from _RUNNING_ to _READY_ if yielding or if being preempted by a higher priority task. Otherwise it can only go to a _WAITING_ state, and eventually switch back to _READY_.
 - When a task is preempted by a higher priority task, it switches from _RUNNING_ to _READY_ and is placed back on the _head_ position of its Ready Queue. This means that it will be resumed as soon as it is the highest priority ready task again. 

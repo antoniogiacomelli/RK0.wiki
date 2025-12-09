@@ -125,7 +125,10 @@ VOID Task1(VOID* args)
 - A kernel call starts with a lowercase `k`. Typically it is followed by a kernel object identifier and an action.
 
 ```C
-kSemaphorePend(&sema, 800); /* pend on a semaphore; 800 ticks time-out */
+kSemaphorePend(&sema, RK_WAIT_FOREVER); /* pend on a semaphore; block indefinitely */
+kSemaphorePend(&sema, RK_NO_WAIT); /* try to acquire a semaphore token; if unsuccessful return immediately */
+kSemaphorePend(&sema, 800); /* pend on a semaphore; return after 800 ticks if no token becomes available */
+
 ```
 
    - When k is followed by an action, it is acting on the caller task.
@@ -147,7 +150,7 @@ kTaskFlagsQuery(task1Handle, &queryVal);
 kTaskFlagsQuery(NULL, &queryVal);
 ```
 
-**Return Values**
+## Return Values
 
 - With a few exceptions, kernel calls return a signed (`RK_ERR` type) error code. 
 - `0` (`RK_ERR_SUCCESS`) is a successful operation. 

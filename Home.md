@@ -125,9 +125,15 @@ VOID Task1(VOID* args)
 - A kernel call starts with a lowercase `k`. Typically it is followed by a kernel object identifier and an action.
 
 ```C
-kSemaphorePend(&sema, RK_WAIT_FOREVER); /* pend on a semaphore; block indefinitely */
-kSemaphorePend(&sema, RK_NO_WAIT); /* try to acquire a semaphore token; if unsuccessful return immediately */
-kSemaphorePend(&sema, 800); /* pend on a semaphore; return after 800 ticks if no token becomes available */
+
+/* pend on a semaphore; block indefinitely */
+kSemaphorePend(&sema, RK_WAIT_FOREVER); 
+
+ /* try to acquire a semaphore token; if unsuccessful return immediately */
+kSemaphorePend(&sema, RK_NO_WAIT);
+
+/* pend on a semaphore; return after 800 ticks if no token becomes available */
+kSemaphorePend(&sema, 800); 
 
 ```
 
@@ -159,16 +165,5 @@ kTaskFlagsQuery(NULL, &queryVal);
 
 
 
-***
-
-* Sections explaining the QEMU building system and its integration to VSCode on macOS, Windows, and Linux are available on the Wiki links.
-
-* A comprehensive [Docbook](https://antoniogiacomelli.github.io/RK0/) explains kernel mechanisms (including the design rationale) and usage examples.
-
-* Besides the QEMU build (on this repository), there are builds for Nucleo boards (on a wiki page). One of these builds doesn’t assume any IDE, and there’s a project for STM32CubeIDE. These can guide you on how to structure your design.
-
-* Currently the kernel only compiles with ARM-GCC and needs the CMSIS-GCC interface (found in `core\inc\cmsis_gcc.h`).
-
-* [www.kernel0.org/blog](www.kernel0.org/blog)
 
 

@@ -9,7 +9,7 @@
 
 - It is essential that the number of tasks in your application matches the number defined in `RK_CONF_N_USRTASKS`, and the lowest effective priority value (the highest number) is defined in `RK_CONF_MIN_PRIO` (maximum is 31).
 
-- **Stack Sizes**:
+- **Stacks**:
 
     - Stack addresses are to be aligned to an 8-byte boundary. 
 
@@ -25,14 +25,14 @@
 
 - A task can assume three states: `READY`, `RUNNING` or `WAITING`. The `WAITING` state is logically split into different states associated to the waiting condition.
 - There is no built-in time-slice.
-- The scheduler's behaviour is to choose the highest priority READY task to run. Always.
-- First-In-First-Out policy applies for tasks with the equal priority.
-- A task must switch to the _READY_ state before being eligible for scheduling. 
-- A task will switch from _RUNNING_ to _READY_ if yielding or if being preempted by a higher priority task. Otherwise it can only go to a _WAITING_ state, and eventually switch back to _READY_.
-- When a task is preempted by a higher priority task, it switches from _RUNNING_ to _READY_ and is placed back on the _head_ position of its Ready Queue. This means that it will be resumed as soon as it is the highest priority ready task again. 
+- The scheduler invariant: _the highest priority `READY` task runs_. 
+- Tasks with equal priority follow a FIFO scheduling.
+- A task must switch to the `READY` state before being eligible for scheduling. 
+- A task will switch from `RUNNING` to `READY` if _yielding_ or _preempted_ by a higher priority task. Otherwise it can only go to a `WAITING` state, and eventually switch back to `READY`.
+- When a task is preempted by a higher priority task, it switches from `RUNNING` to `READY` and is placed back on the _head_ position of its Ready Queue. This means it will resume as soon as it is the highest-priority ready task again. 
 - On the contrary, if a task _yields_, it tells the scheduler it has completed its cycle. Then, it will be enqueued on the ready queue tail - the last queue position.
 - When a task _waits_ it is suspended until a condition is satisfied.
-- When the condition is satisfied, it switches from _WAITING_ to _READY_, and is enqueued on the tail.
+- When the condition is satisfied, it switches from `WAITING` to `READY`, and is enqueued on the tail.
 - So, tasks with the same priority cooperate by either _yielding_ or _waiting_. 
 - If a task never yields or waits, other tasks with the same or lower priority _will starve_.
 - Finally, Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_. 
@@ -136,7 +136,7 @@ kSemaphorePend(&sema, 800);
 
 ```
 
-   - When k is followed by an action, it is acting on the caller task.
+   - When `k` is followed by an `action`, it operates on the caller task.
 
 ```C
 kSleepDelay(150); /* sleep-delay the caller task for 150 ticks */
@@ -161,8 +161,3 @@ kTaskFlagsQuery(NULL, &queryVal);
 - `0` (`RK_ERR_SUCCESS`) is a successful operation. 
 - Any negative value indicates an illegal call (invalid parameters were passed, a blocking call within an ISR, etc.).
 - A positive value indicates an unsuccessful operation, but it will not lead to a system failure (e.g., any unsuccessful try operation).
-
-
-
-
-

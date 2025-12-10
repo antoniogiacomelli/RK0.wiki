@@ -7,13 +7,13 @@
 
 - `core/kconfig.h` contains defines to enable or disable features and other critical configurations.
 
-- It is essential that the number of tasks in your application matches the number defined in `RK_CONF_N_USRTASKS`, and the lowest effective priority value (the highest number) is defined in `RK_CONF_MIN_PRIO` (maximum is 31).
+- Task priorities range from 31. 0 is lowest.
+
+- It is essential that the number of tasks in your application matches the number defined in `RK_CONF_N_USRTASKS`, and the lowest effective priority value (the highest number) is defined in `RK_CONF_MIN_PRIO`.
 
 - **Stacks**:
 
-    - Stack addresses are to be aligned to an 8-byte boundary. 
-
-     - The stack size must be a multiple of 8. Failing to follow these rules will end up on a crash, sooner or later.
+    - Stack addresses are to be aligned to an 8-byte boundary. The stack size must be a multiple of 8. Failing to follow these rules will end up on a crash, sooner or later.
 
     - As a rule of thumb, the minimal stack size for a task should be 64 WORDs if little work is performed (and FPU is not enabled).
 

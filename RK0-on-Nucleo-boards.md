@@ -16,7 +16,7 @@ Given the recent issues with the low-level scheduler on ARMv6M, here is a projec
 
 v0.8.5 is pretty much the same as 0.9.0, but is ARMv6M only.
 
-📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/rk0_085_nuf030r8_cube.zip)
+📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/rk0_085_nuf030r8_cube-1.zip)
 
 ## STM32Cube IDE Project for Nucleo-F401RE (CM4F / RK0 v0.8.0-dev)
 

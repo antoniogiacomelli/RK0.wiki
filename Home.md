@@ -7,7 +7,7 @@
 
 - `core/kconfig.h` contains defines to enable or disable features and other critical configurations.
 
-- Task priorities range from 31. 0 is lowest.
+- Task priorities range from 0 to 31. 0 is the highest.
 
 - It is essential that the number of tasks in your application matches the number defined in `RK_CONF_N_USRTASKS`, and the lowest effective priority value (the highest number) is defined in `RK_CONF_MIN_PRIO`.
 

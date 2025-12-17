@@ -13,15 +13,3 @@ I have genuine respect for anyone who builds software, regardless of approach. H
 
 In the early 1990s, Rob Pike declared systems programming dead. It is not. It is alive in embedded.
 
-⸻
-
-## _**The Real-Time Kernel ‘0’**_
-
-_0 ∈ N_.
-
-RK0 stems from a long-standing engagement with systems programming, operating systems, and real-time design. 
-Embedded systems operate along two inseparable dimensions: data and time. It twists any 'XYZ' acronym clean or virtuous design rule we read everywhere. 
-
-RK0 has no gospel and no ambition to suit every embedded application. Instead, it is a curated set of consolidated software system concepts, with an embedded real-time perspective.
-
-Its purpose is not to hide complexity behind fashionable abstractions, but to make system behavior explicit, deterministic, and analyzable — so software remains accountable to the hardware and physical processes it controls.

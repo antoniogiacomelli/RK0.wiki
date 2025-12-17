@@ -1,7 +1,7 @@
-_(a) 0 ∈ N. _
-_(b) ∀ n ∈ N, S(n)=(n+1)∈ N. _
-_(c) ∄ n ∈ N such that S(n)=0._
-_(Giuseppe Peano, 1889)_
+(a) 0 ∈ N. 
+(b) ∀ n ∈ N, S(n)=(n+1) ∈ N. 
+(c) ∄ n ∈ N such that S(n)=0.”
+(Giuseppe Peano, 1889)
 
 ## **_About software, systems, and the so-called “software engineering”_**
 

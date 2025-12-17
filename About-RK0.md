@@ -1,5 +1,5 @@
 
-## **_About software, systems, and the so-called “software engineering”_**
+## **_About software, systems, and the software engineering as we know it_**
 
 The embedded software ecosystem has increasingly been pushed toward a framework-centric view — the belief that we can assemble systems by pulling modules and abstractions long developed for hosted, purely transformative software.
 

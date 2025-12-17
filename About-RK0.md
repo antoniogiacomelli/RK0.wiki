@@ -20,7 +20,7 @@ In the early 1990s, Rob Pike declared systems programming dead. It is not. It is
 _0 ∈ N_.
 
 RK0 stems from a long-standing engagement with systems programming, operating systems, and real-time design. 
-Embedded systems operate along two inseparable dimensions: data and time. 
+Embedded systems operate along two inseparable dimensions: data and time. It IMPACTS any 'XYZ' acronym design rule we are used to see. 
 
 RK0 has no gospel and no ambition to suit every embedded application. Instead, it is a curated set of consolidated software system concepts, with an embedded real-time perspective.
 

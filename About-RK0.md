@@ -1,7 +1,7 @@
 
 ## **_About software, systems, and the software engineering as we know it_**
 
-The embedded software ecosystem has increasingly been pushed toward a framework-centric view — the belief that we can assemble systems by pulling modules and abstractions long developed for hosted, purely transformative software.
+The embedded software ecosystem has increasingly been pushed toward a framework-centric view — the belief that we can assemble systems by pulling modules and following what has been long developed for hosted, purely transformative software.
 
 As a result, microcontrollers with 24 KiB of RAM now carry device trees, and “bare metal” is often treated as a derogatory term, reduced to “toaster firmware”.
 

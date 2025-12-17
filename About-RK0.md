@@ -7,7 +7,7 @@ As a result, microcontrollers with 24 KiB of RAM now carry device trees, and “
 
 Creating a computer system is what makes embedded so interesting. It is different from programming on the top of a system that runs on a computer.
 
-In the embedded realm, we can still experience some of the joy, all those names from the 1960s and 1970s have experienced, crafting operating systems for machines no larger than a piano — when they had to tame the machine. Stiching software and hardware.
+In the embedded realm, we can still experience some of the joy, all those names from the 1960s and 1970s have experienced, crafting operating systems, taming machines no larger than a piano. Stiching software and hardware.
 
 I have genuine respect for anyone who builds software, regardless of approach. However, I have little technical sympathy for gospel. While we see overall software deteriorating, many of the very same recipes are now taking place into embedded systems as if they were novelty. They are not. 
 

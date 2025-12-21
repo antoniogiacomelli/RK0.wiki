@@ -358,10 +358,10 @@ PendSV_Handler:
 /* this adds  12 cycles */
 /* CPSIE I and BX LR adds 2 cycles */
     CPSIE I
-    BX LR
+    BX LR /* restoring hw frame here will take ~12 cycles, assuming it will return to a task as in the example */
 
-/* the ctxtSwtchCycles then must be ctxtSwtchCycles + 2 cycles (CPSI+BX LR) - 20 cycles (DWT math overhead) */
-
+/* the ctxtSwtchCycles then must be ctxtSwtchCycles + 13 cycles (CPSI+BX LR) - 20 cycles (DWT math overhead) */
+/*  total = ctxtSwtchCycles - 7 */
 ```
 
 ## Results
@@ -371,18 +371,11 @@ The result is as follows:
 
 <img src="https://kernel0org.wordpress.com/wp-content/uploads/2025/12/cyclesctxtswtch.png" width="60%">
 
-**Context Switch Latency is ~114 cycles**
+**Context Switch Latency is ~125 cycles**
 
 >[!NOTE]
->
-> @ 80MHz it means 1.42 microseconds.
->
-> *Note this is pure-hardware context-switch latency*
->
-
->[!IMPORTANT]
-> - This is a context switch _**_minimal_**_ latency. 
-> - The worst-case scenario is application dependent. 
+> - *Note this is SAVE CONTEXT -> CHOOSE NEXT TASK -> RESTORE NEXT TASK'S CONTEXT*
+> - The worst-case scenario is _**application dependent**_. 
 > - Classicaly it is said that for a given task, the worst-execution time is when a task transitions to READY, when (all) higher priority tasks do so, and all them will run for their worst-case execution time. That is why flushing semaphores/cond vars/sleep queues, the choice for task periods and their relative phases must be handled carefully.
 > - Furthermore, blocking and the anomalies both introduces (as priority inversion), nested interrupts,  will all add up to a critical path that can or cannnot be predicted offline. **_
 

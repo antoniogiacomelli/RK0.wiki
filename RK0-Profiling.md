@@ -367,6 +367,4 @@ The result is as follows:
 > - The worst-case scenario is _**application dependent**_. 
 
 >[!TIP]
-> - Classicaly it is said that for a given task, the worst-execution time is when a task transitions to READY, when (all) higher priority tasks do so, and all them will run for their worst-case execution time. That is why flushing semaphores/cond vars/sleep queues, the choice for task periods and their relative phases must be handled carefully.
-> - Furthermore, blocking and the anomalies both introduces (as priority inversion), nested interrupts,  will all add up to a critical path that can or cannnot be predicted offline. 
->The design choices in _RK0_ are to make this worst case to be easier to reason, while minimising anomalies.
+> - Classicaly it is said that for a given task (on a priority preemptive scheduler) its critical execution path is when it switches to READY at the same all tasks with higher priority; plus these tasks will run for their worst-case execution time. From that follows design choices that deserve caution, such as wether or not using broadcast signals; assigning task periods and their relative phases, dynamic memory allocation, to name a few.

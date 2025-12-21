@@ -5,14 +5,14 @@ The following test was performed on an ARM Cortex-M4F @ 80MHz (Nucleo STM32F401R
 It has been compiled as follows:
 
 ```bash
-OPT      := -O2
+  OPT      := -O2
   DEBUG    :=  -DNDEBUG 
   CFLAGS_EXTRA := -g -fstack-usage
   ASFLAGS_EXTRA := -g -D__FPU_PRESENT=0 -DNDEBUG
   STRIPFLAGS :=
 
 COMMON_WARN := -Wall -Wextra -Wsign-compare -Wsign-conversion -pedantic
-CFLAGS  := -std=gnu11 $(MCU_FLAGS) $(STMHAL) $(BOARD) $(DEBUG) \
+CFLAGS  := -std=gnu11 $(MCU_FLAGS)  $(DEBUG) \
            $(COMMON_WARN) -ffunction-sections -fdata-sections \
            $(CFLAGS_EXTRA) $(OPT) $(INC_DIRS)
 

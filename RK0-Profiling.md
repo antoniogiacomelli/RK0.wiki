@@ -375,8 +375,8 @@ The result is as follows:
 >[!NOTE]
 > - *Note this is SAVE CONTEXT -> CHOOSE NEXT TASK -> RESTORE NEXT TASK'S CONTEXT*
 > - The worst-case scenario is _**application dependent**_. 
-> - Classicaly it is said that for a given task, the worst-execution time is when a task transitions to READY, when (all) higher priority tasks do so, and all them will run for their worst-case execution time. That is why flushing semaphores/cond vars/sleep queues, the choice for task periods and their relative phases must be handled carefully.
-> - Furthermore, blocking and the anomalies both introduces (as priority inversion), nested interrupts,  will all add up to a critical path that can or cannnot be predicted offline. 
 
 >[!TIP]
->The design choices in _RK0_ (FIFO for same-priority with no time-slice, fully transitive priority inheritance mutexes, priority-driven >message-passing, all queues are enforced by priority, static tasks, word-aligned memory for data-exchange, the Most-Recent Message >Protocol, etc.,  are there to make this worst case to be easier to reason, while minimising anomalies.
+> - Classicaly it is said that for a given task, the worst-execution time is when a task transitions to READY, when (all) higher priority tasks do so, and all them will run for their worst-case execution time. That is why flushing semaphores/cond vars/sleep queues, the choice for task periods and their relative phases must be handled carefully.
+> - Furthermore, blocking and the anomalies both introduces (as priority inversion), nested interrupts,  will all add up to a critical path that can or cannnot be predicted offline. 
+>The design choices in _RK0_ are to make this worst case to be easier to reason, while minimising anomalies.

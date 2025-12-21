@@ -226,8 +226,11 @@ Given the counters we could roughly say:
 
 
 >Average Counter per Task: 5,353,331
+>
 >Total Time: 150,000 ms
+>
 >Preemption Frequency: 35.69 preemptions/ms
+>
 
 Note this average value takes into account all the handoff on tasks. To measure the context switching latency, we need
 a different approach.

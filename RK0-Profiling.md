@@ -235,7 +235,7 @@ Given the counters we could roughly say:
 Note this average value takes into account all the handoff on tasks. To measure the context switching latency, we need
 a different approach.
 
-# Context Switch Latency (in cycles)
+# Context Switch (Minimal) Latency (in cycles)
 
 For measuring the context switching latency the following approach was used:
 
@@ -373,11 +373,18 @@ The result is as follows:
 
 **Context Switch Latency is ~114 cycles**
 
-
+>[!NOTE]
 >
 > @ 80MHz it means 1.42 microseconds.
 >
 > *Note this is pure-hardware context-switch latency*
 >
 
+>[!IMPORTANT]
+> - This is a context switch _**_minimal_**_ latency. 
+> - The worst-case scenario is application dependent. 
+> - Classicaly it is said that for a given task, the worst-execution time is when a task transitions to READY, when (all) higher priority tasks do so, and all them will run for their worst-case execution time. That is why flushing semaphores/cond vars/sleep queues, the choice for task periods and their relative phases must be handled carefully.
+> - Furthermore, blocking and the anomalies both introduces (as priority inversion), nested interrupts,  will all add up to a critical path that can or cannnot be predicted offline. **_
 
+>[!TIP]
+>The design choices in _RK0_ (FIFO for same-priority with no time-slice, fully transitive priority inheritance mutexes, priority-driven >message-passing, all queues are enforced by priority, static tasks, word-aligned memory for data-exchange, the Most-Recent Message >Protocol, etc.,  are there to make this worst case to be easier to reason, while minimising anomalies.

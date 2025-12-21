@@ -221,3 +221,154 @@ It would be reasonable to expect some drifting (it has happened within other RTO
 Happily, _RK0_ seems to be achieving its deterministic-first design approach:
 
 ![150 secs test](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/preempt2.png)
+
+Given the counters we could roughly say:
+
+
+>Average Counter per Task: 5,353,331
+>Total Time: 150,000 ms
+>Preemption Frequency: 35.69 preemptions/ms
+
+Note this average value takes into account all the handoff on tasks. To measure the context switching latency, we need
+a different approach.
+
+# Context Switch Latency (in cycles)
+
+For measuring the context switching latency the following approach was used:
+
+```C
+
+/* Two tasks at the same priority cooperatively yielding */
+/* So we can measure the cycles in the context switch on the low-level scheduler */
+/* Tick is 10 ms for less intrusion */
+
+#include <application.h>
+#include <kapi.h>
+
+#define STACKSIZE 128
+
+RK_DECLARE_TASK(task1Handle, Task1, stack1, STACKSIZE)
+RK_DECLARE_TASK(task2Handle, Task2, stack2, STACKSIZE)
+
+volatile ULONG counter1=0;
+volatile ULONG counter2=0;
+
+ VOID kApplicationInit(VOID)
+ {
+     kCreateTask(&task1Handle, Task1, RK_NO_ARGS, "T0", stack1, STACKSIZE, 1, RK_PREEMPT);
+     kCreateTask(&task2Handle, Task2, RK_NO_ARGS, "T1", stack2, STACKSIZE, 1, RK_PREEMPT);
+
+ }
+ 
+ VOID Task1(VOID *args)
+ {
+     RK_UNUSEARGS
+     while (1)
+     {
+         counter1++;
+         kYield();
+     }
+ }
+
+VOID Task2(VOID *args)
+ {
+     RK_UNUSEARGS
+
+     while (1)
+     {
+         counter2++;
+         kYield();
+     }
+ }
+```
+
+The `PendSV` was instrumented this way using the CoreDebug/DWT infrastructure:
+
+(_As NDEBUG is defined, FPU is disabled, and Stack Overflow checking is disabled - excerpts of the code dealing with checking, FPU extended frame and stack overflow checking mechanisms were removed for clarity_):
+
+
+
+
+```asm
+.equ DWT_CYCCNT, 0xE0001004 /* Register Address for Data Watch Pointer - Cycle Counter*/
+.global ctxtSwtchCycles
+.global ctxtSwtchStart
+
+
+global PendSV_Handler
+.type PendSV_Handler, %function
+.thumb_func
+.text 
+.align 4
+PendSV_Handler:
+    CPSID I
+ /* ---- CYCCNT start ---- */
+     LDR  R0, =DWT_CYCCNT
+     LDR  R3, [R0]               /* R3 = start */
+     LDR  R2, =ctxtSwtchStart
+     STR  R3, [R2]
+ /* this takes 8 cycles  */
+
+    MRS R12, PSP
+
+    STMDB R12!, {R4-R11}
+    LDR R0, =RK_gRunPtr
+    LDR R1, [R0]
+
+    STR R12, [R1, #SP_OFFSET]     /* save PSP */
+    STR LR, [R1, #LR_OFFSET]     /* save LR  */
+    /* call scheduler */
+    BL kSwtch
+
+
+    /* load new task context */
+    LDR R0, =RK_gRunPtr
+     LDR R1, [R0]
+
+
+    RESTORE:
+
+    MOV R12, #RUNNING
+    STR R12, [R1, #STATUS_OFFSET]
+
+    /* get saved LR at TCB */
+    LDR LR, [R1, #LR_OFFSET]
+
+    /*  get saved PSP value */
+    LDR R2, [R1, #SP_OFFSET]
+    LDMIA R2!, {R4-R11}
+
+
+ /* assign PSP */
+
+
+    MSR PSP, R2
+    DSB
+ /* ---- CYCCNT end/delta ---- */
+   LDR  R0, =DWT_CYCCNT
+   LDR  R3, [R0]               /* R3 = end */
+   LDR  R2, =ctxtSwtchStart
+   LDR  R1, [R2]               /* R1 = start */
+   SUB  R3, R3, R1             /* delta (wrap OK unsigned) */
+   LDR  R2, =ctxtSwtchCycles
+   STR  R3, [R2]
+/* this adds  12 cycles */
+/* CPSIE I and BX LR adds 2 cycles */
+    CPSIE I
+    BX LR
+
+/* the ctxtSwtchCycles then must be ctxtSwtchCycles + 2 cycles (CPSI+BX LR) - 20 cycles (DWT math overhead) */
+
+```
+
+## Results
+
+The result is as follows:
+
+
+<img src="https://kernel0org.wordpress.com/wp-content/uploads/2025/12/cyclesctxtswtch.png" width="60%">
+
+> Context Switch Latency is ~114 cycles.
+> @ 80MHz it means 1,42 microseconds.
+> *Note this is pure-hardware context-switch latency*
+

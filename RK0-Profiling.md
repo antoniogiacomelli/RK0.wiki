@@ -367,4 +367,4 @@ The result is as follows:
 > - The worst-case scenario is _**application dependent**_. 
 
 >[!TIP]
-> - Classicaly it is said that for a given task (on a priority preemptive scheduler) its critical execution path is when it switches to READY at the same all tasks with higher priority; plus these tasks will run for their worst-case execution time. From that follows design choices that deserve caution. Two simple examples are wether or not using broadcast signals and how to choose task periods and their relative phases.
+> - Typically it is said that for a given task (on a priority preemptive scheduler) its critical execution path is when it switches to READY at the same when all higher priority tasks also do; these tasks will run for their worst-case execution time, and preemption cannot happen at that moment. From that follows design choices that deserve caution: how to share resources; duration of critical sections; whether or not using broadcast signals, how to choose task periods and their relative phases are a few common examples.

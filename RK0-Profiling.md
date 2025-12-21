@@ -217,23 +217,13 @@ The results can be seen below:
 ![Preemptive test results](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/premptest.png)
 
 
-It would be reasonable to expect some drifting (it has happened within other RTOSes I have been testing).
-Happily, _RK0_ seems to be achieving its deterministic-first design approach:
+After 5 runs:
 
 ![150 secs test](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/preempt2.png)
 
-Given the counters we could roughly say:
 
+There was no deviation at all.
 
->Average Counter per Task: 5,353,331
->
->Total Time: 150,000 ms
->
->Preemption Frequency: 35.69 preemptions/ms
->
-
-Note this average value takes into account all the handoff on tasks. To measure the context switching latency, we need
-a different approach.
 
 # Context Switch (Minimal) Latency (in cycles)
 

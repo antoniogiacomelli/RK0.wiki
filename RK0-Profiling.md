@@ -156,7 +156,7 @@ VOID Task2(VOID *args)
          kSuspendSelf(RK_WAIT_FOREVER);
      }
  }
-/* highest priority task: does not resume any task */
+/* highest priority counter task: does not resume any task */
  VOID Task5(VOID *args)
  {
      RK_UNUSEARGS

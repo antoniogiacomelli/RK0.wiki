@@ -1,6 +1,6 @@
 # Preemptive test
 
-The following test was performed on an ARM Cortex-M4F @ 80MHz (Nucleo STM32F401RE)
+The following test was performed on an **ARM Cortex-M4F @ 80MHz (Nucleo STM32F401RE)**
 
 It has been compiled as follows:
 

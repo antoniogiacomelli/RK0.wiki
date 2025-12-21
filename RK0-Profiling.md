@@ -368,7 +368,7 @@ PendSV_Handler:
 The result is as follows:
 
 
-<img src="https://kernel0org.wordpress.com/wp-content/uploads/2025/12/cyclesctxtswtch.png" width="60%">
+<img src="https://kernel0org.wordpress.com/wp-content/uploads/2025/12/cyclesctxtswtch-e1766302020890.png" width="60%">
 
 **Context Switch Latency is ~125 cycles**
 

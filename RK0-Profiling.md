@@ -375,7 +375,7 @@ The result is as follows:
 
 
 >
-> @ 80MHz it means 1,42 microseconds.
+> @ 80MHz it means 1.42 microseconds.
 >
 > *Note this is pure-hardware context-switch latency*
 >

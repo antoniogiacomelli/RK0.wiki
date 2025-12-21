@@ -368,7 +368,13 @@ The result is as follows:
 
 <img src="https://kernel0org.wordpress.com/wp-content/uploads/2025/12/cyclesctxtswtch.png" width="60%">
 
-> Context Switch Latency is ~114 cycles.
+**Context Switch Latency is ~114 cycles**
+
+
+>
 > @ 80MHz it means 1,42 microseconds.
+>
 > *Note this is pure-hardware context-switch latency*
+>
+
 

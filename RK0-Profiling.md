@@ -67,10 +67,10 @@ For _RK0_, the same is written is as follows:
  #define TM_FLAG            0x01UL
 
  #define kSuspendSelf(timeout) \
-     do { (void)kTaskFlagsGet(TM_FLAG, RK_FLAGS_ANY, NULL, (timeout)); } while (0)
+     do { kTaskFlagsGet(TM_FLAG, RK_FLAGS_ANY, NULL, (timeout)); } while (0)
 
  #define kResumeTask(taskHandle) \
-     do { (void)kTaskFlagsSet((taskHandle), TM_FLAG); } while (0)
+     do { kTaskFlagsSet((taskHandle), TM_FLAG); } while (0)
 
 #define STACKSIZE 128
 

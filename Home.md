@@ -157,7 +157,7 @@ kTaskFlagsQuery(NULL, &queryVal);
 
 ## Return Values
 
-- With a few exceptions, kernel calls return a signed (`RK_ERR` type) error code. 
+- With a few exceptions, kernel calls have a signed return value code (`RK_ERR` type). 
 - `0` (`RK_ERR_SUCCESS`) is a successful operation. 
 - Any negative value indicates an illegal call (invalid parameters were passed, a blocking call within an ISR, etc.).
 - A positive value indicates an unsuccessful operation, but it will not lead to a system failure (e.g., any unsuccessful try operation).

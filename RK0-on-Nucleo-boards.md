@@ -10,7 +10,13 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 - Nucleo-F767ZI (Cortex-M7)
 - Arduino DUE (Cortex-M3)
 
-## STM32Cube IDE Project for Nucleo-F030R8 (CM0 / RK0 v0.8.5)
+## STM32CubeIDE projects
+STM32CubeIDE projects are quick integrations of RK0 executive to the standard generated STM environment.
+You might only need to import the project using the [IDE](https://www.st.com/en/development-tools/stm32cubeide.html) (Win/Linux/macOS).
+
+The debugger configuration is assuming a debug pod updated to SEGGER J-LINK firmware. If not the case, just reconfigure the Debug Launch.
+
+### STM32Cube IDE Project for Nucleo-F030R8 (CM0 / RK0 v0.8.5)
 
 Nucleo-F030R8 is a tiny (8KiB RAM/64KiB Flash) Cortex-M0 based board. Launch debugging assumes SEGGER J-LINK.
 
@@ -18,12 +24,10 @@ v0.8.5 is ARMv6M only.
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/rk0_085_nuf030r8_cube-1.zip)
 
-## STM32Cube IDE Project for Nucleo-F401RE (CM4F / RK0 v0.8.0-dev)
+### STM32Cube IDE Project for Nucleo-F401RE (CM4F / RK0 v0.8.0-dev)
 
 An STM32Cube exported project of _RK0 v0.8.0-dev_ integrated to a _Nucleo F401RE_ board.
-You might only need to import the project using the [IDE](https://www.st.com/en/development-tools/stm32cubeide.html) (Win/Linux/macOS).
 
-The debugger configuration is assuming a debug pod updated to SEGGER J-LINK firmware. If not the case, just reconfigure the Debug Launch.
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/rk0_080_f401re_cube.zip)
 

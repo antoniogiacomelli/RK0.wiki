@@ -20,8 +20,8 @@ v0.8.5 is pretty much the same as 0.9.0, but is ARMv6M only.
 
 ## STM32Cube IDE Project for Nucleo-F401RE (CM4F / RK0 v0.8.0-dev)
 
-The easiest: a STM32CubeIDE exported project of _RK0 v0.8.0-dev_ integrated to a _Nucleo F401RE_ board.
-You might only need to import the project using the [STM32CubeIDE](https://www.st.com/en/development-tools/stm32cubeide.html) (Win/Linux/macOS).
+An STM32Cube exported project of _RK0 v0.8.0-dev_ integrated to a _Nucleo F401RE_ board.
+You might only need to import the project using the [IDE](https://www.st.com/en/development-tools/stm32cubeide.html) (Win/Linux/macOS).
 
 The debugger configuration is assuming a debug pod updated to SEGGER J-LINK firmware. If not the case, just reconfigure the Debug Launch.
 

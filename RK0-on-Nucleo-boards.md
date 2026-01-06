@@ -10,11 +10,11 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 - Nucleo-F767ZI (Cortex-M7)
 - Arduino DUE (Cortex-M3)
 
-## STM32Cube IDE Project for Nucleo-F030R8 (CM0 / RK0 v0.8.5-dev)
+## STM32Cube IDE Project for Nucleo-F030R8 (CM0 / RK0 v0.8.5)
 
-Given the recent issues with the low-level scheduler on ARMv6M, here is a project for the Nucleo-F030R8, a tiny (8KiB RAM/64KiB Flash) Cortex-M0 based board. Launch debugging assumes SEGGER J-LINK.
+Nucleo-F030R8 is a tiny (8KiB RAM/64KiB Flash) Cortex-M0 based board. Launch debugging assumes SEGGER J-LINK.
 
-v0.8.5 is pretty much the same as 0.9.0, but is ARMv6M only.
+v0.8.5 is ARMv6M only.
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/rk0_085_nuf030r8_cube-1.zip)
 

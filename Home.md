@@ -25,9 +25,9 @@
 - At any moment a single task is `RUNNING` (occupying the CPU). If a task is not `RUNNING` it is either `READY` or `SLEEPING`.
 - `READY` reads as 'waiting to be the highest priority `READY` to switch to `RUNNING`.'
 - `SLEEPING` reads as 'waiting for a condition to switch `READY`'. This condition is generalised as an event. 
-- `SLEEPING` is logically split into different pseudo-states (`PENDING`, `BLOCKED`, `RECEIVING`, `SENDING`, `S)
- - A `RUNNING` task does not belong to any `READY` queue - (some kernels implement `RUNNING` queues as logical `READY` queues).
-- if the READY QUEUE is empty the IDLE TASK is the only task that can be `RUNNING`.
+- `SLEEPING` is logically split into different pseudo-states (`PENDING`, `BLOCKED`, `RECEIVING`, `SENDING`, see `kcommondefs.h`).
+ - A `RUNNING` task does not belong to any queue- (some kernels implement `RUNNING` queues as logical `READY` queues).
+- If the READY QUEUE is empty the IDLE TASK is the only task that can be `RUNNING`.
 - There is no built-in time-slice: Tasks with equal priority follow a FIFO scheduling (such as POSIX `SCH_FIFO`).
 - When a task is preempted by a higher priority task, it switches from `RUNNING` to `READY` and is placed back on the _head_ position of its Ready Queue. This means it will resume as soon as it is the highest-priority ready task again. 
 - On the contrary, if a task _yields_, it tells the scheduler it has completed its cycle. Then, it will be enqueued on the ready queue tail - the last queue position.

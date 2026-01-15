@@ -23,18 +23,24 @@
 
 ## The scheduler
 
-- A task can assume three states: `READY`, `RUNNING` or `WAITING`. The `WAITING` state is logically split into different states associated to the waiting condition.
+### Task states
+ - - A `READY` task waits for the condition: `being the highest priority `READY` task.`
+- - A task that is not `READY` and is not `RUNNING` is `SLEEPING`. 
+- - SLEEPING means to wait for a condition so it switches to `READY`. Logically it is split in different pseudo-states (PENDING, BLOCKED, RECEIVING, SENDING, ...)
+
+### Invariants
+ . a RUNNING task is preempted by a higher priority `READY` task. 
+ . if the READY QUEUE is empty the IDLE TASK is the only task that can be `RUNNING`.
+
+### Functional description 
+
 - There is no built-in time-slice.
-- The scheduler invariant: _the highest priority `READY` task runs_. 
 - Tasks with equal priority follow a FIFO scheduling.
-- A task must switch to the `READY` state before being eligible for scheduling. 
-- A task will switch from `RUNNING` to `READY` if _yielding_ or _preempted_ by a higher priority task. Otherwise it can only go to a `WAITING` state, and eventually switch back to `READY`.
 - When a task is preempted by a higher priority task, it switches from `RUNNING` to `READY` and is placed back on the _head_ position of its Ready Queue. This means it will resume as soon as it is the highest-priority ready task again. 
 - On the contrary, if a task _yields_, it tells the scheduler it has completed its cycle. Then, it will be enqueued on the ready queue tail - the last queue position.
-- When a task _waits_ it is suspended until a condition is satisfied.
-- When the condition is satisfied, it switches from `WAITING` to `READY`, and is enqueued on the tail.
-- So, tasks with the same priority cooperate by either _yielding_ or _waiting_. 
-- If a task never yields or waits, other tasks with the same or lower priority _will starve_.
+- When a task switches from `SLEEPING` to `READY` it is enqueued on the tail of its ready list.
+- So, tasks with the same priority cooperate by either _yielding_ or _blocking/waiting/sleeping_. 
+- If a task never yields or sleeps, other tasks with the same or lower priority _will starve_.
 - Finally, Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_. 
 
 

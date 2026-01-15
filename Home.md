@@ -27,10 +27,7 @@
  - A task that is not `READY` and is not `RUNNING` is `SLEEPING`. 
  - SLEEPING reads as 'waiting for a condition to switch to `READY`'. Logically it is split in different pseudo-states (PENDING, BLOCKED, RECEIVING, SENDING - look at `kcommondefs.h`) to identify the condition.
  - A `RUNNING` task does not belong to any `READY` queue - (some kernels implement `RUNNING` queues as logical `READY` queues).
-
-### Invariants
- 1. a RUNNING task is preempted by a higher priority `READY` task. 
- 2. if the READY QUEUE is empty the IDLE TASK is the only task that can be `RUNNING`.
+- if the READY QUEUE is empty the IDLE TASK is the only task that can be `RUNNING`.
 
 ### Functional description 
 

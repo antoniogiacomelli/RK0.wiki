@@ -2,7 +2,6 @@
 # RK0 Wiki
 
 
-
 ## Configuring the kernel
 
 - `core/kconfig.h` contains defines to enable or disable features and other critical configurations.
@@ -29,8 +28,8 @@
 - - SLEEPING means to wait for a condition so it switches to `READY`. Logically it is split in different pseudo-states (PENDING, BLOCKED, RECEIVING, SENDING, ...)
 
 ### Invariants
- . a RUNNING task is preempted by a higher priority `READY` task. 
- . if the READY QUEUE is empty the IDLE TASK is the only task that can be `RUNNING`.
+ 1. a RUNNING task is preempted by a higher priority `READY` task. 
+ 2. if the READY QUEUE is empty the IDLE TASK is the only task that can be `RUNNING`.
 
 ### Functional description 
 

@@ -1,5 +1,12 @@
 
-# RK0 Wiki
+# RK0 - The Real-Time Kernel '0'
+
+The place to find information about _RK0_ is the Docbook. Anyway, if you are asking why it exists the reasons are:
+
+- I have a good time while writing it
+- A real-time kernel that is real real-time, on these days that literal real-time anti-patterns are praised for their apparent portability
+
+Again, the [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
 
 
 ## Configuring the kernel
@@ -160,3 +167,15 @@ kTaskFlagsQuery(NULL, &queryVal);
 - `0` (`RK_ERR_SUCCESS`) is a successful operation. 
 - Any negative value indicates an illegal call (invalid parameters were passed, a blocking call within an ISR, etc.).
 - A positive value indicates an unsuccessful operation, but it will not lead to a system failure (e.g., any unsuccessful try operation).
+
+
+## Never Asked Questions (aka FAQ)
+
+- Why there is no release yet (version 1.0.0)?
+
+Conditions for a release:
+
+1. A proper tracing tool
+2. An easy to run regression test harness for contributors  
+
+(They work on my machine).

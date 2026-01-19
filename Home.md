@@ -3,6 +3,9 @@
 
 The [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
 
+The wiki provides some general information on its functionality (that is found on the Dockbook on details) and information on setting up QEMU and projects of RK0 on dev boards.
+
+---
 
 ## Configuring the kernel
 

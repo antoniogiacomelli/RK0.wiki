@@ -4,7 +4,7 @@
 The place to find information about _RK0_ is the Docbook. Anyway, if you are asking why it exists the reasons are:
 
 - I have a good time while writing it
-- A real-time kernel that is real real-time, on these days that literal real-time anti-patterns are praised for their apparent portability
+- A pushback on these days that literally real-time anti-patterns are praised because they can ship the same real-time violations on different hardwares faster
 
 Again, the [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
 

@@ -4,7 +4,7 @@
 The place to find information about _RK0_ is the Docbook. Anyway, if you are asking why it exists the reasons are:
 
 - I have a good time while writing it
-- A pushback on these days that literally real-time anti-patterns are praised because they can deploy on different hardwares the same real-time violations - and very fast
+- A pushback on these days that real-time anti-patterns (literally) are praised because they can deploy on different hardwares the same timing violations 
 
 Again, the [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
 

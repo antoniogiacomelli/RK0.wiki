@@ -123,7 +123,7 @@ VOID Task1(VOID* args)
 }
 ```
 
-## API Convention
+## [API](https://github.com/antoniogiacomelli/RK0/blob/main/core/inc/kapi.h) Convention
 
 - A kernel call starts with a lowercase `k`. Typically it is followed by a kernel object identifier and an action.
 

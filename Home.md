@@ -167,13 +167,5 @@ kTaskFlagsQuery(NULL, &queryVal);
 - A positive value indicates an unsuccessful operation, but it will not lead to a system failure (e.g., any unsuccessful try operation).
 
 
-## Never Asked Questions (aka FAQ)
 
-- Why there is no release yet (version 1.0.0)?
 
-Conditions for a release:
-
-1. A proper tracing tool
-2. An easy to run regression test harness for contributors  
-
-(They work on my machine).

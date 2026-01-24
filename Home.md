@@ -181,11 +181,11 @@ kTaskFlagsQuery(NULL, &queryVal);
 
 
 
-## Asked Questions 
+## Questions 
 
-**Why there is no release yet?**
+**Q: Why there is no release yet?**
 
-_Answer: A release is serious stuff. It will exist when:_
+_A: A release is serious stuff. It will exist when:_
 - The system is characterised consistently.
 - A seamless test harness for eventual contributors can be pushed;
 - and a CI can be pushed.
@@ -193,9 +193,9 @@ _Answer: A release is serious stuff. It will exist when:_
 >[!NOTE]
 >Expect *v0.x.x* for a long time, or maybe jump-in to collaborate.
 
-**I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like. What you would say?**
+**Q: I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like. What you would say?**
 
-_Answer: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.). Then, The MPU usage can be valuable. Not recognising its impact on deterministic behaviour is worse._
+_A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.). Then, The MPU usage can be valuable. Not recognising its impact on deterministic behaviour is worse._
 
 _Nevertheless, the RK0 applicatin targets are defined._
 

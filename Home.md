@@ -185,7 +185,13 @@ kTaskFlagsQuery(NULL, &queryVal);
 
 **Why there is no release yet?**
 
-_Answer: A release will exist when I have a proper Tracer mechanism, and a seamless test harness for eventual contributors._
+_Answer: A release is serious stuff. It will exist when:_
+- The system is characterised consistently.
+- A seamless test harness for eventual contributors can be pushed;
+- and a CI can be pushed.
+
+>[!NOTE]
+>Expect *v0.x.x* for a long time, or maybe jump-in to collaborate.
 
 **I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like. What you would say?**
 

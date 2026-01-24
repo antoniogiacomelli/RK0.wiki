@@ -9,7 +9,7 @@ The wiki provides some general information on its functionality (that is found o
 
 ---
 
->**_RK0_ is unapologetically real-time.**
+>**_RK0_ is unapologetically embedded (as we know it) + real-time.**
 
 > In these days when blatant real-time anti-patterns for the sake of reuse are called 'Real-Time', and problems that shoud be handled by devices with an MMU + a BSD operating system, _RK0_ embraces real-time embedded as it is, and is striving to deliver a Real-Time executive, that makes it easier for the system programmer to reason about Worst-case Response-Time. 
 

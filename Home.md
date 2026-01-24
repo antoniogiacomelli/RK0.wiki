@@ -9,7 +9,9 @@ The wiki provides some general information on its functionality (that is found o
 
 ---
 
->**_RK0_ is unapologetically embedded (as we know it) + real-time.**
+>[!IMPORTANT]
+**_RK0_ is unapologetically real-time embedded (as we know it).**
+Real-time embedded software driving physical processes is not application programming. 
 Along with a deterministic _O(1)_ (POSIX `SCH_FIFO`) scheduler there is a distinct set of services. Some are more high-level than one would expect (such as PORTS or MRMs). No feature-creep though: they exist to solve concrete real-time problems.
 
 
@@ -186,7 +188,7 @@ _Answer: A release will exist when I have a proper Tracer mechanism, and a seaml
 
 **I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like. What you would say?**
 
-_Answer: First, to get some real-time literacy. Then, The MPU usage can be valuable. Using it 'because so' is the bad approach. Not recognising its impact on deterministic behaviour is worse._
+_Answer: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.). Then, The MPU usage can be valuable. Not recognising its impact on deterministic behaviour is worse._
 
 _Nevertheless, the RK0 applicatin targets are defined._
 

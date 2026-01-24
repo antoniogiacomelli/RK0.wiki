@@ -10,11 +10,11 @@ The wiki provides some general information on its functionality (that is found o
 ---
 
 >[!IMPORTANT]
-**_RK0_ is unapologetically about real-time systems programming.**
+**_RK0_ is unapologetically for real-time embedded systems development.**
 >
->Real-time embedded system software driving physical processes is not application programming. It is probably the closest one can get to systems programming nowadays.
+>Real-time embedded system software driving physical processes is probably the closest one can get to systems programming nowadays.
 >
-> _RK0_ acknowledges (or has not forgotten) the processs/thread abstraction and the software engieering inherited from general purpose systems need to be handled different when time is as important as data. This is reflected on every design choice and on every service it provides.
+> _RK0_ acknowledges (or has not forgotten) the processs/thread abstraction and the software design knowledge inherited from general purpose systems need has time as an afterthought. This is reflect on every design choice and on every service it provides.
 
 ---
 

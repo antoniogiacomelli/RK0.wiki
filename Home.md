@@ -195,7 +195,7 @@ _A: A release is serious stuff. It will exist when:_
 
 **Q: I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like. What you would say?**
 
-_A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.). Then, The MPU usage can be valuable. Not recognising its impact on deterministic behaviour (not only on 'performance') is the bad thing._
+_A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.). Then, first: an MPU is not an MMU - an MPU is a memory firewall. Not every chip RK0 supports has an MPU - and splitting user space from kernel space only at the instruction level has more drawbacks then benefits. The MPU usage can be valuable. Not recognising its impact on deterministic behaviour (not only on 'performance') is the bad thing._
 
 _Nevertheless, the RK0 applicatin targets are defined._
 

@@ -10,7 +10,7 @@ The wiki provides some general information on its functionality (that is found o
 ---
 
 >[!IMPORTANT]
-**_RK0_ is unapologetically real-time systems programming.**
+**_RK0_ is unapologetically about real-time systems programming.**
 >
 >Real-time embedded system software driving physical processes is not application programming. It is probably the closest one can get to systems programming nowadays.
 >

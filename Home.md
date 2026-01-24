@@ -193,7 +193,7 @@ _A: A release is serious stuff. It will exist when:_
 >[!NOTE]
 >Expect *v0.x.x* for a long time, or maybe jump-in to collaborate.
 
-**Q: I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like. What you would say?**
+**Q: I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like*. What you would say?**
 
 _A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.). Not every chip RK0 supports has an MPU - and splitting user space from kernel space only at the instruction level has more drawbacks then benefits. MPU is not an MMU - an MPU is a memory firewall. The MPU usage can be valuable. Not recognising its impact on deterministic behaviour (not only on 'performance') is the bad thing._
 
@@ -202,5 +202,5 @@ _Nevertheless, the RK0 applicatin targets are defined - application specific, ha
 _PS: Concerning safety/security standards (IEC 61508, ISO 26262, DO-178, etc.):_
 _Systems and processes are certified: RK0’s small codebase, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even formal proofs would be made easier._
 
-
+* DOS was a very nice OS, IMHO.
 

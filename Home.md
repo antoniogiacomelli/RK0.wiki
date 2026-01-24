@@ -181,20 +181,20 @@ kTaskFlagsQuery(NULL, &queryVal);
 
 
 
-## Never Asked Questions (aka FAQ)
+## Asked Questions 
 
 **Why there is no release yet?**
 
-_Answer: A release will exist when I have a proper Tracer mechanism, and a seamless test harness for contributors.__
+_Answer: A release will exist when I have a proper Tracer mechanism, and a seamless test harness for eventual contributors._
 
-**I heard not splitting user-space from kernel-space is bad. What you would say?**
+**I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like. What you would say?**
 
-Answer: _The MPU usage can be valuable. Using it 'because so' is the bad approach. Not recognising its impact on deterministic behaviour is worse. 
-Nevertheless, the RK0 applicatin targets are defined. 
+_Answer: First, to get some real-time literacy. Then, The MPU usage can be valuable. Using it 'because so' is the bad approach. Not recognising its impact on deterministic behaviour is worse. _
+_Nevertheless, the RK0 applicatin targets are defined. _
 
-Concerning safety/security standards (IEC 61508, ISO 26262, DO-178, etc.): systems and processes are certified. 
+_Concerning safety/security standards (IEC 61508, ISO 26262, DO-178, etc.): systems and processes are certified. _
 
-RK0’s small codebase, explicit APIs, lack of hidden threads or background services, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even _formal proofs_ are made easier. 
-Partitioning, freedom-from-interference, and safety cases are built at system level—with RK0 providing a deterministic, understandable core rather than another opaque layer to argue about._
+_RK0’s small codebase, explicit APIs, lack of hidden threads or background services, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even _formal proofs_ are made easier. _
+_Partitioning, freedom-from-interference, and safety cases are built at system level—with RK0 providing a deterministic, understandable core rather than another opaque layer to argue about._
 
 

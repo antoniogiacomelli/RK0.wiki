@@ -1,11 +1,23 @@
 
 # RK0 - The Real-Time Kernel '0'
 
+## About
+
 The [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
 
 The wiki provides some general information on its functionality (that is found on the Dockbook on details) and information on setting up QEMU and projects of RK0 on dev boards.
 
 ---
+
+>**_RK0_ is unapologetically real-time.**
+
+> In these days when blatant real-time anti-patterns for the sake of reuse are called 'Real-Time', and problems that shoud be handled by devices with an MMU + a BSD operating system, _RK0_ embraces real-time embedded as it is, and is striving to deliver a Real-Time executive, that makes it easier for the system programmer to reason about Worst-case Response-Time. 
+
+>Along with a deterministic _O(1)_ (POSIX `SCH_FIFO`) scheduler there is a distinct set of services. Some are more high-level than one would expect (such as PORTS or MRMs). No feature-creep though: they exist to solve concrete real-time problems.
+
+
+---
+
 
 ## Configuring the kernel
 
@@ -167,5 +179,22 @@ kTaskFlagsQuery(NULL, &queryVal);
 - A positive value indicates an unsuccessful operation, but it will not lead to a system failure (e.g., any unsuccessful try operation).
 
 
+
+
+## Never Asked Questions (aka FAQ)
+
+**Why there is no release yet?**
+
+_Answer: A release will exist when I have a proper Tracer mechanism, and a seamless test harness for contributors.__
+
+**I heard not splitting user-space from kernel-space is bad. What you would say?**
+
+Answer: _The MPU usage can be valuable. Using it 'because so' is the bad approach. Not recognising its impact on deterministic behaviour is worse. 
+Nevertheless, the RK0 applicatin targets are defined. 
+
+Concerning safety/security standards (IEC 61508, ISO 26262, DO-178, etc.): systems and processes are certified. 
+
+RK0’s small codebase, explicit APIs, lack of hidden threads or background services, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even _formal proofs_ are made easier. 
+Partitioning, freedom-from-interference, and safety cases are built at system level—with RK0 providing a deterministic, understandable core rather than another opaque layer to argue about._
 
 

@@ -11,7 +11,7 @@ The wiki provides some general information on its functionality (that is found o
 
 >**_RK0_ is unapologetically embedded (as we know it) + real-time.**
 
-> In these days when blatant real-time anti-patterns for the sake of reuse are called 'Real-Time', and problems that shoud be handled by devices with an MMU + a BSD operating system, _RK0_ embraces real-time embedded as it is, and is striving to deliver a Real-Time executive, that makes it easier for the system programmer to reason about Worst-case Response-Time. 
+> In these days when blatant real-time anti-patterns for the sake of reuse are called 'Real-Time', and problems that shoud be handled by devices with an MMU + a BSD operating system were pushed to constrained devices, it weird that a reasonable design as _RK0_ might be considered a 'pushback', old-fashioned, whatever. 
 
 >Along with a deterministic _O(1)_ (POSIX `SCH_FIFO`) scheduler there is a distinct set of services. Some are more high-level than one would expect (such as PORTS or MRMs). No feature-creep though: they exist to solve concrete real-time problems.
 

@@ -202,5 +202,5 @@ _Nevertheless, the RK0 applicatin targets are defined - application specific, ha
 _PS: Concerning safety/security standards (IEC 61508, ISO 26262, DO-178, etc.):_
 _Systems and processes are certified: RK0’s small codebase, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even formal proofs would be made easier._
 
-* DOS was a very nice OS, IMHO.
+*DOS was a very nice OS, IMHO.
 

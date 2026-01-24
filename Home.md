@@ -1,5 +1,5 @@
 
-# RK0 - The Real-Time Kernel '0'
+# RK0 - The 'Real' Real-Time Kernel '0'
 
 ## About
 
@@ -10,8 +10,9 @@ The wiki provides some general information on its functionality (that is found o
 ---
 
 >[!IMPORTANT]
-**_RK0_ is unapologetically real-time embedded (as we know it).**
-Real-time embedded software driving physical processes is not application programming. 
+**_RK0_ is unapologetically real-time systems programming.**
+
+Real-time embedded system software driving physical processes is not application programming. It is probably the closest one can get to systems programming nowadays.
 Along with a deterministic _O(1)_ (POSIX `SCH_FIFO`) scheduler there is a distinct set of services. Some are more high-level than one would expect (such as PORTS or MRMs). No feature-creep though: they exist to solve concrete real-time problems.
 
 

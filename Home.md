@@ -189,12 +189,12 @@ _Answer: A release will exist when I have a proper Tracer mechanism, and a seaml
 
 **I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like. What you would say?**
 
-_Answer: First, to get some real-time literacy. Then, The MPU usage can be valuable. Using it 'because so' is the bad approach. Not recognising its impact on deterministic behaviour is worse. _
-_Nevertheless, the RK0 applicatin targets are defined. _
+_Answer: First, to get some real-time literacy. Then, The MPU usage can be valuable. Using it 'because so' is the bad approach. Not recognising its impact on deterministic behaviour is worse._
 
-_Concerning safety/security standards (IEC 61508, ISO 26262, DO-178, etc.): systems and processes are certified. _
+_Nevertheless, the RK0 applicatin targets are defined._
 
-_RK0’s small codebase, explicit APIs, lack of hidden threads or background services, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even _formal proofs_ are made easier. _
-_Partitioning, freedom-from-interference, and safety cases are built at system level—with RK0 providing a deterministic, understandable core rather than another opaque layer to argue about._
+_PS: Concerning safety/security standards (IEC 61508, ISO 26262, DO-178, etc.):_
+_Systems and processes are certified: RK0’s small codebase, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even formal proofs would be made easier._
+
 
 

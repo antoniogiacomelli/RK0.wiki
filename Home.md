@@ -195,9 +195,15 @@ _A: A release is serious stuff. It will exist when:_
 
 **Q: I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like*. What you would say?**
 
-_A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.). Not every chip RK0 supports has an MPU - and splitting user space from kernel space only at the instruction level has more drawbacks than benefits. MPU is not an MMU - an MPU is a memory firewall, that impacts memory utilisation. Yes, MPU usage can be valuable and wise, just like knowing when _not_ to using it. Not recognising its impact on deterministic behaviour (not only on 'performance') and how it hinders real-time is not wise._
+_A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.)._ 
 
-_Nevertheless, the RK0 applicatin targets are defined - application specific, hardware-dependent, environment dependent, real-time cyber-physical systems. They will not be on the cloud._
+_Then, not every chip RK0 supports has an MPU. 
+Although possible, splitting user space from kernel space only at the instruction level has more drawbacks than benefits – why add a trap on every kernel call when any unprivileged task can sweep the entire memory, anyway?. Privilege levels are still allowed with no MPU not because it 'makes sense'. It is because tweaking an architectural feature that depends on the existence of an external co-processor is unfeasible.
+
+Yes, MPU usage can be valuable and wise, just like knowing when _not_ to using it. Not recognising its impact on deterministic behaviour (not only on 'performance') and how it hinders real-time is not wise._
+
+_Nevertheless, the RK0 applicatin targets are defined_.
+
 
 _PS: Concerning safety/security standards (IEC 61508, ISO 26262, DO-178, etc.):_
 _Systems and processes are certified: RK0’s small codebase, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even formal proofs would be made easier._

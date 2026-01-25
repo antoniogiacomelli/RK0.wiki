@@ -10,12 +10,6 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 - Nucleo-F767ZI (Cortex-M7)
 - Arduino DUE (Cortex-M3)
 
-## STM32CubeIDE projects
-STM32CubeIDE projects are quick integrations of RK0 executive to the standard generated STM environment.
-You might only need to import the project using the [IDE](https://www.st.com/en/development-tools/stm32cubeide.html) (Win/Linux/macOS).
-
-The debugger configuration is assuming a debug pod updated to SEGGER J-LINK firmware. If not the case, just reconfigure the Debug Launch.
-
 
 ## RK0 v0.9.8 / Nucleo-F103RB (CM3) 
 
@@ -57,8 +51,7 @@ brew install openocd # or open-ocd
   * Windows
     
 _Use WSL (apt) or MSYS2 (pacman)_.
-
-(Windows-only: create a project on STM32CubeIDE for the NUCLEO-F103RB board and re-use the file tree).
+_For Windows-only: create a project on STM32CubeIDE for the NUCLEO-F103RB board and re-use the file tree._
 
 ### Using it
 

@@ -14,9 +14,8 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 ## RK0 v0.9.8 / Nucleo-F103RB (CM3) 
 
 This package was made using the STM32 BSP for this board.
-Although you are not locked to any specific IDE. 
-There is Makefile to build the image and flash to the device using OpenOCD.
-
+Anyway, you are not locked to any specific IDE. 
+The provided Makefile build the image and flash to the device using OpenOCD.
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2026/01/rk0_v098_nuf103rb.zip)
 

@@ -203,8 +203,13 @@ _Third, not every chip RK0 supports has an MPU. Why? Because there is _demand_ f
 _Privilege levels are still allowed with no MPU not because it 'makes sense'. It is because tweaking an architectural feature that depends on the existence of an external co-processor is unfeasible._
 _An MPU can be extremely useful, but it is not free: it has impact on determinism and jitter, not just on raw performance. Knowing when not to use it is also engineering._
 
-_Finally, regarding safety/security standards (IEC 61508, ISO 26262, DO-178, etc.):_
-_Systems and processes are certified: RK0’s small codebase, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even formal proofs would be made easier._
+Going further:
+Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _RK0_:
+ 
+- As stated, _RK0_ is produces a single image: application-specific, hardware-dependent. 
+- A firmware update is updating the entire image., there is no 'application update' only.
 
-(For the matter, DOS was a really nice OS for its purposes.)
+A system employing an RT-executive like RK0: small codebase, static configuration bias, and strictly bounded behaviour, has gains for a certification process: these characteristics make analysis, testing, and traceability simpler. Even formal proofs would be made easier.
+
+(For the record, DOS was a really nice OS for its time.)
 

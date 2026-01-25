@@ -197,14 +197,13 @@ _A: A release is serious stuff. It will exist when:_
 
 _A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.)._ 
 
-_Second, RK0 targets are explicit. They do not overlap small, but MMU-equipped devices that can run something as hardened and scalable as OpenBSD._
+_Second, RK0 targeted solutions are explicit. They do not overlap with what sould be handled by small, MMU-equipped devices that can run something as hardened and scalable as OpenBSD._
 
-_Third, Although possible, splitting user space from kernel space only at the instruction level has more drawbacks than benefits – why add a trap on every kernel call when any unprivileged task can sweep the entire memory, anyway?. Privilege levels are still allowed with no MPU not because it 'makes sense'. It is because tweaking an architectural feature that depends on the existence of an external co-processor is unfeasible._
+_Third, not every chip RK0 supports has an MPU. Why? Because there is _demand_ for them. And I ensure they are not coffee-machines - they are controlling loops on plant floors._
+_Privilege levels are still allowed with no MPU not because it 'makes sense'. It is because tweaking an architectural feature that depends on the existence of an external co-processor is unfeasible._
+_An MPU can be extremely useful, but it is not free: it has impact on determinism and jitter, not just on raw performance. Knowing when not to use it is also engineering._
 
-_Finally, not every chip RK0 supports has an MPU. Why? Because there is application that do not need them. And they are not coffee-machines. 
-Yes, MPU usage can be valuable and wise, just like knowing when _not_ to using it. Not recognising its impact on deterministic behaviour (not only on 'performance') and how it hinders real-time is not wise._
-
-_PS: Concerning safety/security standards (IEC 61508, ISO 26262, DO-178, etc.):_
+_Finally, regarding safety/security standards (IEC 61508, ISO 26262, DO-178, etc.):_
 _Systems and processes are certified: RK0’s small codebase, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even formal proofs would be made easier._
 
 (For the matter, DOS was a really nice OS for its purposes.)

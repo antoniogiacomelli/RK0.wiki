@@ -197,21 +197,21 @@ _A: A release is serious stuff. It will exist when:_
 
 _A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.)._ 
 
-_Second, RK0 targeted solutions are explicit. They do not overlap with what sould be handled by small, MMU-equipped devices that can run something as hardened and scalable as OpenBSD._
+_Second, not every chip RK0 supports has an MPU. Why? Because there is a _demand_ for them. And I ensure they are not coffee-machines - they are controlling loops on plant floors._
 
-_Third, not every chip RK0 supports has an MPU. Why? Because there is _demand_ for them. And I ensure they are not coffee-machines - they are controlling loops on plant floors._
-_Privilege levels are still allowed with no MPU not because it 'makes sense'. It is because tweaking an architectural feature that depends on the existence of an external co-processor is unfeasible._
-_An MPU can be extremely useful, but it is not free: it has impact on determinism and jitter, not just on raw performance. Knowing when not to use it is also engineering._
+_Yes, Privilege levels are still allowed with no MPU. But not because it 'makes sense'. It is because tweaking an architectural feature that depends on the existence of an external co-processor is unfeasible._
+
+_An MPU can be extremely useful - it is a Memory Firewall. But it is not free: it has impact on determinism and jitter, coarse memory utilisation, not just on raw performance. Knowing when not to use it is also engineering._
 
 Going further:
 Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _RK0_:
  
-- As stated, _RK0_ links altogether into a single image. It is application-specific, hardware-dependent.** 
+- As stated, _RK0_ links altogether into a single image**. It is application-specific, hardware-dependent.
 
 - A firmware update is updating the entire image. There is no 'hosted application'.
 
 A system employing an RT-Executive like RK0: small codebase, static configuration bias, and strictly bounded behaviour, has gains for a certification process: these characteristics make analysis, testing, and traceability simpler. Even formal proofs would be made easier.
 
-(*For the record, DOS was a decent OS for its purposes.)
+(* For the record, DOS was a decent OS for its purposes.)
 
-(**_UNRELATED BUT INTERESTING_:** can't help mention these were the exact words Prof Tanenbaum would use to point out why Linux kernel was crude.. :D).
+(** Random funny: can't help remembering these were the exact words Prof Tanenbaum would use to point out why Linux as monolithic  was crude.. :D).

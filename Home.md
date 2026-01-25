@@ -13,7 +13,8 @@ The wiki provides some general information on its functionality (that is found o
 **_RK0_ is unapologetically real-time embedded.**
 >
 > _RK0_ acknowledges (or has not forgotten) the processs/thread abstraction and the software design knowledge inherited from general purpose systems has 'time' as an afterthought. This is reflected on its design choices and on every service it provides.
-
+> This old-school of thought (real-time school of thought?) finds a distinct implementation on RK0 features. Classic concepts are mixed with purposed-built mechanisms. Conservative policies easy Response-Time-Analisys; Purpose-built services address concrent real-time demands. 
+>   
 ---
 
 

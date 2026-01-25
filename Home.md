@@ -13,8 +13,7 @@ The wiki provides some general information on its functionality (that is found o
 **_RK0_ is unapologetically real-time embedded.**
 >
 > It acknowledges (or has not forgotten) the processs/thread abstraction, and the software design approach inherited from general purpose systems has 'time' as an afterthought.
-> Conservative policies make Response-Time-Analysis easier. The kernel services, which some are very distinctive, are tailored for concrete real-time demands.
-
+> Conservative policies make Response-Time-Analysis easier. A (comprehensive) set of modular services – some quite distinctive – are tailored for concrete real-time demands.
 
 ---
 

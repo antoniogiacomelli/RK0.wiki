@@ -48,10 +48,11 @@ brew install openocd # or open-ocd
 ```
 
   * Windows
-    
-_Use WSL (apt) or MSYS2 (pacman)_.
-
-_If sticking to Windows, one approach is to ignore the Makefile, create a blank project on STM32CubeIDE for the NUCLEO-F103RB board and re-use the file tree._
+```shell    
+# Use WSL (apt) or MSYS2 (pacman).
+# If not possible or desirable, an approach would be to ignore the Makefile, 
+# create a blank project on STM32CubeIDE for the NUCLEO-F103RB board and re-use the file tree.
+```
 
 ### Using it
 

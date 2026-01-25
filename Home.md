@@ -213,4 +213,5 @@ Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _R
 A system employing an RT-executive like RK0: small codebase, static configuration bias, and strictly bounded behaviour, has gains for a certification process: these characteristics make analysis, testing, and traceability simpler. Even formal proofs would be made easier.
 
 (*For the record, DOS was a really nice OS for its time.)
+
 (**_UNRELATED BUT INTERESTING_: can't help remembering these were the exact words Prof Tannenbaum would use to point out why Linux kernel was crude.. :D).

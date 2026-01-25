@@ -204,12 +204,12 @@ _An MPU can be extremely useful, but it is not free: it has impact on determinis
 Going further:
 Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _RK0_:
  
-- As stated, _RK0_ links altogheter into a single image: application-specific, hardware-dependent.** 
+- As stated, _RK0_ links altogether into a single image. It is application-specific, hardware-dependent.** 
 
-- A firmware update is updating the entire image., there is no 'application update' only.
+- A firmware update is updating the entire image. There is no 'hosted application'.
 
-A system employing an RT-executive like RK0: small codebase, static configuration bias, and strictly bounded behaviour, has gains for a certification process: these characteristics make analysis, testing, and traceability simpler. Even formal proofs would be made easier.
+A system employing an RT-Executive like RK0: small codebase, static configuration bias, and strictly bounded behaviour, has gains for a certification process: these characteristics make analysis, testing, and traceability simpler. Even formal proofs would be made easier.
 
-(*For the record, DOS was a really nice OS for its time.)
+(*For the record, DOS was a decent OS for its purposes.)
 
-(**_UNRELATED BUT INTERESTING_: can't help remembering these were the exact words Prof Tannenbaum would use to point out why Linux kernel was crude.. :D).
+(**_UNRELATED BUT INTERESTING_:** can't help mention these were the exact words Prof Tanenbaum would use to point out why Linux kernel was crude.. :D).

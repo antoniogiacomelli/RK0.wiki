@@ -197,16 +197,15 @@ _A: A release is serious stuff. It will exist when:_
 
 _A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.)._ 
 
-_Then, not every chip RK0 supports has an MPU. 
-Although possible, splitting user space from kernel space only at the instruction level has more drawbacks than benefits – why add a trap on every kernel call when any unprivileged task can sweep the entire memory, anyway?. Privilege levels are still allowed with no MPU not because it 'makes sense'. It is because tweaking an architectural feature that depends on the existence of an external co-processor is unfeasible.
+_Second, RK0 targets are explicit. They do not overlap small, but MMU-equipped devices that can run something as hardened and scalable as OpenBSD._
 
+_Third, Although possible, splitting user space from kernel space only at the instruction level has more drawbacks than benefits – why add a trap on every kernel call when any unprivileged task can sweep the entire memory, anyway?. Privilege levels are still allowed with no MPU not because it 'makes sense'. It is because tweaking an architectural feature that depends on the existence of an external co-processor is unfeasible._
+
+_Finally, not every chip RK0 supports has an MPU. Why? Because there is application that do not need them. And they are not coffee-machines. 
 Yes, MPU usage can be valuable and wise, just like knowing when _not_ to using it. Not recognising its impact on deterministic behaviour (not only on 'performance') and how it hinders real-time is not wise._
-
-_Nevertheless, the RK0 applicatin targets are defined_.
-
 
 _PS: Concerning safety/security standards (IEC 61508, ISO 26262, DO-178, etc.):_
 _Systems and processes are certified: RK0’s small codebase, static configuration bias, and strictly bounded behavior are assets: they make analysis, testing, and traceability simpler. Even formal proofs would be made easier._
 
-*DOS was a very nice OS, IMHO.
+(For the matter, DOS was a really nice OS for its purposes.)
 

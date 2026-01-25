@@ -16,35 +16,17 @@ You might only need to import the project using the [IDE](https://www.st.com/en/
 
 The debugger configuration is assuming a debug pod updated to SEGGER J-LINK firmware. If not the case, just reconfigure the Debug Launch.
 
-### STM32Cube IDE Project for Nucleo-F030R8 (CM0 / RK0 v0.8.5)
 
-Nucleo-F030R8 is a tiny (8KiB RAM/64KiB Flash) Cortex-M0 based board. Launch debugging assumes SEGGER J-LINK.
+## RK0 v0.9.8 / Nucleo-F103RB (CM3) 
 
-v0.8.5 is ARMv6M only.
-
-📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/rk0_085_nuf030r8_cube-1.zip)
-
-### STM32Cube IDE Project for Nucleo-F401RE (CM4F / RK0 v0.8.0-dev)
-
-An STM32Cube exported project of _RK0 v0.8.0-dev_ integrated to a _Nucleo F401RE_ board.
+This package was made using the STM32 BSP for this board.
+Although you are not locked to any specific IDE. 
+There is Makefile to build the image and flash to the device using OpenOCD.
 
 
-📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/rk0_080_f401re_cube.zip)
+📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2026/01/rk0_v098_nuf103rb.zip)
 
-
-![image](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/stm32f401remacos.png)
-
-
-***
-
-
-## RK0 v0.6.4 Building system for a Nucleo-F103RB (CM3) 
-
-This is an independent building system (not attached to any IDE) for RK0 v0.6.4 (older version) on a Nucleo F103RB.
-You can use this file-tree to update for the latest RK0 version.
-
-📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/07/rk0_nuf103rb-1.zip)
-
+Below instructions:
 
 ### Setup
 
@@ -136,6 +118,29 @@ verified 12996 bytes in 0.203253s (62.441 KiB/s)
 shutdown command invoked
 ```
 
-![image](https://github.com/user-attachments/assets/aeb1519c-5615-477b-90e4-ec90af7d9c40)
+For a instant check, use a terminal connected on the proper tty @ 115200/8N1.
 
+<img width="757" height="312" alt="image" src="https://github.com/user-attachments/assets/ea436e97-0099-488c-b82b-d4c448f62af6" />
+
+
+### STM32Cube IDE Project for Nucleo-F030R8 (CM0 / RK0 v0.8.5)
+
+Nucleo-F030R8 is a tiny (8KiB RAM/64KiB Flash) Cortex-M0 based board. Launch debugging assumes SEGGER J-LINK.
+
+v0.8.5 is ARMv6M only.
+
+📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/rk0_085_nuf030r8_cube-1.zip)
+
+### STM32Cube IDE Project for Nucleo-F401RE (CM4F / RK0 v0.8.0-dev)
+
+An STM32Cube exported project of _RK0 v0.8.0-dev_ integrated to a _Nucleo F401RE_ board.
+
+
+📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/rk0_080_f401re_cube.zip)
+
+
+![image](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/stm32f401remacos.png)
+
+
+***
 

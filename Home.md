@@ -202,7 +202,7 @@ _Yes, Privilege levels are still allowed with no MPU. But not because it 'makes 
 
 _An MPU can be extremely useful - it is a Memory Firewall. But it is not free: it has impact on determinism and jitter, coarse memory utilisation, not just on raw performance. Knowing when not to use it is also engineering._
 
-_Last, but no least: once someone is executing code on your MCU, the user/kernel boundary doesn’t protect syscall arguments: they live in R0–R3, and those registers are readable without privilege. Any serious hardening happens before._
+_Last, but no least: once invaded, the user/kernel boundary cannot do much on v7M: system calls arguments live in R0–R3: input arguments and return value. These registers are readable without privilege. Any hardening happens before._
 
 Going further:
 Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _RK0_:
@@ -212,7 +212,3 @@ Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _R
 - A firmware update is updating the entire image. There is no 'hosted application'.
 
 A system employing an RT-Executive like RK0: small codebase, static configuration bias, and strictly bounded behaviour, has gains for a certification process: these characteristics make analysis, testing, and traceability simpler. Even formal proofs would be made easier.
-
-(* For the record, DOS was a decent OS for its purposes.)
-
-(** Random funny: can't help remembering these were the exact words Prof Tanenbaum would use to point out why Linux as monolithic  was crude.. :D).

@@ -202,6 +202,8 @@ _Yes, Privilege levels are still allowed with no MPU. But not because it 'makes 
 
 _An MPU can be extremely useful - it is a Memory Firewall. But it is not free: it has impact on determinism and jitter, coarse memory utilisation, not just on raw performance. Knowing when not to use it is also engineering._
 
+_Last, but no least: once someone is executing code on your MCU, the user/kernel boundary doesn’t protect syscall arguments: they live in R0–R3, and those registers are readable without privilege. Any serious hardening happens before._
+
 Going further:
 Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _RK0_:
  

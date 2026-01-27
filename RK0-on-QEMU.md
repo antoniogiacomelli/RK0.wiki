@@ -1,3 +1,82 @@
+---
+
+#### ⚠️  QEMU 10.0 (tag 22-Apr-2025) is incompatible with the RK0 `lm3s6965evb` target  
+
+- The upstream QEMU 10.0 release (tagged 22 Apr 2025) introduces M-profile/NVIC changes that crash the `lm3s6965evb` board *before your RK0 firmware even starts*.  
+
+- The fault is entirely in the new QEMU code.
+
+-  Until upstream fixes the regression, build or install **QEMU 9.2.x**.
+
+---
+
+## Requirements
+
+- ARM GCC Toolchain (`arm-none-eabi-gcc`)
+- QEMU for ARM (`qemu-system-arm`)
+
+## Target platform
+
+- **ARMv7-M (Cortex-M3)**: `lm3s6965evb` (TI Stellaris LM3S)
+
+
+## File Structure
+
+```text
+
+├── arch/
+│   ├── armv6m/           # ARMv6M port
+│   │   └── kernel/
+│   │       ├── inc/
+│   │       └── src/
+|   |
+│   └── armv7m/           # ARMv7M port
+│        └──kernel/
+│           ├── inc/
+│           └── src/
+├── core/                # System core  
+│   ├── inc/
+│   └── src/
+|
+├── app/                 # Application  
+│   ├── inc/
+│   └── src/
+|
+├── build/               # Output directory 
+└── Makefile             # Build system for QEMU target
+```
+
+## Building and Running
+
+To build and run for ARMv7-M (Cortex-M3):
+
+```bash
+make ARCH=armv7m qemu
+```
+
+To start in debug mode:
+
+```bash
+make ARCH=armv7m qemu-debug  
+```
+
+Then connect with GDB in a second terminal:
+
+```bash
+arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234" 
+# for a Debian-based OS, use `gdb-multiarch`
+```
+
+## Screenshots
+
+Here’s RK0 running on QEMU, showing UART output via GDB semihosting (QEMU 9.2.0 / macOS 15.2):
+
+![UART output shown in GDB TUI mode](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos2-1.png)
+
+Debugging from VSCodium:
+
+![GDB session in VSCodium using Cortex-Debug](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
+
 
 ##  🍎 macOS
 This page describes how to debug RK0 using **QEMU** and **VSCodium** (or **VS Code***) on macOS. 

@@ -1,1 +1,0 @@
-www.kernel0.org/blog

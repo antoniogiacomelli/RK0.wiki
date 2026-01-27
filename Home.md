@@ -33,7 +33,7 @@ _A: A release is serious stuff. It will exist when:_
 
 _A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.)._ 
 
-_Second, not every chip RK0 supports has an MPU. Why? Because there is a _demand_ for them. And I ensure they are not coffee-machines - they are controlling loops on plant floors._
+_Second, not every chip RK0 supports has an MPU. Why? Because there is a _demand_ for them. And I ensure they are not coffee-machines - they are controlling loops on plant floors. (not running what should be handled by a moderately small, MMU equipped device running a a tailored OpenBSD)_
 
 _Yes, Privilege levels are still allowed with no MPU. But not because it 'makes sense'. It is because tweaking an architectural feature that depends on the existence of an external co-processor is unfeasible._
 

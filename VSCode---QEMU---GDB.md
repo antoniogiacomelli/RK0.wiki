@@ -280,7 +280,10 @@ Open the Run panel and press `F5`.
 
 ---
 
-## 🐧 Linux (Debian-based) (No VSCode, after all you use Linux, you use `vim`, `nano`, `pico`. 🤣 )
+## 🐧 Linux (Debian-based) 
+
+(No MS VSCode, after all you use Linux, you use `vim`, `nano`, `pico` – proudly 😄)
+(Kidding, if using VSCode just follow the WSL steps, if you are lost)
 
 ---
 

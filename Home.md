@@ -1,5 +1,5 @@
 
-<h3 align="left">The 'Real' Real-Time Kernel <img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="5%" align="center" alt="image"></h1>
+<h3 align="left">The 'Real' Real-Time Kernel <img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="10%" align="center" alt="image"></h1>
 
 The [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
 

@@ -1,18 +1,18 @@
 
-# 🍎 macOS
+##  🍎 macOS
 This page describes how to debug RK0 using **QEMU** and **VSCodium** (or **VS Code***) on macOS. 
 
 ---
 
-## Installing Dependencies
+### Installing Dependencies
 
-### ARM Embedded Toolchain
+#### ARM Embedded Toolchain
 
 ```bash
 brew install arm-none-eabi-gcc
 ```
 
-### QEMU
+#### QEMU
 
 ```bash
 brew install qemu
@@ -20,7 +20,7 @@ brew install qemu
 
 ---
 
-## Building RK0
+### Building RK0
 
 Run from the RK0 project root:
 
@@ -75,7 +75,7 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 }
 ```
 
-### `launch.json`
+#### `launch.json`
 
 > PS: On macOS, the `cppdbg` debugger type often fails to attach to GDB/LLDB. I use the `cortex-debug` only. I can't say if using pure VSCode (and not VSCodium as I do) would solve the issue.
 
@@ -104,20 +104,22 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 
 ---
 
-## Running
+### Running
 
 1. Build and start QEMU in the background using the Run Panel.
 2. Launch the **Debug** configuration — VSCodium will attach to GDB server.
 
 ![image](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
 
-# 🟦 Windows
+--
+
+##  🟦 Windows
 
 This tutorial shows how to integrate VSCode with GDB+QEMU on Windows. 
 
 ---
 
-## Using WSL
+### Using WSL
 
 The easiest way is using the WSL subsystem.
 
@@ -142,7 +144,7 @@ antonio@winbox:~$ which code
 
 To be compatible with the Makefile, these steps install a UNIX-like bash environment for Windows (MSYS2), configure it, and set MSYS2 bash as the VSCode terminal.
 
-## Use MSYS2/MINGW64
+### Use MSYS2/MINGW64
 
 1. **Install Chocolatey**
 
@@ -189,7 +191,7 @@ In VS Code:
 
 ---
 
-## Set PATH for ARM Toolchain in MSYS2
+### Set PATH for ARM Toolchain in MSYS2
 
 Edit your MSYS2 `~/.bashrc`:
 
@@ -205,7 +207,7 @@ source ~/.bashrc
 
 ---
 
-## Configure Debugging in VS Code
+### Configure Debugging in VS Code
 
 _Install the extensions `cortex-debug` and `C/C++`._
 
@@ -235,7 +237,7 @@ Create `.vscode/launch.json`:
 
 ---
 
-### Option 2: Using `cppdbg`
+#### Option 2: Using `cppdbg`
 
 ```json
 {
@@ -278,7 +280,7 @@ Open the Run panel and press `F5`.
 
 ---
 
-# 🐧 Linux (Debian-based)
+## 🐧 Linux (Debian-based) (No VSCode, after all you use Linux, you use `vim`, `nano`, `pico`. 🤣 )
 
 ---
 

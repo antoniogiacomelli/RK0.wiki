@@ -1,7 +1,5 @@
 
-# RK0 - The 'Real' Real-Time Kernel '0'
-
-## About
+<h3 align="left">The 'Real' Real-Time Kernel <img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="5%" align="center" alt="image"></h1>
 
 The [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
 
@@ -51,12 +49,8 @@ Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _R
 A system employing an RT-Executive like RK0: small codebase, static configuration bias, and strictly bounded behaviour, has gains for a certification process: these characteristics make analysis, testing, and traceability simpler. Even formal proofs would be made easier.
 
 ---
-<h1 align="left">RK0 running on QEMU<img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="10%" align="center" alt="image"></h1>
 
-
-**This page describes how to run RK0 on an emulated ARMv7M CPU**
-
----
+## RK0 on QEMU
 
 #### ⚠️  QEMU 10.0 (tag 22-Apr-2025) is incompatible with the RK0 `lm3s6965evb` target  
 

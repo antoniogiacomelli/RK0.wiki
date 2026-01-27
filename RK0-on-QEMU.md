@@ -190,7 +190,7 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 
 ![image](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
 
---
+---
 
 ##  🟦 Windows
 

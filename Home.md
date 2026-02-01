@@ -117,7 +117,10 @@ In `application.c`
 int main(void)
 {
      
-    BSP_Init(); /* this might setup the lower layer, configure PLLs, etc. */
+    BSP_Init(); /* this might setup the lower layer, configure PLLs, etc. depends on the platform. for QEMU it is not needed. */
+
+    /* < any other middleware initialisation might be placed here > */
+
     kCoreInit(); /* Configure and initialise armv6/7M core interrupts needed. This a RK0 function that works for its target plaftorms, with or without CMSIS-Core HAL */
     
     kInit(); /* initialise internal kernel data structures and start the scheduler */

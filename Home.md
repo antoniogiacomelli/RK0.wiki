@@ -69,7 +69,7 @@ In `app/inc/logger.h` we define a logger stack of 256 words (remember that the l
 #define LOGPOOLSIZ 16 /* Number of log message buffers  */
 
 
-#define LOG_STACKSIZE 256 /* Size of the stack. Remember this is a printf.*/
+#define LOG_STACKSIZE 128 /* Size of the stack */
 ```
 
 Regarding kernel services, we need:
@@ -133,8 +133,9 @@ int main(void)
 }
 
 /* Declare objects needed for each task: its Handle name, its entry function, stack buffer name and stack size */
-#define LOG_PRIORITY 4
-#define STACKSIZE 256
+
+
+#define STACKSIZE 256 /* 1024 Bytes for each stack. Note logPost have are expensive. */
 
 RK_DECLARE_TASK(task1Handle, Task1, stack1, STACKSIZE)
 RK_DECLARE_TASK(task2Handle, Task2, stack2, STACKSIZE)
@@ -199,7 +200,7 @@ VOID BarrierWait(Barrier_t *const barPtr, UINT const nTasks)
 /* declare barrier object */
 Barrier_t syncBarrier;
 
-
+#define LOG_PRIORITY 4 /* the lowest priority */ 
 /* MANDATORY Function - initialise declared kernel objects. kCreateTasks will assemble a Task Control Block to each task
 using the declared objects for each task and initialise it */
 VOID kApplicationInit(VOID)

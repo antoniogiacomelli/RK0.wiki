@@ -131,7 +131,6 @@ If not the case, just reconfigure the debugger for ST-LINK.
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/rk0_085_nuf030r8_cube-1.zip)
 
 * Nucleo-F401RE (CM4F / RK0 v0.8.0-dev)
-
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/rk0_080_f401re_cube.zip)
 
 ![image](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/stm32f401remacos.png)

@@ -117,21 +117,20 @@ For a instant check, use a terminal connected on the proper tty @ 115200/8N1.
 <img width="757" height="312" alt="image" src="https://github.com/user-attachments/assets/ea436e97-0099-488c-b82b-d4c448f62af6" />
 
 
-### STM32CubeIDE Ready-to-import Projects
+## STM32CubeIDE Ready-to-import Projects
 
 These are ready-to-import into the STMCube32IDE. 
 Note these are older RK0 versions. Still they can give you a baseline.
 Again, debugging assumes SEGGER J-LINK. 
 If not the case, just reconfigure the debugger for ST-LINK.
 
-#### STM32Cube IDE Project for Nucleo-F030R8 (CM0 / RK0 v0.8.5)
 
-Nucleo-F030R8 is a tiny (8KiB RAM/64KiB Flash) Cortex-M0 based board. 
+#### Nucleo-F030R8 (CM0 / RK0 v0.8.5)
+
+* Nucleo-F030R8 is a tiny (8KiB RAM/64KiB Flash) Cortex-M0 based board. 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/rk0_085_nuf030r8_cube-1.zip)
 
-#### STM32Cube IDE Project for Nucleo-F401RE (CM4F / RK0 v0.8.0-dev)
-
-An STM32Cube exported project of _RK0 v0.8.0-dev_ integrated to a _Nucleo F401RE_ board.
+Nucleo-F401RE (CM4F / RK0 v0.8.0-dev)
 
 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/rk0_080_f401re_cube.zip)
 

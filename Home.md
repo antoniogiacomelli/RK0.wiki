@@ -17,7 +17,7 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find wha
 
 This example demonstrates how to configure the kernel, declare kernel objects, and structure an application. 
 
-This example shows a synchronisation barrier - so-called rendezvous. 
+The code demonstrates a Synchronisation Barrier - so-called Rendezvous. The Barrier is structured as a Monitor using a Condition Variable model. Note that a Condition Variable is not a primitive (there is no `RK_COND_VAR`). Alternatively a general (stateless) Sleep Queue is used along with a Mutex Semaphore. There are helpers to manipulate any combination of Sleep Queues and Mutexes as Cond Vars.
 
 Suppose three tasks are cooperating - each one process part of a workload. For every round of work, no task can execute again before all others also are done. 
 They need to 'meet' on a synchronisation point before starting again. 

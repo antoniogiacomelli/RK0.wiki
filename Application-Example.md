@@ -64,6 +64,7 @@ Regarding kernel services, we need:
 - Sleep Queues
 - Mutexes
 - Message Queues (used by the logger facility)
+- (Memory Partitions for Dynamic allocation is always ON)
 
 In `kconfig.h`:
 
@@ -136,18 +137,20 @@ typedef struct
     RK_MUTEX            lock;
     RK_SLEEP_QUEUE      cond;
     UINT count;        /* number of tasks in the barrier */
+    UINT required;     /* number of required tasks */
     UINT round;        /* increased every time all tasks synch     */
 } Barrier_t;
 
-VOID BarrierInit(Barrier_t *const barPtr)
+VOID BarrierInit(Barrier_t *const barPtr, UINT requiredTasks)
 {
     kMutexInit(&barPtr->lock, RK_INHERIT);
-    kSleepQueueInit(&barPtr->cond);
+    kSleepQueueInit(&barPtr->cond, 3);
     barPtr->count = 0;
     barPtr->round = 0;
+    barPtr->required = requiredTasks;
 }
 
-VOID BarrierWait(Barrier_t *const barPtr, UINT const nTasks)
+VOID BarrierWait(Barrier_t *const barPtr)
 {
     UINT myRound = 0;
     kMutexLock(&barPtr->lock, RK_WAIT_FOREVER);
@@ -156,11 +159,11 @@ VOID BarrierWait(Barrier_t *const barPtr, UINT const nTasks)
     myRound = barPtr->round;
     /* increase count on this round */
     barPtr->count++;
-    logPost("[BARRIER: %u/%u]: %s ENTERED ",  barPtr->count, nTasks, RK_RUNNING_NAME);
+    logPost("[BARRIER: %u/%u]: %s ENTERED ",  barPtr->count, barPtr->required, RK_RUNNING_NAME);
 
-    if (barPtr->count == nTasks)
+    if (barPtr->count == barPtr->required)
     {
-         logPost("[BARRIER: %u/%u]: %s WAKING ALL TASKS",  barPtr->count, nTasks, RK_RUNNING_NAME);
+         logPost("[BARRIER: %u/%u]: %s WAKING ALL TASKS",  barPtr->count, barPtr->required, RK_RUNNING_NAME);
 
 
         /* reset counter, inc round, broadcast to sleeping tasks */
@@ -170,7 +173,7 @@ VOID BarrierWait(Barrier_t *const barPtr, UINT const nTasks)
     }
     else
     {
-         logPost("[BARRIER: %u/%u]: %s BLOCKED ",  barPtr->count, nTasks, RK_RUNNING_NAME);
+         logPost("[BARRIER: %u/%u]: %s BLOCKED ",  barPtr->count, barPtr->required, RK_RUNNING_NAME);
         /* a proper wake signal might happen after inc round */
         while ((UINT)(barPtr->round - myRound) == 0U)
         {
@@ -182,10 +185,10 @@ VOID BarrierWait(Barrier_t *const barPtr, UINT const nTasks)
 
 }
 
-#define N_BARR_TASKS 3
 
 /* declare barrier object */
 Barrier_t syncBarrier;
+#define REQUIRED_TASKS 3
 
 #define LOG_PRIORITY 4 /* the lowest priority */ 
 /* MANDATORY Function - initialise declared kernel objects. kCreateTasks will assemble a Task Control Block to each task
@@ -202,7 +205,7 @@ VOID kApplicationInit(VOID)
     err = kCreateTask(&task3Handle, Task3, RK_NO_ARGS, "Task3", stack3, STACKSIZE, 3, RK_PREEMPT);
     K_ASSERT(err==RK_ERR_SUCCESS);
  
-    BarrierInit(&syncBarrier); /* initialise barrier (sleep queues and mutexes) */
+    BarrierInit(&syncBarrier, REQUIRED_TASKS); /* initialise barrier (sleep queues and mutexes) */
    
     logInit(LOG_PRIORITY); /* initialise application logger */
 
@@ -217,7 +220,7 @@ VOID Task1(VOID* args)
     {
         logPost("Task 1 dispatched. Working...");
         kBusyDelay(100); /* simulate work */
-         BarrierWait(&syncBarrier, N_BARR_TASKS);
+         BarrierWait(&syncBarrier);
         logPost("Task 1 left the barrier!");
         kSleep(1); /* suspend so other task can run */
     }
@@ -230,7 +233,7 @@ VOID Task2(VOID* args)
     {
         logPost("Task 2 dispatched. Working...");
         kBusyDelay(200); /* simulate work */
-        BarrierWait(&syncBarrier, N_BARR_TASKS);
+        BarrierWait(&syncBarrier);
         logPost("Task 2 left the barrier!");
         kSleep(1); /* suspend so other task can run */
     }
@@ -243,7 +246,7 @@ VOID Task3(VOID* args)
     {
         logPost("Task 3 dispatched. Working...");
         kBusyDelay(300); /* simulate work */
-        BarrierWait(&syncBarrier, N_BARR_TASKS);
+        BarrierWait(&syncBarrier);
         logPost("Task 3 left the barrier!");
         kSleep(1); /* suspend so other task can run */
     }

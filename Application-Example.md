@@ -5,8 +5,8 @@ This example demonstrates how to configure the kernel, declare kernel objects, a
 
 The code implements a Synchronisation Barrier - so-called Rendezvous. The Barrier is structured as a Monitor using a Condition Variable model. Note that a Condition Variable is not a primitive (there is no `RK_COND_VAR`). Alternatively a general (stateless) Sleep Queue is used along with a Mutex Semaphore. There are helpers functions to manipulate any combination of Sleep Queues and Mutexes atomically for `signal`, `wait` and `broadcast` operations. 
 
-Suppose three tasks are cooperating - each one process part of a workload. For every round of work, no task can execute again before all others also are done. 
-They need to 'meet' on a synchronisation point before starting again. 
+Suppose three tasks are cooperating - each one executes part of a job. For every round before making the result available, no task can execute again before all others also are done. 
+We make them 'meet' on a synchronisation point before starting the next round of work. 
 
 
 ### Configuring the kernel

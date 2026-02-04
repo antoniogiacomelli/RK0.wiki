@@ -31,9 +31,9 @@ _A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.)._
 
 _Second, not every chip RK0 supports has an MPU. Why? Because there is a _demand_ for them. And I ensure they are not coffee-machines - they are controlling loops on plant floors. (not running what should be handled by a moderately small, MMU equipped device running a tailored OpenBSD)_
 
-_Yes, Privilege levels are still allowed with no MPU. But not because it 'makes sense'. It is because tweaking an architectural feature that depends on the existence of an external co-processor is unfeasible._
-
 _An MPU can be extremely useful - it is a Memory Firewall. But it is not free: it has impact on determinism and jitter, coarse memory utilisation, not just on raw performance. Knowing when not to use it is also engineering._
+
+(_Yes, Privilege levels are still allowed with no MPU on the target architectures. Reason: MPU is an external device, the vendor (not ARM) chooses to attach or not._)
 
 Going further:
 Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _RK0_:

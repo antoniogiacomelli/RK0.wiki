@@ -27,7 +27,7 @@ _A: A release is serious stuff. It will exist when:_
 
 **Q: I heard not splitting user-space from kernel-space makes a bad, lame, last-week, toy-kernel, What you would say?**
 
-_A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.). 
+_A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.)._
 
 _Second, not every chip RK0 supports has an MPU. Why? Because there is a **demand** for them. And I ensure they are not coffee-machines - they are controlling loops on plant floors. (not running what should be handled by a moderately small, MMU equipped device running a tailored OpenBSD)_
 

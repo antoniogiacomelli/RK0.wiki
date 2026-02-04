@@ -25,11 +25,11 @@ _A: A release is serious stuff. It will exist when:_
 >[!NOTE]
 >Expect *v0.x.x* for a long time, or maybe jump-in to collaborate.
 
-**Q: I heard not splitting user-space from kernel-space is bad, lame, last-week, toy-kernel, DOS-like*. What you would say?**
+**Q: I heard not splitting user-space from kernel-space makes a bad, lame, last-week, toy-kernel, What you would say?**
 
-_A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.)._ 
+_A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.). If you are still not convinced, keep calling that 8-layer ship-fast 'real-time'._ 
 
-_Second, not every chip RK0 supports has an MPU. Why? Because there is a _demand_ for them. And I ensure they are not coffee-machines - they are controlling loops on plant floors. (not running what should be handled by a moderately small, MMU equipped device running a tailored OpenBSD)_
+_Second, not every chip RK0 supports has an MPU. Why? Because there is a **demand** for them. And I ensure they are not coffee-machines - they are controlling loops on plant floors. (not running what should be handled by a moderately small, MMU equipped device running a tailored OpenBSD)_
 
 _An MPU can be extremely useful - it is a Memory Firewall. But it is not free: it has impact on determinism and jitter, coarse memory utilisation, not just on raw performance. Knowing when not to use it is also engineering._
 

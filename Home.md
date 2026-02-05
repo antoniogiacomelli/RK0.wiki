@@ -6,7 +6,8 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find wha
 ---
 
 
-### **_RK0_ is unapologetically embedded real-time .**
+### **_RK0_ is unapologetically real-time...**
+> **...and embedded as we know it...**
 >
 > It acknowledges (or has not forgotten) the processs/thread abstraction, and the software design approach inherited from general purpose systems has 'time' as an afterthought.
 > Conservative policies make Response-Time-Analysis easier. A (comprehensive) set of modular services – some quite distinctive – are tailored for concrete real-time demands.

@@ -24,7 +24,12 @@ We make them 'meet' on a synchronisation point before starting the next round of
 
 ### Configuring the kernel
 
-We will have 3 tasks each one has with different priorities. We use an application logger that runs on its own task at lowest priority.
+Knowing that we want to use the application logger facility:
+
+3 solution tasks + 1 logger  = 4 tasks.
+
+Each solution task has a different priority (we will use 1, 2, 3).
+The logger task priority must be lower than any solution task; we set 4 as the lowest priority.
 
 Therefore in `kconfig.h` we have:
 

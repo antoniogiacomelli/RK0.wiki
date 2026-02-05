@@ -144,7 +144,7 @@ typedef struct
 VOID BarrierInit(Barrier_t *const barPtr, UINT requiredTasks)
 {
     kMutexInit(&barPtr->lock, RK_INHERIT);
-    kSleepQueueInit(&barPtr->cond, 3);
+    kSleepQueueInit(&barPtr->cond, requiredTasks);
     barPtr->count = 0;
     barPtr->round = 0;
     barPtr->required = requiredTasks;

@@ -134,6 +134,8 @@ int main(void)
     {  
         kErrHandler(RK_FAULT_APP_CRASH);   
     }
+
+    return (0); /* keep it tight */
  
 }
 
@@ -313,7 +315,7 @@ _An MPU can be extremely useful - it is a Memory Firewall. But it is not free: i
 Going further:
 Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _RK0_:
  
-- As stated, _RK0_ links altogether into a single image**. It is application-specific, hardware-dependent.
+- As stated on the Docbook, _RK0_ links altogether into a single image**. It is suits application-specific, domain-dependent, hardware-dependent, real-time cyber-physical systems
 
 - A firmware update is updating the entire image. There is no 'hosted application'.
 

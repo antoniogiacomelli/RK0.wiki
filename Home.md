@@ -300,18 +300,4 @@ The result is as follows:
 ---
 
 
-## FAQ - aka Never Asked Questions 
-
-**Q: Why there is no release yet?**
-
-_A: A release is serious stuff. It will exist when:_
-- The system is characterised consistently.
-- A seamless test harness for eventual contributors can be pushed;
-- and a CI can be pushed.
-
->[!NOTE]
->Expect *v0.x.x* for a long time, or maybe jump-in to collaborate.
-
-**_Q: The tasks are priv..._**
-- _A: RK0 is not supposed to be dangling online with a high surface-attack. No 96KiB computer ever should, IMHO._
 ---

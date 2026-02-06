@@ -76,9 +76,7 @@ The fourth user task is the `LoggerTask`. In `app/inc/logger.h` we allocate 128 
 
 #if (CONF_LOGGER == 1)
 #define LOGLEN 64    /* Max length of a single log message */
-#define LOGPOOLSIZ 16 /* Number of log message buffers  */
-
-
+#define LOGPOOLSIZ 16 /* Number of log buffers  */
 #define LOG_STACKSIZE 128 /* Size of the stack */
 ```
 

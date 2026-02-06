@@ -126,11 +126,13 @@ In `application.c`
 int main(void)
 {
      
-    BSP_Init(); /* this might setup the lower layer, configure PLLs, etc. depends on the platform. for QEMU it is not needed. */
+    BSP_Init(); /* this might setup the lower layer, configure PLLs, etc. depends 
+on the platform. for QEMU it is not needed. */
 
     /* < any other middleware initialisation might be placed here > */
 
-    kCoreInit(); /* Configure and initialise armv6/7M core interrupts needed. This a RK0 function that works for its target plaftorms, with or without CMSIS-Core HAL */
+    kCoreInit(); /* Configure and initialise armv6/7M core interrupts needed. 
+This a RK0 function that works for its target plaftorms, with or without CMSIS-Core HAL */
     
     kInit(); /* initialise internal kernel data structures and start the scheduler */
 
@@ -143,10 +145,11 @@ int main(void)
  
 }
 
-/* Declare objects needed for each task: its Handle name, its entry function, stack buffer name and stack size */
+/* Declare objects needed for each task: 
+its Handle name, its entry function, stack buffer name and stack size */
 
 
-#define STACKSIZE 256 /* 1024 Bytes for each stack. Note logPost have are expensive. */
+#define STACKSIZE 256 /* 1024 Bytes for each stack */
 
 RK_DECLARE_TASK(task1Handle, Task1, stack1, STACKSIZE)
 RK_DECLARE_TASK(task2Handle, Task2, stack2, STACKSIZE)
@@ -157,8 +160,8 @@ RK_DECLARE_TASK(task3Handle, Task3, stack3, STACKSIZE)
 
 typedef struct
 {
-    RK_MUTEX            lock;
-    RK_SLEEP_QUEUE      cond;
+    RK_MUTEX            lock; /* this lock keeps a single active task in the monitor */
+    RK_SLEEP_QUEUE      cond; /* queue tasks sleep for required==count */
     UINT count;        /* number of tasks in the barrier */
     UINT required;     /* number of required tasks */
     UINT round;        /* increased every time all tasks synch     */
@@ -200,6 +203,8 @@ VOID BarrierWait(Barrier_t *const barPtr)
         /* a proper wake signal might happen after inc round */
         while ((UINT)(barPtr->round - myRound) == 0U)
         {
+            /* helper: task sleeps and unlock the mutex (so another task can enter) 
+               atomically */
             kCondVarWait(&barPtr->cond, &barPtr->lock, RK_WAIT_FOREVER);
         }
     }

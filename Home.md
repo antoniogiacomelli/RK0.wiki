@@ -275,7 +275,7 @@ VOID Task3(VOID* args)
 The result is as follows:
 
 ```bash
-    0 ms :: Task 1 dispatched. Working... 
+       0 ms :: Task 1 dispatched. Working... 
     1000 ms :: [BARRIER: 1/3]: Task1 ENTERED  
     1000 ms :: [BARRIER: 1/3]: Task1 BLOCKED  
     1000 ms :: Task 2 dispatched. Working... 
@@ -283,7 +283,19 @@ The result is as follows:
     3000 ms :: [BARRIER: 2/3]: Task2 BLOCKED  
     3000 ms :: Task 3 dispatched. Working... 
     6000 ms :: [BARRIER: 3/3]: Task3 ENTERED  
-    6000 ms :: [BARRIER: 3/3]: Task3 WAKING ALL TASKS
+    6000 ms :: [BARRIER: 3/3]: Task3 WAKING ALL TASKS 
+    6000 ms :: Task 3 left the barrier! 
+    6000 ms :: Task 1 left the barrier! 
+    6000 ms :: Task 2 left the barrier! 
+    6010 ms :: Task 1 dispatched. Working... 
+    7010 ms :: [BARRIER: 1/3]: Task1 ENTERED  
+    7010 ms :: [BARRIER: 1/3]: Task1 BLOCKED  
+    7010 ms :: Task 2 dispatched. Working... 
+    9010 ms :: [BARRIER: 2/3]: Task2 ENTERED  
+    9010 ms :: [BARRIER: 2/3]: Task2 BLOCKED  
+    9010 ms :: Task 3 dispatched. Working... 
+   12010 ms :: [BARRIER: 3/3]: Task3 ENTERED  
+   12010 ms :: [BARRIER: 3/3]: Task3 WAKING ALL TASKS 
 ```
 ---
 

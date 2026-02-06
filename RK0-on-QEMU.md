@@ -72,8 +72,6 @@ Debugging from VSCodium:
 
 
 ##  🍎 macOS
-This page describes how to debug RK0 using **QEMU** and **VSCodium** (or **VS Code***) on macOS. 
-
 ---
 
 ### Installing Dependencies
@@ -187,8 +185,8 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 
 ##  🟦 Windows
 
-This tutorial shows how to integrate VSCode with GDB+QEMU on Windows. 
-
+The building system was made for a Unix environment. On Windows you either use WSL subsystem 
+or the [MSYS2](https://www.msys2.org/wiki/MSYS2-introduction/) platform.
 ---
 
 ### Using WSL

@@ -2,8 +2,11 @@
 
 ## Requirements
 
-- ARM GCC Toolchain (`arm-none-eabi-gcc`)
 - QEMU for ARM (`qemu-system-arm`)
+- ARM GCC Toolchain (`arm-none-eabi-gcc`)
+- ARM GDB 
+- - `arm-none-eabi-gdb`, for macOS and most Unixes 
+- - `arm-gdb-multi-arch` for Debian-based Linux (including Win Ubuntu subsystem.)
 
 ## Target platform
 

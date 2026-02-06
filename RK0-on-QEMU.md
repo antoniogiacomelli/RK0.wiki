@@ -185,9 +185,10 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 
 ##  🟦 Windows
 
-The building system was made for a Unix environment. On Windows you either use WSL subsystem 
-or the [MSYS2](https://www.msys2.org/wiki/MSYS2-introduction/) platform.
----
+
+
+The building system uses `make` assuming Unix-like environment. On Windows can you either use WSL subsystem 
+or the [MSYS2](https://www.msys2.org/wiki/MSYS2-introduction/) platform. It works perfect.
 
 ### Using WSL
 

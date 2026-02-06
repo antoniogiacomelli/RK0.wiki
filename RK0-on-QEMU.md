@@ -349,8 +349,7 @@ Open the Run panel and press `F5`.
 
 ## 🐧 Linux (Debian-based) 
 
-(No MS VSCode, after all you use Linux, you say hello: 'hi my name is John Doe and I use `vi`' 😄)
-(Kidding, if using VSCode just follow the WSL steps, if you are lost)
+For the record: if you are using VSCode on Linux, besides not telling anyone -- follow the same procedures for WSL or macOS.
 
 ---
 

@@ -1,13 +1,13 @@
 
-<h2 align="left"><em>RK0: The 'Real' Real-Time Kernel</em><img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="10%" align="right" alt="image"></h1>
+<h1 align="left"><em>RK0: The 'Real' Real-Time Kernel</em></h1>
 
 The [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
 
 ---
 
-
 ### **_RK0_ is unapologetically real-time...**
  **...and embedded as we know it.**
+<img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="10%" align="right" alt="image">
 >
 > _It acknowledges (or has not forgotten) the processs/thread abstraction, and the software design approach inherited from general purpose systems has 'time' as an afterthought.
 > Conservative policies make Response-Time-Analysis easier. A (comprehensive) set of modular services – some quite distinctive – are tailored for concrete real-time demands._

@@ -300,7 +300,7 @@ The result is as follows:
 ---
 
 
-## Questions 
+## FAQ - aka Never Asked Questions 
 
 **Q: Why there is no release yet?**
 
@@ -312,25 +312,6 @@ _A: A release is serious stuff. It will exist when:_
 >[!NOTE]
 >Expect *v0.x.x* for a long time, or maybe jump-in to collaborate.
 
-**Q: I heard not splitting user-space from kernel-space makes a bad, lame, last-week, toy-kernel, What you would say?**
-
-_A: First, to get some real-time literacy (Buttazzo, Bertolotti, Kopetz, etc.)._
-
-_Second, not every chip RK0 supports has an MPU. Why? Because there is a **demand** for them. And I ensure they are not coffee-machines - they are controlling loops on plant floors. (not running what should be handled by a moderately small, MMU equipped device running a tailored OpenBSD)_
-
-_Am I saying that you do not ever need that? Not at all! I exposing a design choice rationale that has gains and drawbacks._
-
-_An MPU can be extremely useful - it is a Memory Firewall. But it is not free: it has impact on determinism and jitter, coarse memory utilisation, not just on raw performance. Knowing when not to use it is also engineering._
-
-(_Yes, Privilege levels are still allowed with no MPU on the target architectures. Reason: MPU is an external device, the vendor (not ARM) chooses to attach or not._)
-
-Going further:
-Safety/security standards (IEC 61508, ISO 26262, DO-178, etc.) with regard to _RK0_:
- 
-- As stated on the Docbook, _RK0_ links altogether into a single image**. It is suits application-specific, domain-dependent, hardware-dependent, real-time cyber-physical systems
-
-- A firmware update is updating the entire image. There is no 'hosted application'.
-
-A system employing an RT-Executive like RK0: small codebase, static configuration bias, and strictly bounded behaviour, has gains for a certification process: these characteristics make analysis, testing, and traceability simpler. Even formal proofs would be made easier.
-
+**_Q: The tasks are priv..._**
+- _A: RK0 is not supposed to be dangling online with a high surface-attack. No 96KiB computer ever should, IMHO._
 ---

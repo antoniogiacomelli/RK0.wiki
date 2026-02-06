@@ -189,6 +189,7 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 
 The building system uses `make` assuming Unix-like environment. On Windows can you either use WSL subsystem 
 or the [MSYS2](https://www.msys2.org/wiki/MSYS2-introduction/) platform. It works perfect.
+(If you use Cygwin or any other platform I am unaware of, you might know what to do)
 
 ### Using WSL
 
@@ -210,7 +211,7 @@ antonio@winbox:~$ which code
 ![image](https://github.com/user-attachments/assets/3588341c-4af5-4894-a050-9c8a6985ca4d)
 *VSCode forwarded to WSL and GDB server*
 
-### Using MSYS2/MINGW64
+### Using MSYS2
 
 1. **Install Chocolatey**
 

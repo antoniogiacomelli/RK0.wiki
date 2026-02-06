@@ -57,7 +57,7 @@ Therefore in `kconfig.h` we have:
 
 We set the kernel to have a 10ms system tick, 4 user tasks and lowest priority of these tasks is 4.
 
-The fourth user task is the `LoggerTask`. In `app/inc/logger.h` we allocate 128 words for its stack. Each Log message has a maximum length of 64 bytes, and there are 16 log buffers on Memory Partition pool - these buffers are taken by a `logPost(...)` call, and returned as soon as the `LoggerTask` receives the buffer and prits its contents on `stderr`; so the buffer can be reused.
+The fourth user task is the `LoggerTask`. In `app/inc/logger.h` we allocate 128 words for its stack. Each Log message has a maximum length of 64 bytes, and there are 16 log buffers on a Memory Partition pool - every `logPost(...)` call takes a buffer, that is returned as soon as `LoggerTask` receives it from a queue, and prints the content on `stderr`. Now the buffer can be reused.
 
 ```C
 

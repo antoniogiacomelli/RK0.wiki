@@ -309,7 +309,7 @@ The result is as follows:
 ---
 ## Architecture
 
-_RK0_ architecture is logically modular and uses the Hansen's idea of _Low-Level Scheduler_ + _Executive_. The the first is a software enxtension of the CPU and the second defines how calls to the kernel will translate into policies using mechanisms.
+_RK0_ architecture is logically modular and uses the Hansen's idea of _Low-Level Scheduler_ + _Executive_. The first is a software enxtension of the CPU and the second defines how service calls choose the policies for a given mechanisms. 
 
 ### Target-applications
 

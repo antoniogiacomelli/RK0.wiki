@@ -320,10 +320,13 @@ RK0 architecture is logically layered. It is a 'embeddedish' format of the semin
 RK0 has no accidental architecture – at all. Its architecture is supposed to provide a multitasking engine that is simple
 but powerful. The public is also well-versed embedded system programmers who are either willing to dial-in and have fun 
 or do not find a solution that is 'enough' without several drawbacks. 
+
 It targets application-, domain-specific and hardware-dependent critical real-time solutions. This kind of solution is
-beyond bare-metal, but cannot handle all the unpredictability one-size-fits-all frameworks ship. One stitches the middleware around. 
+beyond bare-metal, but cannot handle all the unpredictability one-size-fits-all frameworks ship. 
+One stitches the middleware around. 
+
 Work? Depending on what you need to integrate - from a little to too much. Will work out? Hell yeah. 
-The kind of application RK0 targets often will need middleware that are not black magic to integrate. 
+Nevertheless, the type of application RK0 targets often, because averse to unknown, is up to middleware that is old gold, thus not black magic to integrate. 
 
 ## Influences
 

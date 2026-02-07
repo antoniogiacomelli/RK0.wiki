@@ -11,7 +11,7 @@
 ## Target platform
 
 - `lm3s6965evb` (TI Stellaris LM3S Cortex M3)
-- `microbit` (BBC micro:bit Cortex-M0
+- `microbit` (BBC micro:bit Cortex-M0)
 
 
 ## File Structure

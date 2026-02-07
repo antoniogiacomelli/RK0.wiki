@@ -307,6 +307,17 @@ The result is as follows:
    12010 ms :: [BARRIER: 3/3]: Task3 WAKING ALL TASKS 
 ```
 ---
+## Architecture
+
+_RK0_ architecture is logically modular and uses the Hansen's idea of _Low-Level Scheduler_ + _Executive_. The the first is a software enxtension of the CPU and the second defines how calls to the kernel will translate into policies using mechanisms.
+
+### Target-applications
+
+While not a _Manifesto_ (I am not up to these), _RK0_  kind of pushback this multi-programming wannabe trend on RTOs, and its target applications are _not_ a 96KiB RAM computer dangling online. Old-fashione, _RK0_ suits closed, application-, domain- and hardware-specific real-time work. The real real-time stuff.
+
+### Influences
+
+Every single line written here was written by me. Who cares? A few. That said, _RK0_ of course has been inspired by other kernels and some routines are kind of staples. As the kernel that most influenced the way RK0 was written are (real-time) _ThreadX_, (early) _Nucleus_, _uCOS/OS_, some BSDs and Linux (non-real time). If you are blaffed by primitives in uppercase ('because in C they are macros' you probably have not been hanging around with real-time embedded for long.  
 
 
 ---

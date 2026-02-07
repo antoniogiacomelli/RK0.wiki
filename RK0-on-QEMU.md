@@ -14,8 +14,9 @@
 - `microbit` (BBC micro:bit Cortex-M0)
 
 
-> ⚠️ The microbit QEMU machine has not been extensively tested.
-> If using QEMU recommend using Cortex-M3 virtual machine.
+> ⚠️ The BBC micro:bit Cortex-M0 QEMU machine has not been
+>     extensively tested.
+> For QEMU-only experimenting, recommend using Cortex-M3.
 
 ## File Structure
 

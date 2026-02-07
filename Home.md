@@ -317,7 +317,7 @@ _RK0_ architecture is logically layered. It is 'embeddedish' version of the semi
 ### Target-applications
 
 _RK0_ has no accidental architecture – at all. But accidentaly ended up as 'manifesto' pushing back against the pervasive multi-programming-wannabe trend for devices on the range of ~100 KiB RAM.
-Its target applications are _not_ on a 96KiB RAM computer that is dangling online (and has been shipped very fast and rebooted everyday). 
+Its target applications are _not_ on a 96KiB RAM computer that is dangling online.
 _RK0_ targets application-, domain- and hardware-dependent critical real-time solutions. 
 
 ### Influences

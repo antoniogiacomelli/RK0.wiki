@@ -313,7 +313,7 @@ _RK0_ architecture is logically modular and uses the Hansen's idea of _Low-Level
 
 ### Target-applications
 
-While not a _Manifesto_ (I am not up to these), _RK0_  kind of pushback this multi-programming wannabe trend on RTOs, and its target applications are _not_ a 96KiB RAM computer dangling online. Old-fashione, _RK0_ suits closed, application-, domain- and hardware-specific real-time work. The real real-time stuff.
+While not a _Manifesto_, _RK0_ endedup kind of pushing back this multi-programming wannabe trend on KiB RAM  RTOSes. It is target applications are _not_ a 96KiB RAM computer dangling online. Old-fashione, _RK0_ suits closed, application-, domain- and hardware-specific real-time work. The real real-time stuff – not the '''OpenVMS little brother'''.
 
 ### Influences
 

@@ -1,5 +1,5 @@
 
-<h1 align="left"><em>RK0: The 'Real' Real-Time Kernel</em></h1>
+<h1 align="left"><em>RK0: The Real-Time Kernel</em></h1>
 
 The [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
 
@@ -314,6 +314,13 @@ RK0 architecture is logically layered. It is a 'embeddedish' format of the semin
 
 
 ![Logical architecture](https://github.com/antoniogiacomelli/RK0/blob/docs/docs/images/images/layeredkernel.png)
+
+
+### Where is the 'application layer'?
+
+There is not. The application is just a way you organise on the top to call the executive. In the end, th
+
+
 
 ## Target-applications
 

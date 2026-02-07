@@ -317,7 +317,8 @@ While not a _Manifesto_, _RK0_ endedup kind of pushing back this multi-programmi
 
 ### Influences
 
-Every single line written here was written by me. Who cares? A few. That said, _RK0_ of course has been inspired by other kernels and some routines are kind of staples. As the kernel that most influenced the way RK0 was written are (real-time) _ThreadX_, (early) _Nucleus_, _uCOS/OS_, some BSDs and Linux (non-real time). If you are blaffed by primitives in uppercase ('because in C they are macros' you probably have not been hanging around with real-time embedded for long.  
+Every single line written here was written by me. Who cares? A few. That said, _RK0_ of course has been inspired by other kernels and some routines are kind of staples.
+If you are blaffed by primitives in uppercase ('because in C they are macros') I can't help.
 
 
 ---

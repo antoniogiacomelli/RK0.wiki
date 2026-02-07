@@ -322,8 +322,8 @@ _RK0_ targets application-, domain- and hardware-dependent critical real-time so
 
 ### Influences
 
-Every single line of code and documentation written here was written by me. Who cares? I do. 
-That said, _RK0_ of course has been inspired by other kernels.
-If you are blaffed by primitives in uppercase ('because in C they are macros' (sic)) bear in mind you are just coming from a different place. 
+Every single line of code and documentation written in this project was written by me. Who cares? I do. 
+That said, _RK0_ of course has been inspired by other kernels, from real-time classics to UNIX/BSDs at a lesser extent.
+If you are blaffed by primitives in uppercase ('because in C they are macros' (sic)) bear in mind you are just coming from a different place.  
 
 ---

@@ -307,13 +307,18 @@ The result is as follows:
    12010 ms :: [BARRIER: 3/3]: Task3 WAKING ALL TASKS 
 ```
 ---
-## Architecture
 
-_RK0_ architecture is logically modular and uses the Hansen's idea of _Low-Level Scheduler_ + _Executive_. The former is a software enxtension of the CPU, and the latter defines how service calls choose the policies a given mechanisms runs. 
+## Architecture 
+
+_RK0_ architecture is logically layered. It is 'embeddedish' version of the seminal RC4000 Hansen's concept oaf a kernel composed by  _Low-Level Scheduler_ + _Executive_. The former is a software enxtension of the CPU, and the latter defines how service calls choose the policies a given mechanisms runs – but the similarities stop on the architecture. 
+
+![Logical layered architecture](https://github.com/antoniogiacomelli/RK0/blob/docs/docs/images/images/layeredkernel.png)
 
 ### Target-applications
 
-While not a _Manifesto_, _RK0_ endedup kind of pushing back this multi-programming wannabe trend on KiB RAM  RTOSes. It is target applications are _not_ a 96KiB RAM computer dangling online. Old-fashioned, _RK0_ suits closed, application-, domain- and hardware-specific real-time work. Not aiming to be the '''OpenVMS little brother'''.
+_RK0_ has no accidental architecture – at all. But accidentaly ended up as 'manifesto' pushing back against the pervasive multi-programming-wannabe trend for devices on the range of ~100 KiB RAM.
+Its target applications are _not_ on a 96KiB RAM computer that is dangling online (and has been shipped very fast and rebooted everyday). 
+_RK0_ targets application-, domain- and hardware-dependent critical real-time solutions. 
 
 ### Influences
 

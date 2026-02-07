@@ -308,3 +308,19 @@ The result is as follows:
 ```
 ---
 
+## Architecture
+
+RK0 architecture is logically layered. It is a 'embeddedish' format of the seminal Hansen's concept of a 'nucleus': Low-Level Scheduler + Executive. The former is a software enxtension of the CPU, and the latter defines how service calls choose the policies a given mechanisms runs – but the similarities stop at this level.
+
+
+![Logical architecture](https://github.com/antoniogiacomelli/RK0/blob/docs/docs/images/images/layeredkernel.png)
+
+## Target-applications
+
+RK0 has no accidental architecture – at all. But accidentaly ended up as 'manifesto' pushing back against the pervasive multi-programming-wannabe trend for devices on the range of ~100 KiB RAM. Its target applications are not on a 96KiB RAM computer that is dangling online. RK0 targets application-, domain- and hardware-dependent critical real-time solutions.
+
+## Influences
+
+Every single line of code and documentation written here was written by me, no ctrl+c+v, no prompts. Who cares? I do. That said, RK0 of course has been inspired by other kernels from real-time classics to (on a much lesser extent) BSDs/UNIXes.   
+If you are blaffed by primitives in uppercase ('because in C they are macros' (sic)) bear in mind you are just coming from a different place.
+

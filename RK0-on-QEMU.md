@@ -10,7 +10,8 @@
 
 ## Target platform
 
-- **ARMv7-M (Cortex-M3)**: `lm3s6965evb` (TI Stellaris LM3S)
+- `lm3s6965evb` (TI Stellaris LM3S Cortex M3)
+- `microbit` (BBC micro:bit Cortex-M0
 
 
 ## File Structure
@@ -41,10 +42,10 @@
 
 ## Building and Running
 
-To build and run for ARMv7-M (Cortex-M3):
+To build and run 
 
 ```bash
-make ARCH=armv7m qemu
+make ARCH=armv7m|armv6m qemu
 ```
 
 To start in debug mode:

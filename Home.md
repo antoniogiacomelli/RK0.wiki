@@ -310,14 +310,20 @@ The result is as follows:
 
 ## Architecture
 
-RK0 architecture is logically layered. It is a 'embeddedish' format of the seminal Hansen's concept of a 'nucleus': Low-Level Scheduler + Executive. The former is a software enxtension of the CPU, and the latter defines how service calls choose the policies a given mechanisms runs – but the similarities stop at this level.
+RK0 architecture is logically layered. It is a 'embeddedish' format of the seminal Hansen's concept of a 'nucleus': Low-Level Scheduler + Executive. The former is a software enxtension of the CPU, and the latter defines how service calls choose the policies a given mechanisms runs. I do not ever regard _RK0_ as a 'real-time operating system' although this word sounds better. 
 
 
 ![Logical architecture](https://github.com/antoniogiacomelli/RK0/blob/docs/docs/images/images/layeredkernel.png)
 
 ## Target-applications
 
-RK0 has no accidental architecture – at all. But accidentaly ended up as 'manifesto' pushing back against the pervasive multi-programming-wannabe trend for devices on the range of ~100 KiB RAM. Its target applications are not on a 96KiB RAM computer that is dangling online. RK0 targets application-, domain- and hardware-dependent critical real-time solutions.
+RK0 has no accidental architecture – at all. Its architecture is supposed to provide a multitasking engine that is simple
+but powerful. The public is also well-versed embedded system programmers who are either willing to dial-in and have fun 
+or do not find a solution that is 'enough' without several drawbacks. 
+It targets application-, domain-specific and hardware-dependent critical real-time solutions. This kind of solution is
+beyond bare-metal, but cannot handle all the unpredictability one-size-fits-all frameworks ship. One stitches the middleware around. 
+Work? Depending on what you need to integrate - from a little to too much. Will work out? Hell yeah. 
+The kind of application RK0 targets often will need middleware that are not black magic to integrate. 
 
 ## Influences
 

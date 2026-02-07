@@ -30,7 +30,7 @@ We make them 'meet' on a synchronisation point before starting the next round of
 
 ### Configuring the kernel
 
-Knowing that we want to use the application logger facility:
+Knowing that we want to use the Application Logger Facility:
 
 3 solution tasks + 1 logger  = 4 tasks.
 

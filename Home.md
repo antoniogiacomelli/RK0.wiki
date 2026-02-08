@@ -1,5 +1,5 @@
 
-<h1 align="left"><em>RK0: The Real-Time Kernel</em></h1>
+<h1 align="left"><em>RK0: The Real-Time Kernel '0'</em></h1>
 
 The [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
 

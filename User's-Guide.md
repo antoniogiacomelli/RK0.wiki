@@ -1509,7 +1509,9 @@ kGetVersion() returns the kernel version as an unsigned integer. kErrHandler() i
 
 ### 16.2 Introspection macros
 
-RK0 intentionally exposes task-control information for transparency. The following macros access the running task (via RK_gRunPtr) or information from a task handle.
+RK0 intentionally exposes task-control information. 
+The following macros access the running task (via RK_gRunPtr) or information from a task handle.
+
 
 ```c
 extern RK_TCB *RK_gRunPtr;
@@ -1524,9 +1526,6 @@ extern RK_TCB *RK_gRunPtr;
 #define RK_TASK_NAME(taskHandle)  (taskHandle->taskName)
 #define RK_TASK_PRIO(taskHandle)  (taskHandle->priority)
 ```
-
-> [!NOTE]
-> Note: These macros expose internal fields of the task control block. Use them for logging/diagnostics and for building higher-level policies, but avoid writing into kernel structures directly.
 
 ## Appendix A. API quick reference
 

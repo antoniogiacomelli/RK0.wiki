@@ -1140,7 +1140,7 @@ RK_ERR kPortReplyDone(RK_PORT *const kobj,
 ```
 
 ### 12.3 Return codes
-'''
+```
 kPortInit():
 
 - RK_ERR_SUCCESS
@@ -1176,6 +1176,7 @@ RPC helpers:
 - kPortReply / kPortReplyDone: RK_ERR_SUCCESS / RK_ERR_OBJ_NULL / RK_ERR_INVALID_OBJ / RK_ERR_OBJ_NOT_INIT / RK_ERR_INVALID_ISR_PRIMITIVE / RK_ERR_MESGQ_INVALID_MESG_SIZE
 - kPortServerDone: RK_ERR_SUCCESS / RK_ERR_OBJ_NULL / RK_ERR_INVALID_OBJ
 ```
+
 ## 12.4 Example: client calls server and waits for UINT reply
 
 ```c

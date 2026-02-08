@@ -106,12 +106,17 @@ Key parameters:
 The typical usage pattern for these tasks is:
 
 ```c
-/* Rationale: execute high-priority, keep the ISR short, work starts quickly;  kernel can catch lower priority IRQ lines */
+/* Rationale: 
+   keep the ISR short, 
+  work starts quickly;  
+  kernel can catch lower priority IRQ lines 
+*/
+
 /* waiting for deferred work */
 while(1)
 {
   wait(signal from ISR, WAIT_FOREVER);
-  work();
+  work(); /* non blocking */
   /* block again */
 }
 ```

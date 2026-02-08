@@ -64,10 +64,12 @@ The following applies:
 - If a task blocks `wait()\pend()\sleep()`, and later becomes READY due to an event/timeout being satisfied, it is enqueued at the TAIL.
 - Tasks created during initialisation enter the READY FIFO for their priority in creation order.
 
-[!note] 
-If a task is dispatched and never yields or waits, tasks with priority equal to or lower than its effective priority will not run.
+>[!NOTE] 
+>If a task is dispatched and never yields or waits, tasks with priority equal to or lower than its effective priority will not run.
 
 ## 4. Kernel Initialisation and Task Management 
+
+See [Application Structure](https://github.com/antoniogiacomelli/RK0/wiki#application-structure)
 
 ### 4.1 Kernel initialisation
 

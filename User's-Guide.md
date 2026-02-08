@@ -524,8 +524,6 @@ kSemaphorePost():
 
 - RK_ERR_SUCCESS
 - RK_ERR_SEMA_FULL (count already at max)
-- RK_ERR_SCHED_LOCK
-- RK_ERR_SCHED_TASK
 - RK_ERR_OBJ_NULL
 - RK_ERR_INVALID_OBJ
 - RK_ERR_OBJ_NOT_INIT
@@ -1478,7 +1476,6 @@ Most APIs return an RK_ERR:
 | RK_ERR_ELAPSED_PERIOD | Periodic deadline missed (kSleepUntil). |
 | RK_ERR_EMPTY_WAITING_QUEUE | Broadcast/signal operation found no waiting tasks. |
 | RK_ERR_MEM_FREE | Free failed (e.g., invalid pointer or double free). |
-| RK_ERR_SCHED_LOCK / RK_ERR_SCHED_TASK | Operation is illegal while the scheduler is locked or from a restricted task context. |
 | RK_ERR_ERROR | Generic error (service-specific). |
 
 ## 15.4 Stack sizing and overflow detection

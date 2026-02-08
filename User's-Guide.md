@@ -10,7 +10,7 @@
 >While I made a few changes, it was not fully reviewed, and more than 90% of the text is machine-written. 
 >Then, if in doubt, the Docbook is the authoritative document.
 >
->Different from the Docbook this has perfect grammar (and no typos), and the text is boring.
+Unlike the Docbook, this has perfect grammar (and no typos), but the text feels a bit boring.
 >
 ---
 
@@ -22,17 +22,17 @@
 
 ## 1.2 Terminology and conventions
 
-RK0 follows a simple naming convention: kernel services start with “k”. When a name is `k<Action>(…)` (e.g., `kSleep(10)`), it typically acts on the caller task. When it includes an object name (e.g., `kSemaphorePend(&sema, RK_WAIT_FOREVER)`), it acts on that object. When a service can act either on the caller or on a target task, using `NULL` as the target task indicates to act on the caller (e.g., `kTaskEventQuery(NULL, &currentFlags)` - reads the events set on the callers event register.)
+RK0 follows a simple naming convention: kernel services start with “k”. When a name is `k<Action>(…)` (e.g., `kSleep(10)`), it typically acts on the caller task. When it includes an object name (e.g., `kSemaphorePend(&sema, RK_WAIT_FOREVER)`), it acts on that object. When a service can act either on the caller or on a target task, using `NULL` as the target task indicates to act on the caller (e.g., `kTaskEventQuery(NULL, &currentFlags)` - reads the events set on the caller's event register.)
 
 ## 2. RK0 execution model
 
 ### 2.1 Privilege Flat model
-User Tasks have the same level of privilege as kernel tasks, although they run commanded by different stack pointers. This is explained on the _Docbook_.
+User Tasks have the same level of privilege as kernel tasks, although they run using different stack pointers. This is explained in the _Docbook_.
 
 ### 2.2 Static task model
 
-Tasks are intended to be statically defined: stacks and task handles are allocated by the application (typically as global/static objects), and registered during initialization. RK0 does not provide fork/join, dynamic task creation/destruction at runtime, or time slicing.
-While objects can be created on run-time if you want by using the Memory Partition, Tasks _cannot_.
+Tasks are intended to be statically defined: stacks and task handles are allocated by the application (typically as global/static objects), and registered during initialisation. RK0 does not provide fork/join, dynamic task creation/destruction at runtime, or time slicing.
+While objects can be created at run-time if you want by using the Memory Partition, Tasks _cannot_.
 
 > [!NOTE]
 > Why it matters: Static tasks enable link-time visibility of stacks and predictable memory layout. You should size each task stack deliberately (see Section 8).
@@ -42,7 +42,7 @@ While objects can be created on run-time if you want by using the Memory Partiti
 ### 3.1 Priority and order
 
 RK0 uses a fixed-priority, preemptive scheduler with 32 priority levels. Priority 0 is the highest; priority 31 is the lowest. 
-As soon as a task whose priority is higher than the `RUNNING` transitions to `READY`, it will preempt the current task and switch to `RUNNING`.
+As soon as a task with a higher priority than `RUNNING` transitions to `READY`, it will preempt the current task and transition to `RUNNING`.
 
 Within a single priority level, RK0 schedules tasks in first-in/first-out order (FIFO). 
 
@@ -53,30 +53,30 @@ Within a single priority level, RK0 schedules tasks in first-in/first-out order 
 ### 3.3 Ready Queue head/tail:
 
 We regard a _queue's tail_ as the last position; and _queue's head_, as the first position. 
-A normal `dequeue` operation removes an element from the _head_. A normal enqueue, inserts an element on the tail.
+A normal `dequeue` operation removes an element from the _head_. A normal enqueue inserts an element on the tail.
 
 For `READY QUEUEs`, the position where a task is inserted affects its scheduling:
 
-The follow applies:
+The following applies:
 
 - If a task is `RUNNING` and then preempted by a higher-priority task, it is re-queued at the HEAD of its priority FIFO. It will resume as soon as it becomes the highest-priority READY task again.
-- If a task calls `kYield()`, it is goes to the tail of its ready queue, the last position. Yielding is the explicit way to let same-priority peers run.
+- If a task calls `kYield()`, it goes to the tail of its ready queue, the last position. Yielding is the explicit way to let same-priority peers run.
 - If a task blocks `wait()\pend()\sleep()`, and later becomes READY due to an event/timeout being satisfied, it is enqueued at the TAIL.
-- Tasks created during initialization enter the READY FIFO for their priority in creation order.
+- Tasks created during initialisation enter the READY FIFO for their priority in creation order.
 
 [!note] 
-If a task is dispatched and never yields or wait, tasks with priority equal or lower than its effective priority will not run.
+If a task is dispatched and never yields or waits, tasks with priority equal to or lower than its effective priority will not run.
 
-## 4. Kernel Initialisation and Task management 
+## 4. Kernel Initialisation and Task Management 
 
-### 4.1 Kernel initialization
+### 4.1 Kernel initialisation
 
-Call kInit() once, from main(), after you complete hardware initialization.
+Call kInit() once from main() after you complete hardware initialisation.
 
 
 ### 4.2 Creating tasks
 
-`kCreateTask()` registers a task with the kernel. Stacks and handle storage are supplied by the application.
+`kCreateTask()` registers a task with the kernel. The application supplies stacks and handle storage.
 
 ```c
 RK_ERR kCreateTask(
@@ -109,7 +109,7 @@ The typical usage pattern for these tasks is:
 /* Rationale: 
    keep the ISR short, 
   work starts quickly;  
-  kernel can catch lower priority IRQ lines 
+  The kernel can catch lower-priority IRQ lines. 
 */
 
 /* waiting for deferred work */
@@ -159,7 +159,7 @@ Task services return the following RK_ERR values (see Section 9 for common codes
 int main(void)
 {
 
-  /* minimal example on an nucleo board */
+  /* minimal example on a nucleo board */
   /* bsp/hal calls: */
   HAL_Init();
   SystemClock_Config();
@@ -167,7 +167,7 @@ int main(void)
   
   /* RK0 calls */
   
-  kCoreInit(); /* configure cpu, clock, interrutps and little else */ 
+  kCoreInit(); /* configure cpu, clock, interrupts and little else */ 
   
   kInit(); /* initialise kernel data structures and start-up the scheduler */
 
@@ -231,7 +231,7 @@ RK_TICK kTickGetMs(VOID);
 
 ## 5.2 Busy-wait delay
 
-`kDelay(ticks)` spins for the specified number of ticks. The caller remains `RUNNING` (it does not block or yield), but it can still be preempted by higher-priority tasks.
+`kDelay(ticks)` spins for the specified number of ticks. The caller remains `RUNNING` (it does not block or yield), but higher-priority tasks can still preempt it.
 
 ```c
 RK_ERR kDelay(RK_TICK const ticks);
@@ -240,7 +240,7 @@ RK_ERR kDelay(RK_TICK const ticks);
 
 ## 5.3 Sleep delay
 
-`kSleepDelay(ticks)` suspends the caller for a number of ticks, switching it to the SLEEPING state.
+`kSleepDelay(ticks)` suspends the caller for several ticks, switching it to the SLEEPING state.
 
 ```c
 RK_ERR kSleepDelay(const RK_TICK ticks);
@@ -264,7 +264,7 @@ RK_ERR kSleepRelease(RK_TICK const period);
 ```
 
 - If the task is late by less than one period, the next sleep is shortened so the phase is preserved.
-- If overruns exceed one period, intermediate releases are skipped and the task is scheduled at the next valid slot.
+- If overruns exceed one period, intermediate releases are skipped, and the task is scheduled at the next valid slot.
 - Set task priorities according to your rate-monotonic policy so higher-rate (shorter period) tasks preempt lower-rate tasks.
 
 Return codes:
@@ -275,7 +275,7 @@ Return codes:
 
 ## 5.5 Periodic release (per-task anchored)
 
-kSleepUntil(&anchor, period) provides periodic activation using a per-task time reference stored in *anchor. Compared to kSleepRelease(), the reference is local and compensation can return immediately rather than skipping.
+kSleepUntil(&anchor, period) provides periodic activation using a per-task time reference stored in *anchor. Compared to kSleepRelease(), the reference is local, and compensation can return immediately rather than skipping.
 
 ```c
 RK_ERR kSleepUntil(RK_TICK *lastTickPtr, RK_TICK const period);
@@ -289,7 +289,7 @@ RK_ERR kSleepUntil(RK_TICK *lastTickPtr, RK_TICK const period);
 Return codes:
 
 - RK_ERR_SUCCESS
-- RK_ERR_ELAPSED_PERIOD (period already elapsed / missed deadline)
+- RK_ERR_ELAPSED_PERIOD (period already elapsed/missed deadline)
 - RK_ERR_OBJ_NULL (lastTickPtr is NULL)
 - RK_ERR_INVALID_PARAM
 - RK_ERR_INVALID_ISR_PRIMITIVE
@@ -310,7 +310,7 @@ RK_ERR kTimerCancel(RK_TIMER *const kobj);
 ```
 
 > [!WARNING]
-> Callback context: Callouts run in a dedicated system task (priority 0) that is non-preemptible. Keep callbacks short and non-blocking. Prefer posting signals/flags to worker tasks instead of doing heavy work inside the callback.
+> Callback context: Callouts run in a dedicated system task (priority 0) that is non-preemptible. Keep callbacks short and non-blocking. Prefer posting signals/flags to worker tasks rather than performing heavy work in the callback.
 
 Return codes (kTimerInit):
 
@@ -354,7 +354,7 @@ Each task has a 32-bit Event Register. A bit set means an event notification is 
 - A task can wait for ANY bit in a mask (OR logic) or ALL bits (AND logic).
 - kTaskEventFlagsGet() will return immediately if using `RK_NO_WAIT`, susccesful or not. 
 - When a `get()` is succcessful it clears all _required_ bits on the event register. 
-- Before clearing the state of the registers is saved on the address of an ULONG variable passed as
+- Before clearing the state, the registers are saved on the address of a ULONG variable passed as
 a parameter (optionally NULL).
 
 ## 6.2 API Functions
@@ -406,7 +406,7 @@ kTaskEventFlagsClear():
 
 ```
 
-## 6.4 Example: event hub / supervisor routing
+## 6.4 Example: event hub/supervisor routing
 
 ```c
 /* Example: one supervisor task waits for a batch of pending flags and
@@ -461,7 +461,7 @@ VOID SupervisorTask(VOID *args)
 
 ### 7.1 Service description
 
-Semaphores provide signalling and counting of shared resources. RK0 implements counting semaphores and binary semaphores (a counting semaphore with maximum value 1).
+Semaphores provide signalling and counting of shared resources. RK0 implements counting and binary semaphores (a counting semaphore with a maximum value of 1).
 
 - `pend()`: wait/decrement; blocks if the count is 0.
 - `post()`: signal/increment; wakes one waiting task if any, otherwise increments the count.
@@ -591,18 +591,18 @@ VOID GetItem(ITEM_t *out)
 ### 8.1 Service description
 
 A Mutex Lock provides mutual exclusion with ownership: the task that locks the mutex becomes its owner, and only the owner may unlock it.
-Mutexes are intended for protecting critical regions and shared data structures allowing for resource protocol access as the Priority Inheritance Protocol.
+Mutexes are intended to protect critical regions and shared data structures, allowing resource protocol access via the Priority Inheritance Protocol.
 
 >[!NOTE]
 >
 > - Mutexes in RK0 _are not recursive_, and will probably never be.
 >
-> - An owner can't make a reentrant call to a region it has already locked. It will hard fault.
+> - An owner can't make a reentrant call to a region it has already locked. It will have a hard fault.
 >
 > - Trying to _unlock_ a Mutex you do not own is a symptom of either just wrong code or a precedence violation that should never happen. 
-> These cases also hard fault.
+> These cases also have hard faults.
 
-- Locking a locked mutex blocks the caller (BLOCKED state) until the mutex becomes available, unless using RK_NO_WAIT.es 
+- Locking a locked mutex blocks the caller (BLOCKED state) until the mutex becomes available, unless using RK_NO_WAIT. 
 - Waiting queues follow priority discipline: the highest-priority waiter acquires next.
 - Priority inheritance can be enabled to bound priority inversion when a low-priority task holds a lock needed by higher-priority tasks.
 
@@ -705,7 +705,7 @@ static inline VOID kSchUnlock(VOID);
 
 ### 9.2 Global interrupt disable/enable helpers
 
-RK0 exposes simple helpers to disable/enable interrupts globally. Use these only for very short, 
+RK0 provides simple helpers to enable or disable interrupts globally. Use these only for very short, 
 hardware-critical sequences.
 
 ```c
@@ -715,10 +715,10 @@ static inline VOID kEnableIRQ(VOID);
 
 ### 9.3 ISR rule: do not block
 
-An interrupt service routine must never call a blocking kernel service. If error checking is enabled, blocking from an ISR can trigger a hard fault. Many APIs explicitly return RK_ERR_INVALID_ISR_PRIMITIVE when called from ISR context.
+An interrupt service routine must never call a blocking kernel service. If error checking is enabled, blocking from an ISR can trigger a hard fault. Many APIs explicitly return RK_ERR_INVALID_ISR_PRIMITIVE when called from an ISR context.
 
 - In ISRs, prefer non-blocking notification mechanisms (e.g., task event flags, non-blocking queue send).
-- If you need deferred processing, signal a dedicated task and do the work at task level.
+- If you need deferred processing, signal a dedicated task and do the work at the task level.
 
 ## 10. Sleep Queues 
 
@@ -830,7 +830,7 @@ RK_ERR kCondVarBroadcast(RK_SLEEP_QUEUE *const cv);
 ```
 
 > [!NOTE]
-> ISR note: Condition variables should not be signalled from ISRs, because signals do not accumulate and can be lost. Signal from task context after updating the protected predicate.
+> ISR note: Condition variables should not be signalled from ISRs, because signals do not accumulate and can be lost. Signal from the task context after updating the protected predicate.
 
 ## 10.5 Example: producer/consumer with mutex + condition variable
 
@@ -1056,7 +1056,7 @@ VOID ConsumerTask(VOID *args)
 
 ### 12.1 Service description
 
-A Port is a server endpoint used for synchronous procedure calls. Conceptually it is a message queue with a single server owner. Clients send requests; the server receives requests and replies (optionally).
+A Port is a server endpoint used for synchronous procedure calls. Conceptually, it is a message queue with a single server owner. Clients send requests; the server receives requests and replies (optionally).
 
 - Only the designated owner (server task) can receive from the port.
 - When serving a client, the server may temporarily adopt the client’s priority so the transaction runs at the client’s urgency.
@@ -1393,7 +1393,7 @@ RK_ERR MesgFree(Mesg_t *m)
     return (kMemPartitionFree(&mesgPool, m));
 }
 
-/* now one could use semaphores and lock to make message-passing
+/* now one could use semaphores and locks to make message-passing
    by reference */
 
 static Mesg_t mailQueue[N_MESG];
@@ -1417,7 +1417,7 @@ Mesg_t* kMesgPost(CHAR* mesgPtr)
 
 RK_ERR kMesgRecv(Mesg_t* mesgPtr)
 {
-    /* dequeue from the head of mail queue */
+    /* dequeue from the head of the mail queue */
     < Mesg_t* p = dequeue(mailQueue); >
     if (p)
     {
@@ -1436,7 +1436,7 @@ RK_ERR kMesgRecv(Mesg_t* mesgPtr)
 
 In debug builds with error checking enabled, RK0 uses a fail-fast policy: invalid parameters, invariant violations, or illegal context usage can trigger a fault handler to stop execution and preserve trace information for debugging.
 
-When configured to not halt on a fault (but still with error checking enabled), services return error codes so the application can handle failures. When error checking is disabled (or NDEBUG is defined), many checks are removed to reduce code size and improve performance.
+When configured not to halt on a fault (while error checking is still enabled), services return error codes so the application can handle failures. When error checking is disabled (or NDEBUG is defined), many checks are removed to reduce code size and improve performance.
 
 ## 15.2 Return-code convention
 
@@ -1446,7 +1446,7 @@ Most APIs return an RK_ERR:
 - A positive code typically indicates an unsuccessful operation that is not a system error (e.g., a non-blocking try that could not proceed, or a timeout).
 - A negative code indicates an error (invalid parameter, invalid object, illegal ISR usage, etc.).
 
-> [!NOTE] Always check return values. (Although codes in this document does not because of cluttering) 
+> [!NOTE] Always check return values. (Although codes in this document do not do so because of cluttering) 
 
 ## 15.3 Common RK_ERR codes in the public API
 
@@ -1455,29 +1455,29 @@ Most APIs return an RK_ERR:
 | RK_ERR_SUCCESS | Operation completed successfully. |
 | RK_ERR_TIMEOUT | A blocking operation timed out before the condition was satisfied. |
 | RK_ERR_NOWAIT | Non-blocking/try operation could not proceed immediately. |
-| RK_ERR_INVALID_ISR_PRIMITIVE | The service was called from ISR context where blocking/this operation is illegal. |
+| RK_ERR_INVALID_ISR_PRIMITIVE | The service was called from an ISR context where blocking/this operation is illegal. |
 | RK_ERR_INVALID_PARAM | One or more parameters are invalid (NULL where not allowed, zero mask, invalid size/alignment, etc.). |
 | RK_ERR_OBJ_NULL | Kernel object pointer/handle is NULL. |
 | RK_ERR_INVALID_OBJ | Kernel object pointer does not refer to a valid object type/state. |
-| RK_ERR_OBJ_NOT_INIT | Kernel object was not initialized before use. |
-| RK_ERR_OBJ_DOUBLE_INIT | Kernel object was initialized twice. |
+| RK_ERR_OBJ_NOT_INIT | Kernel object was not initialised before use. |
+| RK_ERR_OBJ_DOUBLE_INIT | Kernel object was initialised twice. |
 | RK_ERR_TASK_INVALID_ST | Task is in an invalid state for the requested operation. |
 | RK_ERR_FLAGS_NOT_MET | Event flag condition was not satisfied (typically for non-blocking get). |
 | RK_ERR_SEMA_BLOCKED | Semaphore unavailable for non-blocking pend. |
 | RK_ERR_SEMA_FULL | Semaphore count already at maximum on post. |
 | RK_ERR_MUTEX_LOCKED | Mutex already locked for non-blocking lock. |
 | RK_ERR_MUTEX_NOT_OWNER | Mutex unlock attempted by non-owner. |
-| RK_ERR_MUTEX_NOT_LOCKED | Unlock attempted but mutex is not locked. |
+| RK_ERR_MUTEX_NOT_LOCKED | Unlock attempted, but mutex is not locked. |
 | RK_ERR_MUTEX_REC_LOCK | Recursive lock attempt detected. |
 | RK_ERR_MESGQ_EMPTY | Receive/peek attempted on an empty queue. |
 | RK_ERR_MESGQ_FULL | Send/jam attempted on a full queue. |
 | RK_ERR_MESGQ_NOT_OWNER | Receive attempted by a non-owner task on an owned queue/port. |
 | RK_ERR_MESGQ_HAS_OWNER | Attempt to set an owner when one is already set. |
-| RK_ERR_MESGQ_NOT_A_MBOX | postovw attempted on a queue that is not a 1-slot mailbox. |
+| RK_ERR_MESGQ_NOT_A_MBOX | postovw attempted to post to a queue that is not a 1-slot mailbox. |
 | RK_ERR_ELAPSED_PERIOD | Periodic deadline missed (kSleepUntil). |
 | RK_ERR_EMPTY_WAITING_QUEUE | Broadcast/signal operation found no waiting tasks. |
 | RK_ERR_MEM_FREE | Free failed (e.g., invalid pointer or double free). |
-| RK_ERR_SCHED_LOCK / RK_ERR_SCHED_TASK | Operation is illegal while scheduler is locked or from a restricted task context. |
+| RK_ERR_SCHED_LOCK / RK_ERR_SCHED_TASK | Operation is illegal while the scheduler is locked or from a restricted task context. |
 | RK_ERR_ERROR | Generic error (service-specific). |
 
 ## 15.4 Stack sizing and overflow detection
@@ -1486,7 +1486,7 @@ RK0 detects (but does not prevent) stack overflow using stack painting with a se
 
 - Use compiler options such as -fstack-usage to estimate worst-case stack depth per function and per call chain.
 - Add a safety margin (for example, 30%) on top of the computed worst-case depth.
-- Also size the system stack to cover main(), initialization routines, and the worst-case interrupt nesting depth.
+- Also size the system stack to cover main(), initialisation routines, and the worst-case interrupt nesting depth.
 
 ## 15.5 Deadlocks and locking discipline
 

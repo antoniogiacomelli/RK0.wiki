@@ -595,10 +595,13 @@ A Mutex Lock provides mutual exclusion with ownership: the task that locks the m
 Mutexes are intended for protecting critical regions and shared data structures allowing for resource protocol access as the Priority Inheritance Protocol.
 
 >[!NOTE]
->Mutexes in RK0 _are not recursive_, and will probably never be.
->An owner can't make a reentrant call to a region it has already locked. It will hard fault.
->Trying to _unlock_ a Mutex you do not own is a symptom is either a just wrong code or precedence violation that should never happen. 
->This will also hard fault in debug mode, 
+>
+> - Mutexes in RK0 _are not recursive_, and will probably never be.
+>
+> - An owner can't make a reentrant call to a region it has already locked. It will hard fault.
+>
+> - Trying to _unlock_ a Mutex you do not own is a symptom of either just wrong code or a precedence violation that should never happen. 
+> These cases also hard fault.
 
 - Locking a locked mutex blocks the caller (BLOCKED state) until the mutex becomes available, unless using RK_NO_WAIT.es 
 - Waiting queues follow priority discipline: the highest-priority waiter acquires next.
@@ -682,9 +685,9 @@ VOID IncrTask(VOID *args)
 }
 ```
 
-# 9. Scheduler lock, interrupts, and critical regions
+## 9. Scheduler lock, interrupts, and critical regions
 
-## 9.1 kSchLock / kSchUnlock
+### 9.1 kSchLock / kSchUnlock
 
 Sometimes you need a short region of code to execute without being preempted, while still allowing interrupts to be serviced. kSchLock() makes the current task non-preemptible; kSchUnlock() restores preemption when the lock count reaches zero.
 
@@ -699,9 +702,9 @@ static inline VOID kSchUnlock(VOID);
 - If a higher-priority task becomes READY while locked, the context switch is performed immediately after the final unlock.
 
 > [!WARNING]
-> ⚠ Keep it short: Scheduler locks bound priority inversion but can still break latency guarantees if used for long regions. Never hold the scheduler lock across potentially blocking operations.
+>  Keep it short: Scheduler locks bound priority inversion but can still break latency guarantees if used for long regions. Never hold the scheduler lock across potentially blocking operations.
 
-## 9.2 Global interrupt disable/enable helpers
+### 9.2 Global interrupt disable/enable helpers
 
 RK0 exposes simple helpers to disable/enable interrupts globally. Use these only for very short, 
 hardware-critical sequences.
@@ -711,25 +714,28 @@ static inline VOID kDisableIRQ(VOID);
 static inline VOID kEnableIRQ(VOID);
 ```
 
-## 9.3 ISR rule: do not block
+### 9.3 ISR rule: do not block
 
 An interrupt service routine must never call a blocking kernel service. If error checking is enabled, blocking from an ISR can trigger a hard fault. Many APIs explicitly return RK_ERR_INVALID_ISR_PRIMITIVE when called from ISR context.
 
 - In ISRs, prefer non-blocking notification mechanisms (e.g., task event flags, non-blocking queue send).
 - If you need deferred processing, signal a dedicated task and do the work at task level.
 
-# 10. Sleep queues and condition variables
+## 10. Sleep Queues 
 
-## 10.1 Service description
+### 10.1 Service description
 
-A sleep queue is a waiting queue used to suspend tasks until a wake event occurs. Unlike semaphores or event flags, sleep queues are stateless: a signal does not accumulate. This makes them a low-level primitive best used as a building block for monitor/condition-variable patterns.
+A Sleep Queue is a waiting queue used to suspend tasks until an event occurs. 
+Unlike Semaphores or Task Event Flags, Sleep Queues are stateless: `signals` are not registered (thus if there is no sleeping task, this signal is lost), and as a consequence, a `sleep()` always suspends a task.
+This makes them low-level primitives best used as building blocks for Monitor/Condition-variable patterns.
 
 - wait(): suspend the caller on the queue until signalled or timeout.
 - signal(): wake one task (highest priority).
 - wake(): broadcast wake up to N tasks (or all if N=0).
 - flush(): helper to wake all tasks.
 - query(): retrieve the number of tasks waiting.
-- suspend()/ready(): move a specific task between READY and the sleep queue (useful for external control).
+- suspend(): moves a specific `READY` task to `SLEEPING` state so it is no longer eligible for scheduling
+- ready(): cherry-pick a task from a Sleep Queue to switch from 'SLEEPING' to 'READY'
 
 > [!NOTE]
 > Lost wake-ups: Because sleep queues do not store state, a signal that occurs when no task is waiting is lost. Use sleep queues together with a mutex-protected predicate (condition variable discipline) to avoid missed events.
@@ -811,7 +817,7 @@ kSleepQueueQuery():
 - RK_ERR_INVALID_OBJ
 - RK_ERR_OBJ_NOT_INIT
 
-## 10.4 Condition-variable helpers
+### 10.4 Helpers for the Condition Variable Model 
 
 If both mutexes and sleep queues are enabled, RK0 provides inline helpers implementing Mesa-style condition variables:
 

@@ -99,11 +99,22 @@ Key parameters:
 - priority: 0..31 (0 = highest).
 - preempt: RK_PREEMPT or RK_NO_PREEMPT.
 
-> [!WARNING]
-> `RK_NO_PREEMPT`: A non-preemptible task will not be preempted by user tasks of any priority until it blocks. 
-> Use only for carefully designed deferred work for high-priority interrupts.
+_**Convenience macro for static task declaration:**_
 
-The typical usage pattern for these tasks is:
+```c
+RK_DECLARE_TASK(HANDLE, TASKENTRY, STACKBUF, NWORDS)
+/* Expands to:
+ *   VOID TASKENTRY(VOID *args);
+ *   RK_STACK STACKBUF[NWORDS] K_ALIGN(8);
+ *   RK_TASK_HANDLE HANDLE;
+ */
+```
+
+### Using `RK_NO_PREEMPT`
+
+A non-preemptible task will not be preempted by user tasks of any priority until it blocks. There are to be a few, if any.
+
+The typical usage pattern is for very high priority deferred handlers:
 
 ```c
 /* Rationale: 
@@ -119,17 +130,6 @@ while(1)
   work(); /* non blocking */
   /* block again */
 }
-```
-
-_Convenience macro for static task declaration:_
-
-```c
-RK_DECLARE_TASK(HANDLE, TASKENTRY, STACKBUF, NWORDS)
-/* Expands to:
- *   VOID TASKENTRY(VOID *args);
- *   RK_STACK STACKBUF[NWORDS] K_ALIGN(8);
- *   RK_TASK_HANDLE HANDLE;
- */
 ```
 
 ## 4.3 Yielding

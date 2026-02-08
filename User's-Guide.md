@@ -445,9 +445,9 @@ VOID SupervisorTask(VOID *args)
 }
 ```
 
-# 7. Semaphores (optional service)
+## 7. Semaphores 
 
-## 7.1 Service description
+### 7.1 Service description
 
 Semaphores provide signalling and counting of shared resources. RK0 implements counting semaphores and binary semaphores (a counting semaphore with maximum value 1).
 
@@ -459,17 +459,13 @@ Semaphores provide signalling and counting of shared resources. RK0 implements c
 > [!WARNING]
 > ⚠ Mutual exclusion: Avoid using counting/binary semaphores for mutual exclusion unless you fully understand priority inversion. Use mutexes for locks. A “binary semaphore as a mutex” can lose exclusivity if it is accidentally posted twice.
 
-## 7.2 API
+### 7.2 API Functions
 
 ```c
-#if (RK_CONF_SEMAPHORE == ON)
 
 RK_ERR kSemaphoreInit(RK_SEMAPHORE *const kobj,
                       UINT const initValue,
                       const UINT maxValue);
-
-#define kSemaCountInit(p, v) kSemaphoreInit(p, v, 0xFFFFFFFFU)
-#define kSemaBinInit(p, v)   kSemaphoreInit(p, v, 1U)
 
 RK_ERR kSemaphorePend(RK_SEMAPHORE *const kobj,
                       const RK_TICK timeout);
@@ -481,7 +477,6 @@ RK_ERR kSemaphoreFlush(RK_SEMAPHORE *const kobj);
 RK_ERR kSemaphoreQuery(RK_SEMAPHORE const *const kobj,
                        INT *const countPtr);
 
-#endif
 ```
 
 ## 7.3 Return codes
@@ -1435,9 +1430,9 @@ RK0 cannot magically prevent application deadlocks. Use a consistent locking dis
 - Ordered locking: acquire multiple locks in one global order everywhere in the system; release in reverse order.
 - If you need to acquire a set of resources conditionally, use try semantics (RK_NO_WAIT) and back off cleanly to avoid deadlocks—watch for livelocks.
 
-# 16. Miscellaneous helpers and macros
+## 16. Miscellaneous helpers and macros
 
-## 16.1 Version and error handler hook
+### 16.1 Version and error handler hook
 
 ```c
 unsigned int kGetVersion(void);
@@ -1446,7 +1441,7 @@ void kErrHandler(RK_FAULT fault);
 
 kGetVersion() returns the kernel version as an unsigned integer. kErrHandler() is the generic error handler invoked by the kernel in fail-fast scenarios; platform code may hook or wrap it to record additional diagnostics.
 
-## 16.2 Introspection macros
+### 16.2 Introspection macros
 
 RK0 intentionally exposes task-control information for transparency. The following macros access the running task (via RK_gRunPtr) or information from a task handle.
 
@@ -1467,7 +1462,7 @@ extern RK_TCB *RK_gRunPtr;
 > [!NOTE]
 > Note: These macros expose internal fields of the task control block. Use them for logging/diagnostics and for building higher-level policies, but avoid writing into kernel structures directly.
 
-# Appendix A. API quick reference
+## Appendix A. API quick reference
 
 This appendix lists the public APIs grouped by service family (see the corresponding sections for details).
 

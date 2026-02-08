@@ -354,9 +354,9 @@ VOID ControlLoopTask(VOID *args)
 }
 ```
 
-# 6. Task Event Register (Task Flags)
+## 6. Task Event Register (Task Flags)
 
-## 6.1 Service description
+### 6.1 Service description
 
 Each task has a 32-bit Event Register. A bit set means an event notification is pending. 
 
@@ -366,7 +366,7 @@ Each task has a 32-bit Event Register. A bit set means an event notification is 
 - Before clearing the state, the registers are saved on the address of a ULONG variable passed as
 a parameter (optionally NULL).
 
-## 6.2 API Functions
+### 6.2 API Functions
 
 ```c
 RK_ERR kTaskEventGet(ULONG const required,
@@ -385,7 +385,7 @@ RK_ERR kTaskEventClear(RK_TASK_HANDLE const taskHandle,
 
 ```
 
-## 6.3 Return codes
+### 6.3 Return codes
 ```
 kTaskEventGet():
 
@@ -415,7 +415,7 @@ kTaskEventClear():
 
 ```
 
-## 6.4 Example: event hub/supervisor routing
+### 6.4 Example: event hub/supervisor routing
 
 ```c
 /* Example: one supervisor task waits for a batch of pending flags and
@@ -448,7 +448,7 @@ VOID SupervisorTask(VOID *args)
     {
         ULONG got = 0;
         RK_ERR err = kTaskEventGet(PENDING_ALL,
-                                        RK_EVENT_FLAGS_ANY,
+                                        RK_EVENT_ANY,
                                         &got,
                                         RK_WAIT_FOREVER);
 

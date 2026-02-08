@@ -1,7 +1,9 @@
 
 <h1 align="left"><em>RK0: The Real-Time Kernel '0'</em></h1>
 
-The [Docbook](https://antoniogiacomelli.github.io/RK0/) is the place to find what RK0 is on about. 
+The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, design choice rationale, some theory and rich usage examples. 
+
+The [User's Guide](https://github.com/antoniogiacomelli/RK0/wiki/User's-Guide) for a streamlined service and API description and minimal idiomatic usage examples.
 
 ---
 

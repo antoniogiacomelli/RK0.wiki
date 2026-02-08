@@ -7,7 +7,7 @@ It also explains how to integrate VSCode with GDB for an integrated development 
 - QEMU for ARM (`qemu-system-arm`)
 - ARM GCC Toolchain (`arm-none-eabi-gcc`)
 - ARM GDB 
-   - `arm-none-eabi-gdb`, for most Unix/BSD/Linux
+   - `arm-none-eabi-gdb`, for most Unixes (including macOS)
    - `arm-gdb-multi-arch` for Debian-based Linux (including Win Ubuntu subsystem.)
 
 ## Target platform

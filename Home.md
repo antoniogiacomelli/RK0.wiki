@@ -3,7 +3,7 @@
 
 The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, design choice rationale, some theory and rich usage examples. 
 
-The [User's Guide](https://github.com/antoniogiacomelli/RK0/wiki/User's-Guide) for a streamlined service and API description and minimal idiomatic usage examples.
+The [User's Guide](https://github.com/antoniogiacomelli/RK0/wiki/User's-Guide) is a streamlined Service+API description, and minimal idiomatic usage examples.
 
 ---
 

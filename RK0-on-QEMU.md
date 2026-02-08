@@ -1,3 +1,5 @@
+This page explains how to configure QEMU on macOS, Windows and Linux.
+It also explains how to integrate VSCode with GDB for an integrated development environment.
 
 
 ## Requirements
@@ -65,9 +67,6 @@ arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234"
 # for a Debian-based OS, use `gdb-multiarch`
 ```
 
->[!NOTE]
->Debug mode is considering only the generated image for ARMv7m. For ARMv6m you replicate the configuration changing the paths.
-
 ## Screenshots
 
 Here’s RK0 running on QEMU, showing UART output via GDB semihosting (QEMU 9.2.0 / macOS 15.2):
@@ -79,7 +78,7 @@ Debugging from VSCodium:
 ![GDB session in VSCodium using Cortex-Debug](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
 
 
-##  🍎 macOS
+## 🍎 macOS: VSCode+QEMU+GDB
 ---
 
 ### Installing Dependencies
@@ -191,7 +190,7 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 
 ---
 
-##  🟦 Windows
+##  🟦 Windows (WSL/MSYS2): VSCode+QEMU+GDB
 
 
 
@@ -355,7 +354,7 @@ Open the Run panel and press `F5`.
 
 ---
 
-## 🐧 Linux (Debian-based) 
+## 🐧 Linux (Debian-based): QEMU and text-mode debugging  
 
 For the record: if you are using VSCode on Linux, besides not telling anyone -- follow the same procedures for WSL or macOS.
 

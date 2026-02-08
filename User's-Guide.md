@@ -110,7 +110,7 @@ RK_DECLARE_TASK(HANDLE, TASKENTRY, STACKBUF, NWORDS)
  */
 ```
 
-### Using `RK_NO_PREEMPT`
+#### Using `RK_NO_PREEMPT`
 
 A non-preemptible task will not be preempted by user tasks of any priority until it blocks. There are to be a few, if any.
 

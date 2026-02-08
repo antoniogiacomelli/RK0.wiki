@@ -10,7 +10,7 @@
 >While I made a few changes, it was not fully reviewed, and more than 90% of the text is machine-written. 
 >Then, if in doubt, the Docbook is the authoritative document.
 >
-Unlike the Docbook, this has perfect grammar (and no typos), but the text feels a bit boring.
+Unlike the Docbook, this has perfect grammar (and no typos), and a boring text.
 >
 ---
 

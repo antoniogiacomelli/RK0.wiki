@@ -574,7 +574,7 @@ VOID GetItem(ITEM_t *out)
 }
 ```
 
-# 8. Mutexes (optional service)
+# 8. Mutexes
 
 ## 8.1 Service description
 
@@ -699,7 +699,7 @@ An interrupt service routine must never call a blocking kernel service. If error
 - In ISRs, prefer non-blocking notification mechanisms (e.g., task event flags, non-blocking queue send).
 - If you need deferred processing, signal a dedicated task and do the work at task level.
 
-# 10. Sleep queues and condition variables (optional service)
+# 10. Sleep queues and condition variables
 
 ## 10.1 Service description
 
@@ -858,7 +858,7 @@ VOID QueueGet(Queue_t *q, ITEM_t *out)
 }
 ```
 
-# 11. Message queues and mailboxes (optional service)
+# 11. Message queues and mailboxes
 
 ## 11.1 Service description
 
@@ -1050,11 +1050,11 @@ RK_ERR kPortInit(RK_PORT *const kobj,
                  RK_TASK_HANDLE const owner);
 
 RK_ERR kPortSend(RK_PORT *const kobj,
-                 VOID *const msg,
+                 VOID *const mesg,
                  const RK_TICK timeout);
 
 RK_ERR kPortRecv(RK_PORT *const kobj,
-                 VOID *const msg,
+                 VOID *const mesg,
                  const RK_TICK timeout);
 
 RK_ERR kPortServerDone(RK_PORT *const kobj);
@@ -1129,7 +1129,7 @@ RK_DECLARE_PORT_BUF(portBuf, PORT_MSG_WORDS, PORT_CAPACITY)
 typedef struct {
     ULONG meta[2];
     ULONG payload[2];
-} RpcMsg_t;
+} RpcMesg_t;
 
 static RK_MAILBOX replyBox;
 
@@ -1142,37 +1142,37 @@ VOID kApplicationInit(void)
 VOID ServerTask(VOID *args)
 {
     RK_UNUSEARGS;
-    RpcMsg_t msg;
+    RpcMesg_t mesg;
 
     while (1)
     {
-        kPortRecv(&serverPort, &msg, RK_WAIT_FOREVER);
+        kPortRecv(&serverPort, &mesg, RK_WAIT_FOREVER);
 
-        UINT reply = handle_request(msg.payload[0], msg.payload[1]);
+        UINT reply = handle_request(mesg.payload[0], mesg.payload[1]);
 
         /* Reply and end transaction (restores server effective priority if needed) */
-        kPortReplyDone(&serverPort, (ULONG const*)&msg, reply);
+        kPortReplyDone(&serverPort, (ULONG const*)&mesg, reply);
     }
 }
 
 VOID ClientTask(VOID *args)
 {
     RK_UNUSEARGS;
-    RpcMsg_t msg = {0};
+    RpcMesg_t mesg = {0};
     UINT reply = 0;
 
-    msg.payload[0] = 123;
-    msg.payload[1] = 456;
+    mesg.payload[0] = 123;
+    mesg.payload[1] = 456;
 
-    kPortSendRecv(&serverPort, (ULONG*)&msg, &replyBox, &reply, RK_WAIT_FOREVER);
+    kPortSendRecv(&serverPort, (ULONG*)&mesg, &replyBox, &reply, RK_WAIT_FOREVER);
 
     use_reply(reply);
 }
 ```
 
-# 13. Most-Recent Message (MRM) protocol (optional service)
+## 13. Most-Recent Message (MRM) protocol
 
-## 13.1 Service description
+### 13.1 Service description
 
 The MRM service provides a 1-to-many asynchronous ‘most recent message’ channel. Readers never process stale data: each get() returns the most recently published message, with integrity preserved even with multiple concurrent readers.
 
@@ -1184,7 +1184,7 @@ The MRM service provides a 1-to-many asynchronous ‘most recent message’ chan
 > [!NOTE]
 > Use case: MRM is useful when ‘no message’ and ‘stale message’ are both unacceptable—e.g., control loops reacting to irregular external events where blocking is not allowed.
 
-## 13.2 API Functions
+### 13.2 API Functions
 
 ```c
  
@@ -1209,7 +1209,7 @@ RK_ERR kMRMUnget(RK_MRM *const kobj,
 
 ```
 
-## 13.3 Return codes
+### 13.3 Return codes
 
 kMRMInit():
 
@@ -1226,7 +1226,7 @@ kMRMPublish() / kMRMUnget():
 
 kMRMReserve() and kMRMGet() return pointers to RK_MRM_BUF. A NULL return indicates failure (e.g., invalid object).
 
-## 13.4 Example: one publisher, multiple readers
+### 13.4 Example: one publisher, multiple readers
 
 ```c
 #define N_BUFS       4
@@ -1234,7 +1234,7 @@ kMRMReserve() and kMRMGet() return pointers to RK_MRM_BUF. A NULL return indicat
 
 static RK_MRM     telemetry;
 static RK_MRM_BUF mrmBufPool[N_BUFS];
-static ULONG      msgPool[N_BUFS][DATA_WORDS];
+static ULONG      mesgPool[N_BUFS][DATA_WORDS];
 
 typedef struct {
     ULONG w[DATA_WORDS];
@@ -1244,7 +1244,7 @@ VOID kApplicationInit(void)
 {
     kMRMInit(&telemetry,
              mrmBufPool,
-             msgPool,
+             mesgPool,
              N_BUFS,
              DATA_WORDS);
 }
@@ -1287,9 +1287,9 @@ VOID ReaderTask(VOID *args)
 }
 ```
 
-# 14. Memory partitions (core allocator)
+## 14. Memory partitions  
 
-## 14.1 Service description
+### 14.1 Service description
 
 RK0 provides a deterministic, fragmentation-free allocator based on fixed-size blocks. Instead of malloc/free, you create one or more memory partitions backed by a static pool, and allocate/free blocks in O(1) time.
 
@@ -1298,7 +1298,7 @@ RK0 provides a deterministic, fragmentation-free allocator based on fixed-size b
 - Block size is rounded up to a 4-byte multiple.
 - Minimum useful block size is at least one word (pointer-sized) because the free-list link must fit.
 
-## 14.2 API
+### 14.2 API functions
 
 ```c
 RK_ERR kMemPartitionInit(RK_MEM_PARTITION *const kobj,
@@ -1312,7 +1312,7 @@ RK_ERR kMemPartitionFree(RK_MEM_PARTITION *const kobj,
                          VOID *blockPtr);
 ```
 
-## 14.3 Return codes
+### 14.3 Return codes
 
 kMemPartitionInit():
 
@@ -1332,41 +1332,80 @@ kMemPartitionFree():
 - RK_ERR_INVALID_OBJ
 - RK_ERR_OBJ_NOT_INIT
 
-## 14.4 Example: allocating fixed-size messages
+### 14.4 Example: allocating fixed-size messages
 
 ```c
-typedef struct {
+
+#define MESGSIZ 32
+typedef struct 
+{
     UINT id;
-    ULONG payload[6];
-} Msg_t;
+    CHAR payload[MESGSIZ];
+} Mesg_t;
 
-#define N_MSG 16
+#define N_MESG 16
 
-static RK_MEM_PARTITION msgPool;
-static Msg_t msgStorage[N_MSG];
+static RK_MEM_PARTITION mesgPool;
+static Mesg_t msgStorage[N_MESG];
 
 VOID kApplicationInit(void)
 {
-    kMemPartitionInit(&msgPool,
+    kMemPartitionInit(&mesgPool,
                       msgStorage,
-                      sizeof(Msg_t),
-                      N_MSG);
+                      sizeof(Mesg_t),
+                      N_MESG);
 }
 
-Msg_t *MsgAlloc(void)
+Mesg_t *MesAlloc(void)
 {
-    return (Msg_t*)kMemPartitionAlloc(&msgPool);
+    return (Mesg_t*)kMemPartitionAlloc(&mesgPool);
 }
 
-VOID MsgFree(Msg_t *m)
+RK_ERR MesgFree(Mesg_t *m)
 {
-    kMemPartitionFree(&msgPool, m);
+    return (kMemPartitionFree(&mesgPool, m));
 }
+
+/* now one could use semaphores and lock to make message-passing
+   by reference */
+
+static Mesg_t mailQueue[N_MESG];
+static UINT head = 0;
+static UINT tail = 0;
+static RK_SEMAPHORE full; /* full buffers */
+static RK_SEMAPHORE empty; /* empty buffers */
+static RK_MUTEX     lock;
+
+Mesg_t* kMesgPost(CHAR* mesgPtr)
+{
+    Mesg_t* p = MesAlloc();
+    if (p)
+    {
+   
+        < copy contents of p to mesgPtr >
+       /* enqueue on the tail of mailQueue */
+    }
+    return p;
+}
+
+RK_ERR kMesgRecv(Mesg_t* mesgPtr)
+{
+    /* dequeue from the head of mail queue */
+    < Mesg_t* p = dequeue(mailQueue); >
+    if (p)
+    {
+        /* < copy to mesgPtr > */
+        
+         return (MesgFree(p));
+    }
+    return (RK_ERR_ERROR);
+}
+
 ```
 
-# 15. Error handling and common pitfalls
+## 15. Error handling and common pitfalls
 
-## 15.1 Fail-fast behaviour and error checking
+### 15.1 Fail-fast behaviour and error checking
 
 In debug builds with error checking enabled, RK0 uses a fail-fast policy: invalid parameters, invariant violations, or illegal context usage can trigger a fault handler to stop execution and preserve trace information for debugging.
 

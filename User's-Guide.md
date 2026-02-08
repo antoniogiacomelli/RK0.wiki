@@ -587,20 +587,26 @@ VOID GetItem(ITEM_t *out)
 }
 ```
 
-# 8. Mutexes
+## 8. Mutex Semaphores (Locks)
 
-## 8.1 Service description
+### 8.1 Service description
 
-A mutex provides mutual exclusion with ownership: the task that locks the mutex becomes its owner, and only the owner may unlock it. Mutexes are intended for protecting critical regions and shared data structures.
+A Mutex Lock provides mutual exclusion with ownership: the task that locks the mutex becomes its owner, and only the owner may unlock it.
+Mutexes are intended for protecting critical regions and shared data structures allowing for resource protocol access as the Priority Inheritance Protocol.
 
-- Locking a locked mutex blocks the caller (BLOCKED state) until the mutex becomes available, unless using RK_NO_WAIT.
+>[!NOTE]
+>Mutexes in RK0 _are not recursive_, and will probably never be.
+>An owner can't make a reentrant call to a region it has already locked. It will hard fault.
+>Trying to _unlock_ a Mutex you do not own is a symptom is either a just wrong code or precedence violation that should never happen. 
+>This will also hard fault in debug mode, 
+
+- Locking a locked mutex blocks the caller (BLOCKED state) until the mutex becomes available, unless using RK_NO_WAIT.es 
 - Waiting queues follow priority discipline: the highest-priority waiter acquires next.
 - Priority inheritance can be enabled to bound priority inversion when a low-priority task holds a lock needed by higher-priority tasks.
 
-> [!WARNING]
-> ⚠ Ownership rule: Unlocking a mutex from a non-owner is a serious error. With error checking enabled it may fault/abort. Treat mutex unlock as a strictly paired operation with lock.
 
-## 8.2 API Functions
+
+### 8.2 API Functions
 
 ```c
  

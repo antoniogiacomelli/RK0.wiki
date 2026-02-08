@@ -20,9 +20,18 @@ Unlike the Docbook, this has perfect grammar (and no typos), and a boring text.
 - Lists API calls, parameters, and the return codes you must handle.
 - Includes small, idiomatic usage examples per service family.
 
-## 1.2 Terminology and conventions
+## 1.2 Terminology and conventions 
 
 RK0 follows a simple naming convention: kernel services start with “k”. When a name is `k<Action>(…)` (e.g., `kSleep(10)`), it typically acts on the caller task. When it includes an object name (e.g., `kSemaphorePend(&sema, RK_WAIT_FOREVER)`), it acts on that object. When a service can act either on the caller or on a target task, using `NULL` as the target task indicates to act on the caller (e.g., `kTaskEventQuery(NULL, &currentFlags)` - reads the events set on the caller's event register.)
+
+*Convenience Macros*
+
+There are several macros to help declaring what is needed for a given service. Importantly:
+
+- Macros initialised with `RK_` such as `RK_DECLARE_TASK` do not need a trailing `;` - they are not supposed to be
+seen as functions.
+
+- Macros initialised with `K_` such as `K_ASSERT()` they need a trailing `;`, they are working as functions. 
 
 ## 2. RK0 execution model
 

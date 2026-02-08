@@ -15,7 +15,7 @@
 ---
 
 **Scope**
-- Describe RK0’s execution model
+- Describes RK0’s execution model
 - Describes each kernel service at the level needed to use it correctly.
 - Lists API calls, parameters, and the return codes you must handle.
 - Includes small, idiomatic usage examples per service family.
@@ -64,17 +64,14 @@ The follow applies:
 - If a task blocks `wait()\pend()\sleep()`, and later becomes READY due to an event/timeout being satisfied, it is enqueued at the TAIL.
 - Tasks created during initialization enter the READY FIFO for their priority in creation order.
 
-[!note] If a task is dispatched and never yields or wait, tasks with priority equal or lower than its effective priority will not run.
+[!note] 
+If a task is dispatched and never yields or wait, tasks with priority equal or lower than its effective priority will not run.
 
-## 4. Task management and basic kernel services
+## 4. Kernel Initialisation and Task management 
 
 ### 4.1 Kernel initialization
 
 Call kInit() once, from main(), after you complete hardware initialization.
-
-```c
-VOID kInit(VOID);
-```
 
 
 ### 4.2 Creating tasks
@@ -103,7 +100,21 @@ Key parameters:
 - preempt: RK_PREEMPT or RK_NO_PREEMPT.
 
 > [!WARNING]
-> ⚠ RK_NO_PREEMPT: A non-preemptible task will not be preempted by user tasks of any priority until it leaves RUNNING by blocking or yielding. Use only for carefully designed deferred work for high-priority interrupts. A buggy non-preemptible task can lock up the system.
+> `RK_NO_PREEMPT`: A non-preemptible task will not be preempted by user tasks of any priority until it blocks. 
+> Use only for carefully designed deferred work for high-priority interrupts.
+
+The typical usage pattern for these tasks is:
+
+```c
+/* Rationale: execute high-priority, keep the ISR short, work starts quickly;  kernel can catch lower priority IRQ lines */
+/* waiting for deferred work */
+while(1)
+{
+  wait(signal from ISR, WAIT_FOREVER);
+  work();
+  /* block again */
+}
+```
 
 _Convenience macro for static task declaration:_
 

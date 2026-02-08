@@ -134,6 +134,11 @@ while(1)
 }
 ```
 
+---
+[!NOTE]
+> An interrupt service routine must never call a blocking kernel service. If error checking is enabled, blocking from an ISR can trigger > a hard fault. Many APIs explicitly return RK_ERR_INVALID_ISR_PRIMITIVE when called from an ISR context.
+---
+
 ## 4.3 Yielding
 
 `kYield()` voluntarily gives up the CPU. It is meaningful primarily among tasks of the same priority because it moves the caller from RUNNING back to READY and places it at the tail of its FIFO.
@@ -219,6 +224,8 @@ VOID WorkTask(VOID *args)
 }
 
 ```
+
+
 
 ## 5. Time, delays, and timers
 
@@ -686,9 +693,7 @@ VOID IncrTask(VOID *args)
 }
 ```
 
-## 9. Scheduler lock, interrupts, and critical regions
-
-### 9.1 kSchLock / kSchUnlock
+## 9 Scheduler Lock
 
 Sometimes you need a short region of code to execute without being preempted, while still allowing interrupts to be serviced. kSchLock() makes the current task non-preemptible; kSchUnlock() restores preemption when the lock count reaches zero.
 
@@ -702,25 +707,19 @@ static inline VOID kSchUnlock(VOID);
 - While locked, higher-priority tasks may become READY, but the running task is not preempted.
 - If a higher-priority task becomes READY while locked, the context switch is performed immediately after the final unlock.
 
-> [!WARNING]
+> [!NOTE]
 >  Keep it short: Scheduler locks bound priority inversion but can still break latency guarantees if used for long regions. Never hold the scheduler lock across potentially blocking operations.
 
-### 9.2 Global interrupt disable/enable helpers
+**Global interrupt disable/enable helpers**
 
-RK0 provides simple helpers to enable or disable interrupts globally. Use these only for very short, 
-hardware-critical sequences.
+If the region of code you want to protect is as short as 4 to 6 cycles (incrementing a variable), you can consider disabling all. 
+Be mindful.
+Helpers: 
 
 ```c
 static inline VOID kDisableIRQ(VOID);
 static inline VOID kEnableIRQ(VOID);
 ```
-
-### 9.3 ISR rule: do not block
-
-An interrupt service routine must never call a blocking kernel service. If error checking is enabled, blocking from an ISR can trigger a hard fault. Many APIs explicitly return RK_ERR_INVALID_ISR_PRIMITIVE when called from an ISR context.
-
-- In ISRs, prefer non-blocking notification mechanisms (e.g., task event flags, non-blocking queue send).
-- If you need deferred processing, signal a dedicated task and do the work at the task level.
 
 ## 10. Sleep Queues 
 

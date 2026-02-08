@@ -1419,8 +1419,7 @@ Most APIs return an RK_ERR:
 - A positive code typically indicates an unsuccessful operation that is not a system error (e.g., a non-blocking try that could not proceed, or a timeout).
 - A negative code indicates an error (invalid parameter, invalid object, illegal ISR usage, etc.).
 
-> [!NOTE]
-> Always handle non-success: Do not treat non-zero return codes as ‘rare’. In real-time code, timeouts and ‘try’ failures are part of normal control flow.
+> [!NOTE] Always check return values. (Although codes in this document does not because of cluttering) 
 
 ## 15.3 Common RK_ERR codes in the public API
 

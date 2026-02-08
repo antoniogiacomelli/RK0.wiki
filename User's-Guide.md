@@ -449,13 +449,13 @@ VOID SupervisorTask(VOID *args)
 
 Semaphores provide signalling and counting of shared resources. RK0 implements counting semaphores and binary semaphores (a counting semaphore with maximum value 1).
 
-- pend(): wait/decrement; blocks if the count is 0.
-- post(): signal/increment; wakes one waiting task if any, otherwise increments the count.
-- flush(): broadcast release of all waiting tasks; count remains 0.
-- query(): inspect the counter; negative values represent the number of blocked tasks.
+- `pend()`: wait/decrement; blocks if the count is 0.
+- `post()`: signal/increment; wakes one waiting task if any, otherwise increments the count.
+- `flush()`: broadcast release of all waiting tasks; count remains 0.
+- `query()`: inspect the counter; negative values represent the number of blocked tasks.
 
 > [!WARNING]
-> ⚠ Mutual exclusion: Avoid using counting/binary semaphores for mutual exclusion unless you fully understand priority inversion. Use mutexes for locks. A “binary semaphore as a mutex” can lose exclusivity if it is accidentally posted twice.
+>  Mutual exclusion: Do not use counting semaphores for mutual exclusion. A binary semaphore can be used as a Lock when serialising access for tasks with the same priority, since it is faster than a Mutex on very simple use cases.
 
 ### 7.2 API Functions
 

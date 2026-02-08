@@ -943,6 +943,7 @@ RK_ERR kMesgQueuePostOvw(RK_MESG_QUEUE *const kobj,
 ```
 
 ## 11.3 Return codes
+```
 
 `kMesgQueueInit():`
 
@@ -979,14 +980,16 @@ Other operations:
 - kMesgQueueQuery: RK_ERR_SUCCESS / RK_ERR_OBJ_NULL / RK_ERR_OBJ_NOT_INIT / RK_ERR_INVALID_OBJ
 - kMesgQueuePostOvw: RK_ERR_SUCCESS / RK_ERR_MESGQ_NOT_A_MBOX / RK_ERR_OBJ_NULL / RK_ERR_INVALID_OBJ
 
+```
 ## 11.4 Mailboxes
 
-A mailbox is a single-message queue with a message size of 1 word (4 bytes). RK0 provides inline helpers built on the message queue implementation.
+A Mailbox is a single-message queue with a message size of 1 word (4 bytes). RK0 provides inline helpers built on the message queue implementation.
 
 ```c
 static inline RK_ERR kMailboxInit(RK_MAILBOX *const kobj);
 static inline RK_ERR kMailboxPost(RK_MAILBOX *const kobj, VOID *sendPtr, RK_TICK timeout);
-static inline RK_ERR kMailboxPend(RK_MAILBOX *const kobj, VOID *recvPtr, RK_TICK timeout);
+sta
+tic inline RK_ERR kMailboxPend(RK_MAILBOX *const kobj, VOID *recvPtr, RK_TICK timeout);
 static inline RK_ERR kMailboxReset(RK_MAILBOX *const kobj);
 static inline RK_ERR kMailboxPeek(RK_MAILBOX *const kobj, VOID *recvPtr);
 static inline RK_ERR kMailboxPostOvw(RK_MAILBOX *const kobj, VOID *sendPtr);
@@ -1050,9 +1053,9 @@ VOID ConsumerTask(VOID *args)
 }
 ```
 
-# 12. Ports (synchronous client–server RPC)
+##  Ports (synchronous client–server RPC)
 
-## 12.1 Service description
+### 12.1 Service description
 
 A Port is a server endpoint used for synchronous procedure calls. Conceptually it is a message queue with a single server owner. Clients send requests; the server receives requests and replies (optionally).
 
@@ -1063,10 +1066,9 @@ A Port is a server endpoint used for synchronous procedure calls. Conceptually i
 > [!NOTE]
 > Transaction discipline: A server must end each request with kPortServerDone(), kPortReply(), or kPortReplyDone() so its effective priority can be restored if adoption occurred.
 
-## 12.2 API Functions
+### 12.2 API Functions
 
 ```c
-#if (RK_CONF_PORTS == ON)
 
 RK_ERR kPortInit(RK_PORT *const kobj,
                  VOID *const buf,
@@ -1099,13 +1101,14 @@ RK_ERR kPortReplyDone(RK_PORT *const kobj,
                       const UINT replyCode);
 
 /* Buffer helper */
-#define RK_DECLARE_PORT_BUF(BUFNAME, MESG_TYPE, N_MESG)     ULONG BUFNAME[RK_MESGQ_BUF_SIZE(MESG_TYPE, N_MESG)] K_ALIGN(4);
+#define RK_DECLARE_PORT_BUF(BUFNAME, MESG_TYPE, N_MESG) \
+     ULONG BUFNAME[RK_MESGQ_BUF_SIZE(MESG_TYPE, N_MESG)] K_ALIGN(4);
 
 #endif
 ```
 
-## 12.3 Return codes
-
+### 12.3 Return codes
+'''
 kPortInit():
 
 - RK_ERR_SUCCESS
@@ -1140,7 +1143,7 @@ RPC helpers:
 - kPortSendRecv: RK_ERR_SUCCESS / RK_ERR_MESGQ_FULL / RK_ERR_MESGQ_EMPTY / RK_ERR_TIMEOUT / RK_ERR_OBJ_NULL / RK_ERR_INVALID_OBJ / RK_ERR_OBJ_NOT_INIT / RK_ERR_INVALID_ISR_PRIMITIVE / RK_ERR_MESGQ_INVALID_MESG_SIZE
 - kPortReply / kPortReplyDone: RK_ERR_SUCCESS / RK_ERR_OBJ_NULL / RK_ERR_INVALID_OBJ / RK_ERR_OBJ_NOT_INIT / RK_ERR_INVALID_ISR_PRIMITIVE / RK_ERR_MESGQ_INVALID_MESG_SIZE
 - kPortServerDone: RK_ERR_SUCCESS / RK_ERR_OBJ_NULL / RK_ERR_INVALID_OBJ
-
+```
 ## 12.4 Example: client calls server and waits for UINT reply
 
 ```c

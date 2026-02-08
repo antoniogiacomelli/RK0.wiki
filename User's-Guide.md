@@ -14,11 +14,9 @@
 
 ---
 
+Scope:
 
-This document is a practical user-focused guide to RK0, extracting the key semantics and programming rules from the design description and the public API header (kapi.h). 
-Differently from the Docbook that shows internals, rationale and usage, this document is about solely about _using_ the services. 
-
-- Explains RK0’s execution model and the SCH_FIFO scheduler behaviour.
+- Describe RK0’s execution model
 - Describes each kernel service at the level needed to use it correctly.
 - Lists API calls, parameters, and the return codes you must handle.
 - Includes small, idiomatic usage examples per service family.

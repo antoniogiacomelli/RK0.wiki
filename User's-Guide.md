@@ -22,7 +22,7 @@
 
 ## 1.2 Terminology and conventions
 
-RK0 follows a simple naming convention: kernel services start with “k”. When a name is `k<Action>(…)` (e.g., `kSleep(10)`), it typically acts on the caller task. When it includes an object name (e.g., `kSemaphorePend(&sema, RK_WAIT_FOREVER)`), it acts on that object.
+RK0 follows a simple naming convention: kernel services start with “k”. When a name is `k<Action>(…)` (e.g., `kSleep(10)`), it typically acts on the caller task. When it includes an object name (e.g., `kSemaphorePend(&sema, RK_WAIT_FOREVER)`), it acts on that object. When a service can act either on the caller or on a target task, using `NULL` as the target task indicates to act on the caller (e.g., `kTaskEventQuery(NULL, &currentFlags)` - reads the events set on the callers event register.)
 
 ## 2. RK0 execution model
 
@@ -310,7 +310,7 @@ RK_ERR kTimerCancel(RK_TIMER *const kobj);
 ```
 
 > [!WARNING]
-> ⚠ Callback context: Callouts run in a dedicated system task (priority 0) that is non-preemptible. Keep callbacks short and non-blocking. Prefer posting signals/flags to worker tasks instead of doing heavy work inside the callback.
+> Callback context: Callouts run in a dedicated system task (priority 0) that is non-preemptible. Keep callbacks short and non-blocking. Prefer posting signals/flags to worker tasks instead of doing heavy work inside the callback.
 
 Return codes (kTimerInit):
 
@@ -345,17 +345,19 @@ VOID ControlLoopTask(VOID *args)
 }
 ```
 
-# 6. Task Event Flags (core service)
+# 6. Task Event Register (Task Flags)
 
 ## 6.1 Service description
 
-Each task has a 32-bit Event Register used for lightweight signalling. A bit set means an event notification is pending. Tasks wait for flag patterns explicitly (no asynchronous handler execution), which keeps blocking conditions visible to the scheduler and avoids arbitrary-instruction-boundary code execution.
+Each task has a 32-bit Event Register. A bit set means an event notification is pending. 
 
-- Flags are signalled by setting bits (OR into the register).
 - A task can wait for ANY bit in a mask (OR logic) or ALL bits (AND logic).
-- kTaskEventFlagsGet() returns when the condition is satisfied or the timeout expires, and clears the satisfied bits before returning.
+- kTaskEventFlagsGet() will return immediately if using `RK_NO_WAIT`, susccesful or not. 
+- When a `get()` is succcessful it clears all _required_ bits on the event register. 
+- Before clearing the state of the registers is saved on the address of an ULONG variable passed as
+a parameter (optionally NULL).
 
-## 6.2 API
+## 6.2 API Functions
 
 ```c
 RK_ERR kTaskEventFlagsGet(ULONG const required,
@@ -370,21 +372,16 @@ RK_ERR kTaskEventFlagsQuery(RK_TASK_HANDLE const taskHandle,
                             ULONG *const gotFlagsPtr);
 
 RK_ERR kTaskEventFlagsClear(RK_TASK_HANDLE const taskHandle,
-                            ULONG const flagsToClear);
+ 
 
-/* Aliases */
-#define kTaskFlagsGet(a,b,c,d)   kTaskEventFlagsGet(a,b,c,d)
-#define kTaskFlagsSet(a,b)       kTaskEventFlagsSet(a,b)
-#define kTaskFlagsQuery(a,b)     kTaskEventFlagsQuery(a,b)
-#define kTaskFlagsClear(a,b)     kTaskEventFlagsClear(a,b)
 ```
 
 ## 6.3 Return codes
-
+```
 kTaskEventFlagsGet():
 
 - RK_ERR_SUCCESS
-- RK_ERR_FLAGS_NOT_MET (for non-blocking/try usage when condition is not met)
+- RK_ERR_FLAGS_NOT_MET (for non-blocking/try usage when the condition is not met)
 - RK_ERR_TIMEOUT
 - RK_ERR_INVALID_ISR_PRIMITIVE
 - RK_ERR_INVALID_PARAM
@@ -406,6 +403,8 @@ kTaskEventFlagsClear():
 - RK_ERR_SUCCESS
 - RK_ERR_INVALID_ISR_PRIMITIVE (if taskHandle==NULL and called from ISR)
 - RK_ERR_INVALID_PARAM (flagsToClear must be non-zero)
+
+```
 
 ## 6.4 Example: event hub / supervisor routing
 

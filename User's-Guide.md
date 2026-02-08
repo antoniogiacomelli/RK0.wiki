@@ -1179,18 +1179,19 @@ RPC helpers:
 ## 12.4 Example: client calls server and waits for UINT reply
 
 ```c
-#define PORT_MSG_WORDS 4U   /* 2 meta + 2 payload (example) */
-#define PORT_CAPACITY  8U
 
+
+typedef RK_PORT_MESG_4WORD RpcMesg_t; /* RK_PORT_MESG_NWORD is the message type for ports */
+#define PORT_MSG_WORDS 4U   /* first 2 words are meta-data always. 
+payload is accessed on payload[] field, in this case payload[0] and [1] */
+#define PORT_CAPACITY  8U /* this port can store 8 messages */
+/* declare port */
 static RK_PORT   serverPort;
+/* this helper correctly declares the storage for the PORT 
+ considering the number of words and the number of messages */
 RK_DECLARE_PORT_BUF(portBuf, PORT_MSG_WORDS, PORT_CAPACITY)
 
-/* Message format is port-specific; typically first words are metadata. */
-typedef struct {
-    ULONG meta[2];
-    ULONG payload[2];
-} RpcMesg_t;
-
+/* replies to client are done on a mailbox */
 static RK_MAILBOX replyBox;
 
 VOID kApplicationInit(void)
@@ -1223,10 +1224,10 @@ VOID ClientTask(VOID *args)
 
     mesg.payload[0] = 123;
     mesg.payload[1] = 456;
-
+    /* send a request mesg, wait for the response the mailbox and store it on reply local variable */
     kPortSendRecv(&serverPort, (ULONG*)&mesg, &replyBox, &reply, RK_WAIT_FOREVER);
-
-    use_reply(reply);
+    /*consume response*/
+    process(reply);
 }
 ```
 

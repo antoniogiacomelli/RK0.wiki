@@ -9,7 +9,7 @@
 >Prompt was to write a streamlined User's Guide because Docbook mixes Architecture, Internals, Design Rationale
 >and Usage.  
 >
->While I changed a thing or two, 80% is still popcornish. 
+>While I changed a thing or two, it was not fully reviewed, and more than 80% is still popcornish. 
 >Different from the Docbook this has clean grammar (and no typos), but is tasteless (such a boring text). 
 
 ---
@@ -547,7 +547,7 @@ static RK_SEMAPHORE slotSema;
 static RK_SEMAPHORE itemSema;
 static RK_SEMAPHORE lockSema;
 
-VOID AppInit(void)
+VOID kApplicationInit(void)
 {
     kSemaphoreInit(&slotSema, BUFSZ, BUFSZ); /* BUFSZ free slots */
     kSemaphoreInit(&itemSema, 0,    BUFSZ); /* 0 items */
@@ -592,11 +592,10 @@ A mutex provides mutual exclusion with ownership: the task that locks the mutex 
 > [!WARNING]
 > ⚠ Ownership rule: Unlocking a mutex from a non-owner is a serious error. With error checking enabled it may fault/abort. Treat mutex unlock as a strictly paired operation with lock.
 
-## 8.2 API
+## 8.2 API Functions
 
 ```c
-#if (RK_CONF_MUTEX == ON)
-
+ 
 RK_ERR kMutexInit(RK_MUTEX *const kobj, UINT prioInh);
 
 RK_ERR kMutexLock(RK_MUTEX *const kobj, RK_TICK const timeout);
@@ -605,7 +604,6 @@ RK_ERR kMutexUnlock(RK_MUTEX *const kobj);
 
 RK_ERR kMutexQuery(RK_MUTEX const *const kobj, UINT *const statePtr);
 
-#endif
 ```
 
 ## 8.3 Return codes
@@ -650,7 +648,7 @@ kMutexQuery():
 static RK_MUTEX gLock;
 static UINT32 gCounter;
 
-VOID AppInit(void)
+VOID kApplicationInit(void)
 {
     kMutexInit(&gLock, RK_INHERIT); /* enable priority inheritance */
     gCounter = 0;
@@ -691,15 +689,13 @@ static inline VOID kSchUnlock(VOID);
 
 ## 9.2 Global interrupt disable/enable helpers
 
-RK0 exposes simple helpers to disable/enable interrupts globally. Use these only for very short, hardware-critical sequences.
+RK0 exposes simple helpers to disable/enable interrupts globally. Use these only for very short, 
+hardware-critical sequences.
 
 ```c
 static inline VOID kDisableIRQ(VOID);
 static inline VOID kEnableIRQ(VOID);
 ```
-
-> [!WARNING]
-> ⚠ Strong medicine: Disabling interrupts stops the system tick and delays interrupt handling. Use kSchLock() when you only need to prevent task-level preemption, not interrupts.
 
 ## 9.3 ISR rule: do not block
 
@@ -724,7 +720,7 @@ A sleep queue is a waiting queue used to suspend tasks until a wake event occurs
 > [!NOTE]
 > Lost wake-ups: Because sleep queues do not store state, a signal that occurs when no task is waiting is lost. Use sleep queues together with a mutex-protected predicate (condition variable discipline) to avoid missed events.
 
-## 10.2 API
+## 10.2 API Functions
 
 ```c
 #if (RK_CONF_SLEEP_QUEUE == ON)
@@ -882,7 +878,7 @@ Message queues provide deterministic message passing by copy. Each queue has a f
 > [!NOTE]
 > Ownership and priority: Queues can have an owner task. Only the owner can receive. Ownership is also used to manage priority inversion: depending on configuration, a blocked receiver can cause sender boosting.
 
-## 11.2 API
+## 11.2 API Functions
 
 ```c
 
@@ -992,7 +988,7 @@ static RK_MAILBOX   sampleBox;
 static RK_MESG_QUEUE sampleQ;
 RK_DECLARE_MESG_QUEUE_BUF(sampleQBuf, Sample_t, 8)
 
-VOID AppInit(void)
+VOID kApplicationInit(void)
 {
     kMailboxInit(&sampleBox);
     kMesgQueueInit(&sampleQ, sampleQBuf, RK_MESGQ_MESG_SIZE(Sample_t), 8);
@@ -1003,7 +999,7 @@ VOID SampleISR(void)
 {
     static Sample_t sample;
     Sample_t *p = &sample;
-    (VOID)kMailboxPost(&sampleBox, &p, RK_NO_WAIT);
+    kMailboxPost(&sampleBox, &p, RK_NO_WAIT);
 }
 
 VOID ProducerTask(VOID *args)
@@ -1014,7 +1010,7 @@ VOID ProducerTask(VOID *args)
     while (1)
     {
         kMailboxPend(&sampleBox, &p, RK_WAIT_FOREVER);
-        (VOID)kMesgQueueSend(&sampleQ, p, RK_NO_WAIT); /* drop on full */
+        kMesgQueueSend(&sampleQ, p, RK_NO_WAIT); /* drop on full */
     }
 }
 
@@ -1047,7 +1043,7 @@ A Port is a server endpoint used for synchronous procedure calls. Conceptually i
 > [!NOTE]
 > Transaction discipline: A server must end each request with kPortServerDone(), kPortReply(), or kPortReplyDone() so its effective priority can be restored if adoption occurred.
 
-## 12.2 API
+## 12.2 API Functions
 
 ```c
 #if (RK_CONF_PORTS == ON)
@@ -1142,7 +1138,7 @@ typedef struct {
 
 static RK_MAILBOX replyBox;
 
-VOID AppInit(void)
+VOID kApplicationInit(void)
 {
     kMailboxInit(&replyBox);
     kPortInit(&serverPort, portBuf, PORT_MSG_WORDS, PORT_CAPACITY, serverHandle);
@@ -1193,11 +1189,10 @@ The MRM service provides a 1-to-many asynchronous ‘most recent message’ chan
 > [!NOTE]
 > Use case: MRM is useful when ‘no message’ and ‘stale message’ are both unacceptable—e.g., control loops reacting to irregular external events where blocking is not allowed.
 
-## 13.2 API
+## 13.2 API Functions
 
 ```c
-#if (RK_CONF_MRM == ON)
-
+ 
 RK_ERR kMRMInit(RK_MRM *const kobj,
                 RK_MRM_BUF *const mrmPoolPtr,
                 VOID *mesgPoolPtr,
@@ -1216,7 +1211,7 @@ RK_MRM_BUF *kMRMGet(RK_MRM *const kobj,
 RK_ERR kMRMUnget(RK_MRM *const kobj,
                  RK_MRM_BUF *const bufPtr);
 
-#endif
+
 ```
 
 ## 13.3 Return codes
@@ -1250,7 +1245,7 @@ typedef struct {
     ULONG w[DATA_WORDS];
 } Telemetry_t;
 
-VOID AppInit(void)
+VOID kApplicationInit(void)
 {
     kMRMInit(&telemetry,
              mrmBufPool,
@@ -1355,7 +1350,7 @@ typedef struct {
 static RK_MEM_PARTITION msgPool;
 static Msg_t msgStorage[N_MSG];
 
-VOID AppInit(void)
+VOID kApplicationInit(void)
 {
     kMemPartitionInit(&msgPool,
                       msgStorage,
@@ -1370,7 +1365,7 @@ Msg_t *MsgAlloc(void)
 
 VOID MsgFree(Msg_t *m)
 {
-    (VOID)kMemPartitionFree(&msgPool, m);
+    kMemPartitionFree(&msgPool, m);
 }
 ```
 

@@ -135,7 +135,7 @@ while(1)
 ```
 
 ---
-[!NOTE]
+>[!NOTE]
 > An interrupt service routine must never call a blocking kernel service. If error checking is enabled, blocking from an ISR can trigger > a hard fault. Many APIs explicitly return RK_ERR_INVALID_ISR_PRIMITIVE when called from an ISR context.
 ---
 

@@ -28,10 +28,8 @@ RK0 follows a simple naming convention: kernel services start with “k”. When
 
 There are several macros to help declaring what is needed for a given service. Importantly:
 
-- Macros initialised with `RK_` such as `RK_DECLARE_TASK` do not need a trailing `;` - they are not supposed to be
-seen as functions.
-
-- Macros initialised with `K_` such as `K_ASSERT()` they need a trailing `;`, they are working as functions. 
+- Macros which name starts with an `RK_`, such as `RK_DECLARE_TASK` do not need a trailing `;`. 
+- Starting with a `K_` such as `K_ASSERT()` they need a trailing `;`, they are working as functions. 
 
 ## 2. RK0 execution model
 

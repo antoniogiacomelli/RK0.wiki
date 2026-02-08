@@ -623,7 +623,7 @@ kMutexLock():
 - RK_ERR_OBJ_NULL
 - RK_ERR_INVALID_OBJ
 - RK_ERR_OBJ_NOT_INIT
-- RK_ERR_MUTEX_REC_LOCK (recursive lock attempt, if disallowed)
+- RK_ERR_MUTEX_REC_LOCK (recursive lock attempt)
 
 kMutexUnlock():
 
@@ -1408,7 +1408,7 @@ Most APIs return an RK_ERR:
 | RK_ERR_MUTEX_LOCKED | Mutex already locked for non-blocking lock. |
 | RK_ERR_MUTEX_NOT_OWNER | Mutex unlock attempted by non-owner. |
 | RK_ERR_MUTEX_NOT_LOCKED | Unlock attempted but mutex is not locked. |
-| RK_ERR_MUTEX_REC_LOCK | Recursive lock attempt detected (if disallowed). |
+| RK_ERR_MUTEX_REC_LOCK | Recursive lock attempt detected. |
 | RK_ERR_MESGQ_EMPTY | Receive/peek attempted on an empty queue. |
 | RK_ERR_MESGQ_FULL | Send/jam attempted on a full queue. |
 | RK_ERR_MESGQ_NOT_OWNER | Receive attempted by a non-owner task on an owned queue/port. |

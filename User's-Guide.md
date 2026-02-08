@@ -360,8 +360,8 @@ VOID ControlLoopTask(VOID *args)
 
 Each task has a 32-bit Event Register. A bit set means an event notification is pending. 
 
-- A task can wait for ANY bit in a mask (OR logic) or ALL bits (AND logic).
-- kTaskEventFlagsGet() will return immediately if using `RK_NO_WAIT`, susccesful or not. 
+- A task can wait for ANY (`RK_EVENT_ANY`) bit in a mask (OR logic) or ALL bits (`RK_EVENT_ALL`, AND logic).
+- kTaskEventGet() will return immediately if using `RK_NO_WAIT`, susccesful or not. 
 - When a `get()` is succcessful it clears all _required_ bits on the event register. 
 - Before clearing the state, the registers are saved on the address of a ULONG variable passed as
 a parameter (optionally NULL).
@@ -369,25 +369,25 @@ a parameter (optionally NULL).
 ## 6.2 API Functions
 
 ```c
-RK_ERR kTaskEventFlagsGet(ULONG const required,
+RK_ERR kTaskEventGet(ULONG const required,
                             UINT const options,
                             ULONG *const gotFlagsPtr,
                             RK_TICK const timeout);
 
-RK_ERR kTaskEventFlagsSet(RK_TASK_HANDLE const taskHandle,
+RK_ERR kTaskEventSet(RK_TASK_HANDLE const taskHandle,
                           ULONG const mask);
 
-RK_ERR kTaskEventFlagsQuery(RK_TASK_HANDLE const taskHandle,
+RK_ERR kTaskEventQuery(RK_TASK_HANDLE const taskHandle,
                             ULONG *const gotFlagsPtr);
 
-RK_ERR kTaskEventFlagsClear(RK_TASK_HANDLE const taskHandle,
+RK_ERR kTaskEventClear(RK_TASK_HANDLE const taskHandle,
  
 
 ```
 
 ## 6.3 Return codes
 ```
-kTaskEventFlagsGet():
+kTaskEventGet():
 
 - RK_ERR_SUCCESS
 - RK_ERR_FLAGS_NOT_MET (for non-blocking/try usage when the condition is not met)
@@ -395,19 +395,19 @@ kTaskEventFlagsGet():
 - RK_ERR_INVALID_ISR_PRIMITIVE
 - RK_ERR_INVALID_PARAM
 
-kTaskEventFlagsSet():
+kTaskEventSet():
 
 - RK_ERR_SUCCESS
 - RK_ERR_OBJ_NULL
 - RK_ERR_INVALID_PARAM (mask must be non-zero)
 
-kTaskEventFlagsQuery():
+kTaskEventQuery():
 
 - RK_ERR_SUCCESS
 - RK_ERR_OBJ_NULL
 - RK_ERR_INVALID_ISR_PRIMITIVE (if taskHandle==NULL and called from ISR)
 
-kTaskEventFlagsClear():
+kTaskEventClear():
 
 - RK_ERR_SUCCESS
 - RK_ERR_INVALID_ISR_PRIMITIVE (if taskHandle==NULL and called from ISR)
@@ -447,7 +447,7 @@ VOID SupervisorTask(VOID *args)
     while (1)
     {
         ULONG got = 0;
-        RK_ERR err = kTaskEventFlagsGet(PENDING_ALL,
+        RK_ERR err = kTaskEventGet(PENDING_ALL,
                                         RK_EVENT_FLAGS_ANY,
                                         &got,
                                         RK_WAIT_FOREVER);
@@ -458,7 +458,7 @@ VOID SupervisorTask(VOID *args)
             {
                 if (got & routes[i].pendingBit)
                 {
-                    kTaskEventFlagsSet(routes[i].dstTask, routes[i].dstSignal);
+                    kTaskEventSet(routes[i].dstTask, routes[i].dstSignal);
                 }
             }
         }
@@ -665,30 +665,57 @@ kMutexQuery():
 - RK_ERR_INVALID_OBJ
 - RK_ERR_OBJ_NOT_INIT
 
-## 8.4 Example: protecting a shared counter
+## 8.4 Example: fast last-message semantics mailbox
 
 ```c
-static RK_MUTEX gLock;
-static UINT32 gCounter;
+/*visible on a single compilation unit */
+static RK_MUTEX mailLock;
+static ULONG    mail; /* always overwritten */
 
-VOID kApplicationInit(void)
+static VOID writeMail_(ULONG mesg)
 {
-    kMutexInit(&gLock, RK_INHERIT); /* enable priority inheritance */
-    gCounter = 0;
+     kMutexLock(&mailLock, RK_WAIT_FOREVER);
+     mail = mesg; /* overwrite */
+     kMutexUnlock(&mailLock);
 }
 
-VOID IncrTask(VOID *args)
+static VOID readMail_(ULONG *readPtr)
+{
+     K_ASSERT(readPtr!=NULL);
+     kMutexLock(&mailLock, RK_WAIT_FOREVER);
+     *readPtr = mail; /* read what is here */
+     kMutexUnlock(&mailLock);
+}
+
+VOID ProducerTaskX(VOID *args)
 {
     RK_UNUSEARGS;
     while (1)
     {
-        kMutexLock(&gLock, RK_WAIT_FOREVER);
-        gCounter++;
-        kMutexUnlock(&gLock);
-
+        ULONG mail = produceMesg();
+        writeMail_(mail);
         kSleepRelease(10);
     }
 }
+
+VOID ConsumerTask(VOID *args)
+{
+    RK_UNUSEARGS;
+    static ULONG recvMsg = 0;
+    static ULONG result = 0;
+    while (1)
+    {
+        ULONG recv_ = 0;
+        readMail_(&recv_);
+        recvMsg = recv_;
+        UINT res_ = consume(&recvMesg);
+        result = res;
+        HAL_UART_Write(&UART_Handle, &result);
+        kTaskEventGet(UART_TX_END_FLAG, RK_EVENT_ALL, NULL, RK_WAIT_FOREVER);
+    }
+}
+
+
 ```
 
 ## 9 Scheduler Lock
@@ -1533,7 +1560,7 @@ This appendix lists the public APIs grouped by service family (see the correspon
 | Kernel & tasks | kInit, kCreateTask, kYield |
 | Time & delays | kTickGet, kTickGetMs, kDelay, kSleepDelay, kSleepRelease, kSleepUntil |
 | Callout timers | kTimerInit, kTimerCancel |
-| Task event flags | kTaskEventFlagsGet, kTaskEventFlagsSet, kTaskEventFlagsQuery, kTaskEventFlagsClear |
+| Task event flags | kTaskEventGet, kTaskEventSet, kTaskEventQuery, kTaskEventClear |
 | Semaphores | kSemaphoreInit, kSemaphorePend, kSemaphorePost, kSemaphoreFlush, kSemaphoreQuery |
 | Mutexes | kMutexInit, kMutexLock, kMutexUnlock, kMutexQuery |
 | Scheduler lock | kSchLock, kSchUnlock |

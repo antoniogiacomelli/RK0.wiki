@@ -65,6 +65,9 @@ arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234"
 # for a Debian-based OS, use `gdb-multiarch`
 ```
 
+>[!NOTE]
+>Debug mode is considering only the generated image for ARMv7m. For ARMv6m you replicate the configuration changing the paths.
+
 ## Screenshots
 
 Here’s RK0 running on QEMU, showing UART output via GDB semihosting (QEMU 9.2.0 / macOS 15.2):

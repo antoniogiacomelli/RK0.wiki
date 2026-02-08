@@ -168,8 +168,8 @@ int main(void)
 
 }
 
-```c
 //@application.c
+
 #include <kapi.h>
 #include <hal_xxx.h> 
 

@@ -638,7 +638,7 @@ RK_ERR kMutexQuery(RK_MUTEX const *const kobj, UINT *const statePtr);
 ```
 
 ## 8.3 Return codes
-
+```
 kMutexInit():
 
 - RK_ERR_SUCCESS
@@ -747,11 +747,10 @@ RK_ERR kSleepQueueSuspend(RK_SLEEP_QUEUE *const kobj,
 RK_ERR kSleepQueueQuery(RK_SLEEP_QUEUE const *const kobj,
                         ULONG *const nTasksPtr);
 
-#endif
 ```
 
 ## 10.3 Return codes
-
+```
 kSleepQueueInit():
 
 - RK_ERR_SUCCESS
@@ -797,6 +796,7 @@ kSleepQueueQuery():
 - RK_ERR_OBJ_NULL
 - RK_ERR_INVALID_OBJ
 - RK_ERR_OBJ_NOT_INIT
+```
 
 ### 10.4 Helpers for the Condition Variable Model 
 

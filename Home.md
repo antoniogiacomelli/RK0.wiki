@@ -356,7 +356,7 @@ _A: A release is serious stuff. v1.0.0 will come when I can push:
 * can provide meaningful and honest system characterisation (it is ongoing)
 * the test harness in a way it works for any potential contributors (yes it exists and works on my computer)
 
-*Q: Why you wrote another kernel?*
+*Q: Why you are wroting a kernel?*
 
-_A: God, why?_
+_A: God, why? Why?_
 

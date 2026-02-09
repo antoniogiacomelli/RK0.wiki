@@ -24,10 +24,10 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 
 #### **Execution model**
 
-* The concurrency unit is called Task, and implements the 'thread' concurrency model. A Task is a _thread_.
-* From above, the Execution Image is that of a single-process that we arrange for concurrency: multiple threads, each one granted a part of the running stack. Memory maps to physical memory.  
+* The Execution Image is a single-process. Roughly, we enable concurrency over a single process combining a thread of execution with a unique portion of the running stack. This composition gives us schedulable unit, we chose to label as a _Task_.
 * User tasks and system tasks have the same privilege. They run following different stack pointers. 
 Tasks are static. 
+* Memory is mapped to the physical memory - we are talking about CPUs on the range of 8-256 KiB of RAM. 
 * Overall memory allocation is static. A deterministic allocator is available for application design. If willing for dynamic kernel objects it can handle. Tasks on the other hand are strictly static. 
 
 

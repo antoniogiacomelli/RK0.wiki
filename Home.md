@@ -48,24 +48,20 @@ _**Time is a first-class concern.**_
 
 _**Where RK0 fits**_
 
-RK0 fits systems where time and state are equally part of correctness, and the firmware is deployed as a single, tested image.
+RK0 fits systems which quality of service degrades quickly when not meeting time constraints. A single domain and hardware-dependent trusted image is deployed.
 
 Good fits include:
 * control and automation firmware (motor drives, power, motion, protection logic)
 * systems that need bounded blocking and predictable scheduling under load
 *  applications where you can define worst-case behaviour offline (WCET, bounded critical sections, bounded queues)
 
-In these systems, RK0’s value is that you can answer, in engineering terms: _What runs, when, and why._
-
 _**Where RK0 does not fit**_
 
-Pretty much anything that until recently was handled solely by MMU equipped devices using full-fledged but tailored OSes (historically BSDs, and then, and now prevalently Linuxes):
+Any solution that until recently was handled by MMU equipped, moderately powerful devices, runnning tailored full-fledged OSes (historically BSDs, until Linuxes prevailed):
 
-- anything multiprogramming 
-- 'hosted application' models (updating only an app while keeping a stable OS underneath)
-- internet-facing devices with a large attack surface where the MCU is treated as a secure network boundary
-- designs that require process isolation, rich filesystems, or heavy networking stacks as first-class goals
-
+- anything multiprogramming or anything that can't tell upfront what will be running; hosted applications.
+- internet-facing devices with a large attack surface where the MCU is treated as a secure network boundary.
+- designs that require process isolation, rich filesystems, heavy networking stacks as first goals.
 
 ## Application Structure
  

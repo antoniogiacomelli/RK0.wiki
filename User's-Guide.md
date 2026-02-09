@@ -916,9 +916,9 @@ VOID QueueGet(Queue_t *q, ITEM_t *out)
 }
 ```
 
-# 11. Message queues and mailboxes
+## 11. Message queues and mailboxes
 
-## 11.1 Service description
+### 11.1 Service description
 
 Message queues provide deterministic message passing by copy. Each queue has a fixed message size of 1, 2, 4, or 8 words (4, 8, 16, or 32 bytes). Messages are stored in a user-supplied buffer.
 
@@ -931,7 +931,7 @@ Message queues provide deterministic message passing by copy. Each queue has a f
 > [!NOTE]
 > Ownership and priority: Queues can have an owner task. Only the owner can receive. Ownership is also used to manage priority inversion: depending on configuration, a blocked receiver can cause sender boosting.
 
-## 11.2 API Functions
+### 11.2 API Functions
 
 ```c
 
@@ -975,7 +975,7 @@ RK_ERR kMesgQueuePostOvw(RK_MESG_QUEUE *const kobj,
 
 ```
 
-## 11.3 Return codes
+### 11.3 Return codes
 ```
 
 `kMesgQueueInit():`
@@ -998,7 +998,7 @@ RK_ERR kMesgQueuePostOvw(RK_MESG_QUEUE *const kobj,
 kMesgQueueRecv():
 
 - RK_ERR_SUCCESS
-- RK_ERR_MESGQ_NOT_OWNER (if owner is set and caller is not owner)
+- RK_ERR_MESGQ_NOT_OWNER 
 - RK_ERR_MESGQ_EMPTY
 - RK_ERR_TIMEOUT
 - RK_ERR_OBJ_NULL
@@ -1014,76 +1014,18 @@ Other operations:
 - kMesgQueuePostOvw: RK_ERR_SUCCESS / RK_ERR_MESGQ_NOT_A_MBOX / RK_ERR_OBJ_NULL / RK_ERR_INVALID_OBJ
 
 ```
-## 11.4 Mailboxes
+### 11.4 Mailboxes
 
-A Mailbox is a single-message queue with a message size of 1 word (4 bytes). RK0 provides inline helpers built on the message queue implementation.
+A Mailbox is a single-slot queue with a message size of 1 word (4 bytes). 
 
 ```c
 static inline RK_ERR kMailboxInit(RK_MAILBOX *const kobj);
 static inline RK_ERR kMailboxPost(RK_MAILBOX *const kobj, VOID *sendPtr, RK_TICK timeout);
-sta
-tic inline RK_ERR kMailboxPend(RK_MAILBOX *const kobj, VOID *recvPtr, RK_TICK timeout);
+static inline RK_ERR kMailboxPend(RK_MAILBOX *const kobj, VOID *recvPtr, RK_TICK timeout);
 static inline RK_ERR kMailboxReset(RK_MAILBOX *const kobj);
 static inline RK_ERR kMailboxPeek(RK_MAILBOX *const kobj, VOID *recvPtr);
 static inline RK_ERR kMailboxPostOvw(RK_MAILBOX *const kobj, VOID *sendPtr);
 static inline RK_ERR kMailboxSetOwner(RK_MAILBOX *const kobj, RK_TASK_HANDLE owner);
-```
-
-## 11.5 Example: ISR-to-task mailbox + batching queue
-
-```c
-/* Pattern:
- *   - An ISR (or timer callback) posts a pointer-sized sample into a mailbox (non-blocking).
- *   - A high-priority producer task pends on the mailbox and copies samples into a queue.
- *   - A lower-priority consumer drains the queue in batches.
- */
-
-typedef struct { UINT type; ULONG value; } Sample_t;
-
-static RK_MAILBOX   sampleBox;
-static RK_MESG_QUEUE sampleQ;
-RK_DECLARE_MESG_QUEUE_BUF(sampleQBuf, Sample_t, 8)
-
-VOID kApplicationInit(void)
-{
-    kMailboxInit(&sampleBox);
-    kMesgQueueInit(&sampleQ, sampleQBuf, RK_MESGQ_MESG_SIZE(Sample_t), 8);
-}
-
-/* In ISR/callback: do not block */
-VOID SampleISR(void)
-{
-    static Sample_t sample;
-    Sample_t *p = &sample;
-    kMailboxPost(&sampleBox, &p, RK_NO_WAIT);
-}
-
-VOID ProducerTask(VOID *args)
-{
-    RK_UNUSEARGS;
-    Sample_t *p = NULL;
-
-    while (1)
-    {
-        kMailboxPend(&sampleBox, &p, RK_WAIT_FOREVER);
-        kMesgQueueSend(&sampleQ, p, RK_NO_WAIT); /* drop on full */
-    }
-}
-
-VOID ConsumerTask(VOID *args)
-{
-    RK_UNUSEARGS;
-    Sample_t s;
-
-    while (1)
-    {
-        while (kMesgQueueRecv(&sampleQ, &s, RK_NO_WAIT) == RK_ERR_SUCCESS)
-            process_sample(&s);
-
-        /* Nothing left: block until signalled (choose your policy) */
-        kSleep(10);
-    }
-}
 ```
 
 ##  Ports (synchronous client–server RPC)
@@ -1133,11 +1075,10 @@ RK_ERR kPortReplyDone(RK_PORT *const kobj,
                       ULONG const *const msgWords,
                       const UINT replyCode);
 
-/* Buffer helper */
+/* Buffer declare helper */
 #define RK_DECLARE_PORT_BUF(BUFNAME, MESG_TYPE, N_MESG) \
      ULONG BUFNAME[RK_MESGQ_BUF_SIZE(MESG_TYPE, N_MESG)] K_ALIGN(4);
 
-#endif
 ```
 
 ### 12.3 Return codes

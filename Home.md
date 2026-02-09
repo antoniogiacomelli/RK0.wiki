@@ -352,9 +352,12 @@ VOID Task3(VOID* args)
 *Q: Why there is no release yet?*
 
 _A: A release is serious stuff. v1.0.0 will come when I can push:_
-_* a good Trace mechanism (it is ongoing)_
-_* can provide meaningful and honest system characterisation (it is ongoing)_
-_* the test harness in a way it works for any potential contributors (yes it exists and works on my computer)_
+
+* _a good Trace mechanism (it is ongoing)_
+
+* _can provide meaningful and honest system characterisation (it is ongoing)_
+
+* _the test harness in a way it works for any potential contributors (yes it exists and works on my computer)_
 
 *Q: Why you are writing a kernel?*
 

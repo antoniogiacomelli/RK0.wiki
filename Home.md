@@ -18,7 +18,7 @@ The [User's Guide](https://github.com/antoniogiacomelli/RK0/wiki/User's-Guide) i
 
 ## Programming with _RK0_
 
-_RK0_ is a _Real-Time Executive for application-specific_ firmware on constrained MCU-based solutions driving physical processes.  Programming with _RK0_ is less about 'using APIs' and more about reasoning on runtime behaviour: which tasks exist, which events wake them, what put them to sleep, and what worst-case bounds follow.  
+_RK0_ is a _Real-Time Executive for application-specific_ firmware on constrained MCU-based solutions driving physical processes. Programming these systems is less about 'using APIs' (or fighting them) and more about reasoning on runtime behaviour: which tasks exist, which events wake them, what put them to sleep, and what worst-case bounds follow.  
 
 ### The programming model
 

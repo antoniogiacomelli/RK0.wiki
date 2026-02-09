@@ -20,6 +20,58 @@ Unlike the Docbook, this has perfect grammar (and no typos), and a boring text.
 - Lists API calls, parameters, and the return codes you must handle.
 - Includes small, idiomatic usage examples per service family.
 
+## 1.1 Programming with _RK0_
+
+_RK0_ is a _Real-Time Executive for application-specific_ firmware on small MCUs. It assumes you control the full image, the hardware is known, and deadlines matter. Programming with _RK0_ is therefore less about 'using APIs' and more about designing runtime behaviour: which tasks exist, which events wake them, what can block, and what worst-case bounds follow.
+
+The programming model
+
+	-	Tasks are threads.
+A task is the unit of concurrency. It runs until it blocks, yields, or is preempted by a higher-priority READY task.
+
+	-	Priority is urgency.
+The scheduler always selects the highest-priority READY task. Use priorities to encode real-time importance, not fairness.
+
+	-	Blocking is explicit and analyzable.
+If a primitive can block, treat it as part of your timing model. Design critical sections to be short and bounded.
+
+	-	Shared-state and message-passing are both supported.
+RK0 supports classic shared-memory designs (mutexes, semaphores, condition variables) and message-driven designs (mailboxes, ports, MRM). Choose based on the semantic intent, not habit.
+
+	-	Time is a first-class concern.
+Periodic execution should be designed around explicit release rules (e.g., kSleepRelease) and bounded waiting/timeouts, not “rough delays.”
+
+_**Typical design patterns**_
+* Control loops: use periodic release + Most-Recent Message to avoid stale data.
+
+* Shared resources: protect with mutexes; keep critical sections bounded; rely on transitive PI for nested locks.
+
+* Client/server services: use Ports to express synchronous RPC and priority-aware service execution.
+
+* Asynchronous signalling: use task event registers / direct notifications for lightweight wake-ups.
+
+_**Where RK0 fits**_
+
+RK0 fits systems where time and state are equally part of correctness, and the firmware is deployed as a single, tested image.
+
+Good fits include:
+* control and automation firmware (motor drives, power, motion, protection logic)
+* systems that need bounded blocking and predictable scheduling under load
+*  applications where you can define worst-case behaviour offline (WCET, bounded critical sections, bounded queues)
+
+In these systems, RK0’s value is that you can answer, in engineering terms: _What runs, when, and why._
+
+_**Where RK0 does not fit**_
+
+RK0 is intentionally not a platform for workloads that belong to an MMU-class computer and a general-purpose OS.
+
+Poor fits include:
+	•	multi-tenant or 'hosted application' models (updating only an app while keeping a stable OS underneath)
+	•	systems that load or execute untrusted code dynamically
+	•	internet-facing devices with a large attack surface where the MCU is treated as a secure network boundary
+	•	designs that require process isolation, rich filesystems, or heavy networking stacks as first-class goals
+
+
 ## 1.2 Terminology and conventions 
 
 RK0 follows a simple naming convention: kernel services start with “k”. When a name is `k<Action>(…)` (e.g., `kSleep(10)`), it typically acts on the caller task. When it includes an object name (e.g., `kSemaphorePend(&sema, RK_WAIT_FOREVER)`), it acts on that object. When a service can act either on the caller or on a target task, using `NULL` as the target task indicates to act on the caller (e.g., `kTaskEventQuery(NULL, &currentFlags)` - reads the events set on the caller's event register.)

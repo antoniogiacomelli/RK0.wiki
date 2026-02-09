@@ -387,7 +387,7 @@ RK_ERR kTaskEventSet(RK_TASK_HANDLE const taskHandle,
 RK_ERR kTaskEventQuery(RK_TASK_HANDLE const taskHandle,
                             ULONG *const gotFlagsPtr);
 
-RK_ERR kTaskEventClear(RK_TASK_HANDLE const taskHandle,
+RK_ERR kTaskEventClear(RK_TASK_HANDLE const taskHandle, ULONG flagsToClear);
  
 
 ```

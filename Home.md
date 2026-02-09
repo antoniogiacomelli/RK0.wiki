@@ -48,7 +48,7 @@ _**Time is a first-class concern.**_
 
 _**Where RK0 fits**_
 
-RK0 fits systems which quality of service degrades quickly when not meeting time constraints. A single domain and hardware-dependent trusted image is deployed.
+RK0 fits systems which quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. 
 
 Good fits include:
 * control and automation firmware (motor drives, power, motion, protection logic)

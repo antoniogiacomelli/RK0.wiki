@@ -239,11 +239,11 @@ VOID WorkTask(VOID *args)
 
 ### 5.1 Tick time base
 
-RK0 uses a periodic system tick interrupt (typically SysTick on ARMv6/7-M) as its global time reference. Many blocking services accept timeouts expressed in ticks.
+RK0 uses a periodic system tick interrupt (SysTick on ARMv6/7-M) as its global time reference. Time parameters are represented by `RK_TICK` type and unless specified otherwise are represented as the number of raw ticks.
 
 ```c
 RK_TICK kTickGet(VOID);
-RK_TICK kTickGetMs(VOID);
+ULONG kTickGetMs(VOID);
 ```
 
 ## 5.2 Busy-wait delay

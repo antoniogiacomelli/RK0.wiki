@@ -16,6 +16,56 @@ The [User's Guide](https://github.com/antoniogiacomelli/RK0/wiki/User's-Guide) i
 
 ---
 
+## Programming with _RK0_
+
+_RK0_ is a _Real-Time Executive for application-specific_ firmware on constrained MCU-based solutions driving physical processes.  Programming with _RK0_ is less about 'using APIs' and more about reasoning on runtime behaviour: which tasks exist, which events wake them, what put them to sleep, and what worst-case bounds follow.  
+
+### The programming model
+
+#### **Execution model**
+
+* The concurrency unit is called is the 'thread' model. The Execution Image is of a single-process, multi-threaded. Memory maps to physical memory. 
+* User tasks and system tasks have the same privilege. They run following different stack pointers. 
+Tasks are static. 
+* Overall memory allocation is static. An fixed-size deterministic allocator is available, what allows to allocate and deallocate kernel objects if willing to. Tasks on the other hand are static. They can't be created on runtime, can't fork, join or be deleted. 
+
+
+#### **Priority is urgency**
+
+* The scheduler always selects the highest-priority READY task. 
+* A task after selected to run, will run until it blocks, yields, or is preempted by a higher-priority READY task.
+* This is not only real-time mindset, it enforces rational design of tasks as they need to have a reason to exist, a well-defined job to execute and an urgency.
+* Time-slice is not a kernel concern.
+
+#### **Shared-Memory and Message-Passing paradigms are both supported.**
+
+- RK0 supports classic shared-memory (events, locks) and message-passing. You can use both or just one. 
+
+_**Time is a first-class concern.**_
+
+- Periodic Execution rates, phase-locking, time drift compensation, bounded waiting, are explicit service concerns. 
+
+_**Where RK0 fits**_
+
+RK0 fits systems where time and state are equally part of correctness, and the firmware is deployed as a single, tested image.
+
+Good fits include:
+* control and automation firmware (motor drives, power, motion, protection logic)
+* systems that need bounded blocking and predictable scheduling under load
+*  applications where you can define worst-case behaviour offline (WCET, bounded critical sections, bounded queues)
+
+In these systems, RK0’s value is that you can answer, in engineering terms: _What runs, when, and why._
+
+_**Where RK0 does not fit**_
+
+Pretty much anything that until recently was handled solely by MMU equipped devices using full-fledged but tailored OSes (historically BSDs, and then, and now prevalently Linuxes):
+
+- anything multiprogramming 
+- 'hosted application' models (updating only an app while keeping a stable OS underneath)
+- internet-facing devices with a large attack surface where the MCU is treated as a secure network boundary
+- designs that require process isolation, rich filesystems, or heavy networking stacks as first-class goals
+
+
 ## Application Structure
  
 The example code implements a Synchronisation Barrier - so-called Rendezvous. The Barrier is structured as a Monitor using a Condition Variable model. Note that a Condition Variable is not a primitive (there is no `RK_COND_VAR`). Alternatively a general (stateless) Sleep Queue is used along with a Mutex Semaphore. There are helpers functions to manipulate any combination of Sleep Queues and Mutexes atomically for `signal`, `wait` and `broadcast` operations - suitable for a _Mesa_ monitor test-loop:

@@ -38,7 +38,7 @@ Tasks are static.
 * This is not only real-time mindset, it enforces rational design of tasks as they need to have a reason to exist, a well-defined job to execute and an urgency.
 * Time-slice is not a kernel concern.
 
-#### **Shared-Memory and Message-Passing paradigms are both supported.**
+#### **Shared-Memory and Message-Passing paradigms**
 
 - RK0 supports classic shared-memory (events, locks) and message-passing. You can use both or just one. 
 
@@ -63,7 +63,7 @@ Any solution that until recently was handled by MMU equipped, moderately powerfu
 - internet-facing devices with a large attack surface where the MCU is treated as a secure network boundary.
 - designs that require process isolation, rich filesystems, heavy networking stacks as first goals.
 
-## Application Structure
+### Application structure
  
 The example code implements a Synchronisation Barrier - so-called Rendezvous. The Barrier is structured as a Monitor using a Condition Variable model. Note that a Condition Variable is not a primitive (there is no `RK_COND_VAR`). Alternatively a general (stateless) Sleep Queue is used along with a Mutex Semaphore. There are helpers functions to manipulate any combination of Sleep Queues and Mutexes atomically for `signal`, `wait` and `broadcast` operations - suitable for a _Mesa_ monitor test-loop:
 ```C
@@ -77,7 +77,7 @@ Suppose three tasks are cooperating - each one executes part of a job. For every
 We make them 'meet' on a synchronisation point before starting the next round of work. 
 
 
-### Configuring the kernel
+#### Configuring the kernel
 
 Knowing that we want to use the Application Logger Facility:
 
@@ -159,7 +159,7 @@ In `kconfig.h`:
 ```
 
 
-### Writing the application
+#### Application code
 
 Depending on how you structure your application this can vary a little. Here, the  `main()` function is already within the application.c file. If not and both compilation units need to be exposed to the same dependencies you might want to append them in `application.h`. 
 
@@ -329,8 +329,7 @@ VOID Task3(VOID* args)
     }
 }
 ```
-
-The result is as follows:
+#### Output
 
 ```bash
        0 ms :: Task 1 dispatched. Working... 

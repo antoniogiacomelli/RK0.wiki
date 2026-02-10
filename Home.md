@@ -167,7 +167,7 @@ In `application.c`
 #include <bsp.h>
 int main(void)
 {
-    /* keep interrupts disabled - they should be by default */
+    /* keep interrupts disabled */
     kDisableIRQ(); 
 
     BSP_Init(); /* this might setup the lower layer, configure PLLs, etc. depends 

@@ -87,7 +87,8 @@ Therefore in `kconfig.h` we have:
 /***[• MINIMAL EFFECTIVE PRIORITY (HIGHEST PRIORITY NUMBER)  ******************/
 
 /* NOTE: if not willing to set the lowest priority in use, hardwire it to 31.
-you skip the common pitfall of forgeting to update it */
+you skip the common pitfall of forgeting to update it, for a little memory 
+overhead */
 #define RK_CONF_MIN_PRIO                    (4)
 
 /***[• SYSTEM CORE CLOCK  *****************************************************/

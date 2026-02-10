@@ -85,6 +85,9 @@ Therefore in `kconfig.h` we have:
 #define RK_CONF_N_USRTASKS                  (4)
 
 /***[• MINIMAL EFFECTIVE PRIORITY (HIGHEST PRIORITY NUMBER)  ******************/
+
+/* NOTE: if not willing to set the lowest priority in use, hardwire it to 31.
+you skip the common pitfall of forgeting to update it */
 #define RK_CONF_MIN_PRIO                    (4)
 
 /***[• SYSTEM CORE CLOCK  *****************************************************/
@@ -163,17 +166,26 @@ In `application.c`
 #include <bsp.h>
 int main(void)
 {
-     
+    /* keep interrupts disabled - they should be by default */
+    kDisableIRQ(); 
+
     BSP_Init(); /* this might setup the lower layer, configure PLLs, etc. depends 
 on the platform. for QEMU it is not needed. */
 
     /* < any other middleware initialisation might be placed here > */
+    initOtherSutff();
 
+ 
     kCoreInit(); /* Configure and initialise armv6/7M core interrupts needed. 
-This a RK0 function that works for its target plaftorms, with or without CMSIS-Core HAL */
+This a RK0 function that works for its target plaftorms,
+ with or without CMSIS-Core HAL */
     
-    kInit(); /* initialise internal kernel data structures and start the scheduler */
-
+     /* initialise internal kernel 
+data structures and start the scheduler. Interrupts will be enabled on due time.  */
+    kInit();
+    
+   /* we shall never return from kInit unless
+things go wrong */
     while(1)
     {  
         kErrHandler(RK_FAULT_APP_CRASH);   

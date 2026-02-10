@@ -253,8 +253,6 @@ VOID BarrierWait(Barrier_t *const barPtr)
 
 }
 
-/* Initialise Application */
-
 /* Declare objects needed for each task: 
 its Handle name, its entry function, stack buffer name and stack size */
 
@@ -264,13 +262,15 @@ RK_DECLARE_TASK(task1Handle, Task1, stack1, STACKSIZE)
 RK_DECLARE_TASK(task2Handle, Task2, stack2, STACKSIZE)
 RK_DECLARE_TASK(task3Handle, Task3, stack3, STACKSIZE)
 
-Barrier_t syncBarrier;
+#define LOG_PRIORITY 4 /* the logger task priority */ 
 
+/* declare the monitor */
+Barrier_t syncBarrier; 
 #define REQUIRED_TASKS 3
 
-#define LOG_PRIORITY 4 /* the lowest priority */ 
 
-/* MANDATORY Function */
+/*** Initialise Application ***/
+/* This function is mandatory  */
 VOID kApplicationInit(VOID)
 {
 
@@ -290,7 +290,6 @@ VOID kApplicationInit(VOID)
 }
 
 /* Tasks definition */
-
 VOID Task1(VOID* args)
 {
     RK_UNUSEARGS

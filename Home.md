@@ -270,8 +270,8 @@ Barrier_t syncBarrier;
 #define REQUIRED_TASKS 3
 
 #define LOG_PRIORITY 4 /* the lowest priority */ 
-/* MANDATORY Function - initialise declared kernel objects. kCreateTasks will assemble a Task Control Block to each task
-using the declared objects for each task and initialise it */
+
+/* MANDATORY Function */
 VOID kApplicationInit(VOID)
 {
 
@@ -368,9 +368,9 @@ _A: A release is serious stuff. v1.0.0 will come when I can push:_
 
 * _can provide meaningful and honest system characterisation (it is ongoing)_
 
-* _the test harness in a way it works for any potential contributors (yes it exists and works on my computer)_
+* _the test harness in a way it works for any potential contributors (mostly done, uses Unity, and works on my computer)_
 
 *Q: Why you are writing a kernel?*
 
-_A: God, why? Why?_
+_A: Yes, God, why? Why?_
 

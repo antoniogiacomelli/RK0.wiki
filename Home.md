@@ -196,18 +196,7 @@ things go wrong */
  
 }
 
-/* Declare objects needed for each task: 
-its Handle name, its entry function, stack buffer name and stack size */
-
-
-#define STACKSIZE 256 /* 1024 Bytes for each stack */
-
-RK_DECLARE_TASK(task1Handle, Task1, stack1, STACKSIZE)
-RK_DECLARE_TASK(task2Handle, Task2, stack2, STACKSIZE)
-RK_DECLARE_TASK(task3Handle, Task3, stack3, STACKSIZE)
-
-
-/* Synchronisation Barrier Pattern code */
+/*** Synchronisation Barrier  ***/
 
 typedef struct
 {
@@ -264,9 +253,19 @@ VOID BarrierWait(Barrier_t *const barPtr)
 
 }
 
+/* Initialise Application */
 
-/* declare barrier object */
+/* Declare objects needed for each task: 
+its Handle name, its entry function, stack buffer name and stack size */
+
+#define STACKSIZE 256 /* 1024 Bytes for each stack */
+
+RK_DECLARE_TASK(task1Handle, Task1, stack1, STACKSIZE)
+RK_DECLARE_TASK(task2Handle, Task2, stack2, STACKSIZE)
+RK_DECLARE_TASK(task3Handle, Task3, stack3, STACKSIZE)
+
 Barrier_t syncBarrier;
+
 #define REQUIRED_TASKS 3
 
 #define LOG_PRIORITY 4 /* the lowest priority */ 
@@ -299,7 +298,7 @@ VOID Task1(VOID* args)
     {
         logPost("Task 1 dispatched. Working...");
         kBusyDelay(100); /* simulate work */
-         BarrierWait(&syncBarrier);
+        BarrierWait(&syncBarrier);
         logPost("Task 1 left the barrier!");
         kSleep(1); /* suspend so other task can run */
     }

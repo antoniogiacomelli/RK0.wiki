@@ -18,10 +18,7 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 
 _RK0_ is a _Real-Time Executive for application-specific_ firmware on constrained MCU-based solutions driving physical processes. Programming these systems is less about 'using APIs' (or fighting them) and more about reasoning on runtime behaviour: which tasks exist, which events wake them, what put them to sleep, and what worst-case bounds follow. And, you do mind the hardware. 
 
-
-### The programming model
-
-#### **Execution model**
+#### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**
 
 * The Execution Image is a single-process. Roughly, we enable concurrency over a single process composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, we chose to call a _Task_.
 * User Tasks and System Tasks have the same privilege, while running on separate stack pointers (MSP for system, PSP for user). 

@@ -156,35 +156,41 @@ Depending on how you structure your application this can vary a little. Here, th
 //@file application.c
 
 #include <kapi.h> /* Kernel API */
-/* Configure the application logger faciclity here */
 #include <logger.h> 
-#include <bsp.h>
+#include <bsp.h> /* platform bsp */
 int main(void)
 {
     /* keep interrupts disabled */
-    kDisableIRQ(); 
+    kDisableIRQ();
+ 
+    /* this might setup the lower layer, configure PLLs, etc. depends 
+    on the platform.  */
 
-    BSP_Init(); /* this might setup the lower layer, configure PLLs, etc. depends 
-on the platform. for QEMU it is not needed. */
-
+    BSP_Init();
+    
     /* < any other middleware initialisation might be placed here > */
     initOtherSutff();
 
  
-    kCoreInit(); /* Configure and initialise armv6/7M core interrupts needed. 
-This a RK0 function that works for its target plaftorms,
- with or without CMSIS-Core HAL */
+     /* Configure and initialise armv6/7M core interrupts needed. 
+        This a RK0 function that works for its target plaftorms,
+        with or without CMSIS-Core HAL */
     
+     kCoreInit();
+
      /* initialise internal kernel 
-data structures and start the scheduler. Interrupts will be enabled on due time.  */
-    kInit();
+data structures and start the scheduler. 
+Interrupts will be enabled on due time.  */
+    
+     kInit();
     
    /* we shall never return from kInit unless
-things go wrong */
+      things go wrong */
     while(1)
     {  
-/* it gets here only if the error is not caught before */
-        kErrHandler(RK_FAULT_APP_CRASH);   
+        /* it gets here only if fault is not caught before */
+        kErrHandler(RK_FAULT_APP_CRASH);
+           
     }
 
     return (-1); /* keep it tight, int func must have a return */
@@ -249,7 +255,8 @@ VOID BarrierWait(Barrier_t *const barPtr)
 }
 
 /* Declare objects needed for each task: 
-its Handle name, its entry function, stack buffer name and stack size */
+its Handle name, its entry function, stack buffer name 
+and stack size */
 
 #define STACKSIZE 256 /* 1024 Bytes for each stack */
 

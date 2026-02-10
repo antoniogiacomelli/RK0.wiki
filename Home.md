@@ -70,15 +70,13 @@ We make them 'meet' on a synchronisation point before starting the next round of
 
 Knowing that we want to use the Application Logger Facility:
 
-3 solution tasks + 1 logger  = 4 tasks.
+3 solution Tasks + 1 Logger Task  = 4 tasks.
 
-Each solution task has a different priority (we will use 1, 2, 3).
-The logger task priority must be lower than any solution task; we set 4 as the lowest priority.
+We will use priorities 1 to 4.
 
-Therefore in `kconfig.h` we have:
 
 ```C
-
+//@file core/inc/kconfig.h
 
 /***[• USER-DEFINED TASKS (NUMBER) ********************************************/
 /* !Account for the logger task if using it.                                  */
@@ -105,9 +103,9 @@ overhead */
 
 We set the kernel to have a 10ms system tick, 4 user tasks and lowest priority of these tasks is 4.
 
-The fourth user task is the `LoggerTask`. In `app/inc/logger.h` we allocate 128 words for its stack. Each Log message has a maximum length of 64 bytes, and there are 16 log buffers on a Memory Partition pool - every `logPost(...)` call takes a buffer, that is returned as soon as `LoggerTask` receives it from a queue, and prints the content on `stderr`. Now the buffer can be reused.
-
+The fourth user task is the `LoggerTask`, configured as follows:
 ```C
+//@file app/inc/logger.h
 
 #define CONF_LOGGER 1 /* Turn logger on/off */
 
@@ -119,7 +117,7 @@ The fourth user task is the `LoggerTask`. In `app/inc/logger.h` we allocate 128 
 #if (CONF_LOGGER == 1)
 #define LOGLEN 64    /* Max length of a single log message */
 #define LOGPOOLSIZ 16 /* Number of log buffers  */
-#define LOG_STACKSIZE 128 /* Size of the stack */
+#define LOG_STACKSIZE 256 /* Size of the stack */
 ```
 
 Regarding kernel services, we need:
@@ -129,9 +127,8 @@ Regarding kernel services, we need:
 - Message Queues (used by the logger facility)
 - (Memory Partitions for Dynamic allocation is always ON)
 
-In `kconfig.h`:
-
 ```C
+//@file core/inc/kconfig.h
 /******************************************************************************/
 /********* 3. INTER-TASK COMMUNICATION ****************************************/
 /******************************************************************************/
@@ -151,15 +148,12 @@ In `kconfig.h`:
 #define RK_CONF_MRM                              (OFF)
 ```
 
-
 #### Application code
 
 Depending on how you structure your application this can vary a little. Here, the  `main()` function is already within the application.c file. If not and both compilation units need to be exposed to the same dependencies you might want to append them in `application.h`. 
 
-
-In `application.c` 
-
 ```C
+//@file application.c
 
 #include <kapi.h> /* Kernel API */
 /* Configure the application logger faciclity here */
@@ -189,10 +183,11 @@ data structures and start the scheduler. Interrupts will be enabled on due time.
 things go wrong */
     while(1)
     {  
+/* it gets here only if the error is not caught before */
         kErrHandler(RK_FAULT_APP_CRASH);   
     }
 
-    return (0); /* keep it tight */
+    return (-1); /* keep it tight, int func must have a return */
  
 }
 

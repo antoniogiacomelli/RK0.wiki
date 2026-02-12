@@ -21,7 +21,7 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 #### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**
 
 * The Execution Image is a single-process. Roughly, we enable concurrency over a single process composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, we chose to call a _Task_.
-* User Tasks and System Tasks have the same privilege, while running on separate stack pointers (MSP for system, PSP for user). 
+* User Tasks and System Tasks have the same privilege, while running on separate stack pointers. 
 * Memory is mapped to the physical memory - we are talking about CPUs on the range of 8-256 KiB of RAM. 
 * Memory allocation is supposed to be static, word-aligned. A deterministic allocator is available for application design. Tasks are strictly static - they cannot be created/destroyed on runtime and can't fork or join. 
 
@@ -41,13 +41,19 @@ _**Time is a first-class concern.**_
 
 - Periodic Execution rates, phase-locking, time drift compensation, bounded waiting, are explicit service concerns. 
 
+
+#### Threat model
+
+It should be clear now that _RK0_ does not aim to be a fit for every application domain. 
+
 _**Where RK0 fits**_
 
-RK0 fits systems which quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. This range from servo-control loops on plant floors to consumer electronics. 
+* RK0 is suitable systems which quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed-model which most real-time critical applications fit. 
  
 _**Where RK0 does not fit**_
 
 Any solution that until recently was handled by MMU equipped, moderately powerful devices, runnning tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that face it on the web, exposing to high attack surface.
+
 
 ### Application structure
  

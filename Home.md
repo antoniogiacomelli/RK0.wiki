@@ -49,11 +49,11 @@ _**Time is a first-class concern.**_
 
 It should be clear now that _RK0_ does not aim to be a fit for every application domain. 
 
-##### Where RK0 fits 
+_Where RK0 fits _
 
 * RK0 is suitable systems which quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed-model which most real-time critical applications fit. 
  
-##### Where it doesn't
+_Where it doesn't_
 
 * Any solution that until recently was handled by MMU equipped, moderately powerful devices, runnning tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that face it on the web, exposing to high attack surface.
 

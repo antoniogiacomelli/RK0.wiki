@@ -36,9 +36,9 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 #### **Shared-Memory and Message-Passing paradigms**
 
 * Although message passing and shared-memory can be viewed as dual models, in embedded we often take them for trade-offs: shared memory offers speed but relies on the implict meaning of pure signals. On the other hand, Message-passing offers semantics+coordination while charging for runtime and memory overhead .
-_RK0_ adds real-time policy (1) and deterministic-driven design choices (2) shifting apparently high-level message-passing constructions as valid primitives for RT applications running on shared-memory constrained MCUs. (_(1) priority inversion handling, message-driven priority inheritance, (2) memory-aligned messages, 'moving' semantics._)
+_RK0_ adds real-time policy, deterministic-driven design constraints, shifting what can be thought as 'too' high-level message-passing features or constructions as valid primitives for RT applications running on onstrained MCUs. (Details on the Docbook)
 
-* But there is no preference here. No less effort was put on the design of the shared-memory classic mechanisms: from crude stateless Sleep Queues, Task Event Registers, Counting/Binary Semaphores, and Mutexes with fully priority inheritance, were designed so they can be used standlone or building blocks for higher-level mechanisms. The docbook provide examples.
+* But there is no preference here. Much effort was put on the selection and design of event-based mechanism: from crude stateless Sleep Queues, Task Event Registers, Counting/Binary Semaphores, and Mutexes with fully transitive priority inheritance. They were built as self-contained primitives and also meant to complement each other on higher-level patterns. The docbook provide examples.
 
 _**Time is a first-class concern.**_
 
@@ -49,11 +49,11 @@ _**Time is a first-class concern.**_
 
 It should be clear now that _RK0_ does not aim to be a fit for every application domain. 
 
-_**Where RK0 fits**_
+#####_**Where RK0 fits**_
 
 * RK0 is suitable systems which quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed-model which most real-time critical applications fit. 
  
-_**Where RK0 does not fit**_
+#####_**Where RK0 does not fit**_
 
 Any solution that until recently was handled by MMU equipped, moderately powerful devices, runnning tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that face it on the web, exposing to high attack surface.
 

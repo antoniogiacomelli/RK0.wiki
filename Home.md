@@ -39,9 +39,8 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
    * The common rationale is that: if all memory is shared-memory, message-passing is a means to coordinate and exchanging information altogether, that is, coordinating while providing meaning, that otherwise would be implicit when using pure signals. 
    * RK0 makes IPC over shared-memory to convey a more real-time strict approach: explicit ownership and
 priority-inversion handling; enforcing word-aligned message sizes. This is emphasised on what we call the _Mail Queue_ pattern, that are 1-word message queues combined with memory partitions.
- -  Fully-synchronous client-server handling runs at the client priority, using a lightweight _Port_ mechanism.
-
-  * The Most-Recent Message Protocol is a lock-free purpose-built mechanism for hierarchical control loops - based on the idea of Cyclical Asynchonous Buffers.
+   * Fully-synchronous client-server command-response runs at the client priority, using a lightweight _Port_ mechanism.
+   * The Most-Recent Message Protocol is a lock-free purpose-built mechanism for hierarchical control loops - based on the idea of Cyclical Asynchonous Buffers.
 
 * But there is no preference here. No less effort was put on the design of the shared-memory classic mechanisms: from crude stateless Sleep Queues, Task Event Registers, Counting/Binary Semaphores, and Mutexes with fully priority inheritance, were designed so they can be used standlone or building blocks for higher-level mechanisms. The docbook provide examples.
 

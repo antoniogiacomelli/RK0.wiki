@@ -36,7 +36,7 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 #### **Shared-Memory and Message-Passing paradigms**
 
 * Although message passing and shared-memory can be viewed as dual models, in embedded we often take them for trade-offs: shared memory offers speed but relies on the implict meaning of pure signals. On the other hand, Message-passing offers semantics+coordination while charging for runtime and memory overhead .
-_RK0_ adds real-time policy and deterministic-driven design choices that shifts apparently too high-level message-passing mechanics as reasonable primitives for real-time applications running on shared-memory constrained MCUs.
+_RK0_ adds real-time policy (1) and deterministic-driven design choices (2) shifting apparently high-level message-passing constructions as valid primitives for RT applications running on shared-memory constrained MCUs. (_(1) priority inversion handling, message-driven priority inheritance, (2) memory-aligned messages, 'moving' semantics._)
 
 * But there is no preference here. No less effort was put on the design of the shared-memory classic mechanisms: from crude stateless Sleep Queues, Task Event Registers, Counting/Binary Semaphores, and Mutexes with fully priority inheritance, were designed so they can be used standlone or building blocks for higher-level mechanisms. The docbook provide examples.
 

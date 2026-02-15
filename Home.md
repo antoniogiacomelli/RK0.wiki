@@ -35,12 +35,8 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 
 #### **Shared-Memory and Message-Passing paradigms**
 
-* Message passing and shared memory are often described as dual models, but as always, for embedded, things change a little:
-   * The common rationale is that: if all memory is shared-memory, message-passing is a means to coordinate and exchanging information altogether, that is, coordinating while providing meaning, that otherwise would be implicit when using pure signals. 
-   * RK0 makes IPC over shared-memory to convey a more real-time strict approach: explicit ownership and
-priority-inversion handling; enforcing word-aligned message sizes. This is emphasised on what we call the _Mail Queue_ pattern, that are 1-word message queues combined with memory partitions.
-   * Fully-synchronous client-server command-response runs at the client priority, using a lightweight _Port_ mechanism.
-   * The Most-Recent Message Protocol is a lock-free purpose-built mechanism for hierarchical control loops - based on the idea of Cyclical Asynchonous Buffers.
+Although message passing and shared-memory can be viewed as dual models, in embedded we often take them for trade-offs: shared memory offers speed but relies on the implict meaning of pure signals. On the other hand, Message-passing offers semantics+coordination while charging for runtime and memory overhead .
+_RK0_ adds real-time policy and deterministic-driven design choices that shifts apparently too high-level message-passing mechanics as reasonable primitives for real-time applications running on shared-memory constrained MCUs.
 
 * But there is no preference here. No less effort was put on the design of the shared-memory classic mechanisms: from crude stateless Sleep Queues, Task Event Registers, Counting/Binary Semaphores, and Mutexes with fully priority inheritance, were designed so they can be used standlone or building blocks for higher-level mechanisms. The docbook provide examples.
 

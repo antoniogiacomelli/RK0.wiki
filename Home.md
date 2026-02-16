@@ -35,11 +35,11 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 
 #### **Shared-state and Message-Passing paradigms**
 
-* _RK0_ adds real-time policy, deterministic-driven design constraints, turning message-passing into not only convenient, but desirable primitives for RT applications running on constrained MCUs. Details on Docbook.
-
 * Much effort was put on the selection and design of classic signalling mechanisms: from crude stateless Sleep Queues to Mutexes with fully transitive priority inheritance. They are self-contained and composable mechanisms. 
 
-* You can use both or just one. If you have an use-case that cannot be achieved with one paradigm but another please, let me know. 
+* Oddly for message-passing over shared-memory, _RK0_ chose to enforce real-time policy by design, turning message-passing in more than exchange data+synchronising altogether, they are valid primitives for RT applications running on shared-memory MCUs. Details on Docbook.
+
+* You can use both paradigms or just one. If find an use-case that cannot be achieved with one paradigm  let me know. 
 
 
 _**Time is a first-class concern.**_

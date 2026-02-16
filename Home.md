@@ -20,10 +20,18 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 
 #### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**
 
-* The Execution Image is a single-process. Roughly, we enable concurrency over a single process composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, we chose to call a _Task_.
-* User Tasks and System Tasks have the same privilege, while running on separate stack pointers. 
+* The Execution Image is a _single-process_. Roughly, we enable concurrency over a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, we chose to call a _Task_:
+   * User Tasks and System Tasks have the same privilege, while running on separate stack pointers.
+   * Rationale for both decisions are on the Docbook.   
+
+
+#### Memory Model
+
 * Memory is mapped to the physical memory - we are talking about CPUs on the range of 8-256 KiB of RAM. 
-* Memory allocation is supposed to be static, word-aligned. A deterministic allocator is available for application design. Tasks are strictly static - they cannot be created/destroyed on runtime and can't fork or join. 
+
+* Tasks are strictly allocated on compile time.  Cannot be created on runtime, fork, or join. 
+
+* Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an allocator that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
 
 
 #### **Priority is urgency**
@@ -39,12 +47,12 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 
 * Oddly for message-passing over shared-memory, _RK0_ chose to enforce real-time policy by design, turning message-passing in more than exchange data+synchronising altogether, they are valid primitives for RT applications running on shared-memory MCUs. Details on Docbook.
 
-* You can use both paradigms or just one. If find an use-case that cannot be achieved with one paradigm  let me know. 
+* You can use both paradigms or just one. If you have an use-case that cannot be achieved with both, let me know. 
 
 
-_**Time is a first-class concern.**_
+#### Got the time
 
-- Periodic Execution rates, phase-locking, time drift compensation, bounded waiting, are explicit service concerns. 
+- Bounded waiting when blocking, Time drift Compensation, Skip/Catch-up policies for periodic tasks, Phase-locked releases are all covered.  
 
 
 #### Threat model

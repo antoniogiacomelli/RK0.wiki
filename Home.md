@@ -33,11 +33,13 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 * This is not only real-time mindset, it enforces rational design of tasks as they need to have a reason to exist, a well-defined job to execute and an urgency.
 * Time-slice is not a kernel concern.
 
-#### **Shared-state and Message-Passing**
+#### **Shared-state and Message-Passing paradigms**
 
 * _RK0_ adds real-time policy, deterministic-driven design constraints, turning message-passing into not only convenient, but desirable primitives for RT applications running on constrained MCUs. Details on Docbook.
 
 * Much effort was put on the selection and design of classic signalling mechanisms: from crude stateless Sleep Queues to Mutexes with fully transitive priority inheritance. They are self-contained and composable mechanisms. 
+
+* You can use both or just one. If you have an use-case that cannot be achieved with one paradigm but another please, let me know. 
 
 
 _**Time is a first-class concern.**_

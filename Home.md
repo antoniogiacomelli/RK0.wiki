@@ -50,9 +50,9 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 * You can use both paradigms or just one. If you have an use-case that cannot be achieved with both, let me know. 
 
 
-#### Got the time
+#### **Got the time**
 
-- Bounded waiting when blocking, Time drift Compensation, Skip/Catch-up policies for periodic tasks, Phase-locked releases are all covered.  
+- Periodicity mechanisms that can be phase-aware, when compensating for time-drifts. Bounded waitings. Application Timers.  
 
 
 #### Threat model

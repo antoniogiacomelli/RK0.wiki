@@ -32,13 +32,7 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 * A task after selected to run, will run until it blocks, yields, or is preempted by a higher-priority READY task.
 * This is not only real-time mindset, it enforces rational design of tasks as they need to have a reason to exist, a well-defined job to execute and an urgency.
 * Time-slice is not a kernel concern.
-
-#### **Shared-Memory and Message-Passing paradigms**
-
-* Although message passing and shared-memory can be viewed as dual models, in embedded we often take them for trade-offs: shared memory offers speed but relies on the implict meaning of pure signals. On the other hand, Message-passing offers semantics+coordination while charging for runtime and memory overhead .
-_RK0_ adds real-time policy, deterministic-driven design constraints, turning what can be thought as 'too' high-level at a first glance into as desirable primitives for RT applications running on constrained MCUs. (Details on the Docbook)
-
-* But there is no preference here. Much effort was put on the selection and design of event-based mechanism: from crude stateless Sleep Queues, Task Event Registers, Counting/Binary Semaphores, and Mutexes with fully transitive priority inheritance. They were built as self-contained primitives and also meant to complement each other on higher-level patterns. The docbook provide examples. By the way, on very constrained devices like ARM Cortex-M0 with 8KiB we will be better off with the shared-state primitives. 
+red-state primitives. 
 
 _**Time is a first-class concern.**_
 

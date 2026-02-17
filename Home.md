@@ -45,7 +45,7 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 
 * Much effort was put on the selection and design of classic concurrency mechanisms: from crude stateless Sleep Queues to Mutexes with fully transitive priority inheritance. They are self-contained and composable mechanisms. 
 
-* Oddly for message-passing over shared-memory, _RK0_ chose to enforce real-time policy by design. Thus, more than a convenient way for exchanging data+synchronising, they are primitives for RT applications running on shared memory MCUs. Details on Docbook.
+* Oddly for message-passing over shared-memory, _RK0_ chose to enforce real-time policy by design. What normally would be a convenient way for exchanging data+synchronising over shared-memory was turned into kernel primitives. 
 
 * You can use both paradigms or just one. If you have an use case that does not seem to have a dual implementation let me know.
 

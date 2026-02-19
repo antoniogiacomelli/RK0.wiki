@@ -616,3 +616,524 @@
 |Timeout effect on server completion path
 |`test_kPortReplyDone_fails_fast_on_full_reply_mailbox_and_demotes_server`
 |====================
+
+```bash
+./scripts/qemu/run_unit_tests.sh --all
+[RK_UT] running module=kversion on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KVERSION
+
+::: [RK_UT] TESTING REQ: N/A Method:test_kGetVersion_returns_expected_encoded_value (ut_kversion.c, 72)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: N/A Method:test_kIsValidVersion_matches_compiled_version (ut_kversion.c, 73)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KVERSION
+
+[RK_UT] PASS module=kversion
+[RK_UT] running module=kmem on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KMEM
+
+::: [RK_UT] TESTING REQ: MEM_RQ_01 Method:test_kMemPartitionInit_aligns_and_initialises_metadata (ut_kmem.c, 173)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MEM_RQ_02 Method:test_kMemPartitionInit_rejects_null_object_and_records_fault (ut_kmem.c, 175)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MEM_RQ_03 Method:test_kMemPartitionInit_prevents_double_initialisation (ut_kmem.c, 177)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MEM_RQ_04|MEM_RQ_05 Method:test_kMemPartitionAlloc_and_free_manage_free_list_correctly (ut_kmem.c, 179)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MEM_RQ_07 Method:test_kMemPartitionAlloc_detects_invalid_object (ut_kmem.c, 181)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MEM_RQ_06 Method:test_kMemPartitionFree_reuses_most_recently_freed_block_first (ut_kmem.c, 183)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KMEM
+
+[RK_UT] PASS module=kmem
+[RK_UT] running module=kmrm on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KMRM
+
+::: [RK_UT] TESTING REQ: MRM_RQ_01 Method:test_kMRMInit_initialises_control_block_and_prevents_double_init (ut_kmrm.c, 284)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MRM_RQ_02 Method:test_kMRMReserve_publish_get_unget_roundtrip_preserves_most_recent_message (ut_kmrm.c, 286)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MRM_RQ_03 Method:test_kMRMReserve_reuses_current_buffer_when_no_active_readers (ut_kmrm.c, 288)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MRM_RQ_04 Method:test_kMRMReserve_allocates_new_buffer_when_current_is_in_use (ut_kmrm.c, 290)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MRM_RQ_05 Method:test_kMRMUnget_releases_stale_buffer_to_pool (ut_kmrm.c, 292)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MRM_RQ_06 Method:test_kMRM_api_rejects_null_uninitialised_and_invalid_objects (ut_kmrm.c, 294)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KMRM
+
+[RK_UT] PASS module=kmrm
+[RK_UT] running module=ksema on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KSEMA
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_01 Method:test_kSemaphoreInit_sets_expected_fields (ut_ksema.c, 418)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_02 Method:test_kSemaphoreInit_validates_inputs_and_sets_faults (ut_ksema.c, 420)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_03 Method:test_kSemaphorePend_consumes_available_count (ut_ksema.c, 422)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_04|SEMA_RQ_05 Method:test_kSemaphorePend_respects_no_wait_and_isr_rules (ut_ksema.c, 424)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_06 Method:test_kSemaphorePend_can_time_out (ut_ksema.c, 426)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_07|SEMA_RQ_10 Method:test_kSemaphorePost_wakes_highest_priority_waiter (ut_ksema.c, 428)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_16 Method:test_kSemaphorePost_rejects_invalid_objects (ut_ksema.c, 430)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_08 Method:test_kSemaphorePost_binary_saturates_without_waiters (ut_ksema.c, 432)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_09 Method:test_kSemaphorePost_counting_saturates_at_max_without_waiters (ut_ksema.c, 434)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_07 Method:test_kSemaphorePost_waiters_take_precedence_over_counter_increment (ut_ksema.c, 436)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_10 Method:test_kSemaphoreFlush_schedules_highest_priority_blocked_task (ut_ksema.c, 438)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_12 Method:test_kSemaphoreFlush_returns_empty_waiting_queue_when_nobody_waits (ut_ksema.c, 440)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_11 Method:test_kSemaphoreFlush_broadcast_releases_all_waiters_and_clears_timeouts (ut_ksema.c, 442)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_13 Method:test_kSemaphoreFlush_from_isr_uses_deferred_path_and_releases_waiters (ut_ksema.c, 444)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_14 Method:test_kSemaphorePend_rejects_invalid_timeout (ut_ksema.c, 446)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_15 Method:test_kSemaphoreQuery_reports_waiters_or_count (ut_ksema.c, 448)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SEMA_RQ_15 Method:test_kSemaphoreQuery_reports_negative_waiter_count_magnitude (ut_ksema.c, 450)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KSEMA
+
+[RK_UT] PASS module=ksema
+[RK_UT] running module=kmutex on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KMUTEX
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_01 Method:test_kMutexInit_accepts_valid_protocol_and_initialises_fields (ut_kmutex.c, 291)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_01 Method:test_kMutexInit_rejects_invalid_protocol_flags (ut_kmutex.c, 293)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_07 Method:test_kMutexLock_applies_transitive_priority_inheritance (ut_kmutex.c, 295)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_06 Method:test_kMutexLock_rejects_invalid_timeout_when_contended (ut_kmutex.c, 297)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_02 Method:test_kMutexLock_nowait_reports_mutex_locked (ut_kmutex.c, 299)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_03 Method:test_kMutexLock_rejects_recursive_lock (ut_kmutex.c, 301)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_04 Method:test_kMutexUnlock_rejects_unlock_when_mutex_not_locked (ut_kmutex.c, 303)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_05 Method:test_kMutexUnlock_rejects_non_owner (ut_kmutex.c, 305)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_08 Method:test_kMutexLock_without_inheritance_does_not_raise_owner_priority (ut_kmutex.c, 307)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_10 Method:test_kMutexQuery_reports_lock_state (ut_kmutex.c, 309)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MUTX_RQ_09 Method:test_kMutexUnlock_handover_transfers_ownership_and_restores_priority (ut_kmutex.c, 311)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KMUTEX
+
+[RK_UT] PASS module=kmutex
+[RK_UT] running module=kscheduler on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KSCHEDULER
+
+::: [RK_UT] TESTING REQ: SCH_RQ_01 Method:test_kSwtch_dispatches_highest_ready_task_when_higher_priority_is_available (ut_kscheduler.c, 327)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SCH_RQ_02 Method:test_kSwtch_preempted_running_task_is_jammed_to_ready_head (ut_kscheduler.c, 329)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SCH_RQ_03 Method:test_kSwtch_does_not_requeue_blocked_running_task (ut_kscheduler.c, 331)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SCH_RQ_04 Method:test_kYield_moves_running_task_to_ready_tail_when_peer_is_ready (ut_kscheduler.c, 333)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SCH_RQ_05 Method:test_kYield_is_noop_when_only_lower_priority_tasks_are_ready (ut_kscheduler.c, 335)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SCH_RQ_06 Method:test_kSchLock_increments_depth_for_preemptible_running_task (ut_kscheduler.c, 337)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SCH_RQ_07 Method:test_kSchLock_is_noop_for_non_preemptible_running_task (ut_kscheduler.c, 339)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SCH_RQ_08 Method:test_kSchUnlock_releases_pending_context_switch_only_on_outermost_unlock (ut_kscheduler.c, 341)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SCH_RQ_09 Method:test_kSchUnlock_is_noop_when_scheduler_is_not_locked (ut_kscheduler.c, 343)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KSCHEDULER
+
+[RK_UT] PASS module=kscheduler
+[RK_UT] running module=kmesgq on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KMESGQ
+
+::: [RK_UT] TESTING REQ: MSGQ_RQ_01 Method:test_kMesgQueueInit_validates_supported_message_sizes (ut_kmesgq.c, 487)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MSGQ_RQ_02|MSGQ_RQ_03 Method:test_kMesgQueueSendRecv_is_by_copy_and_preserves_fifo_order (ut_kmesgq.c, 489)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MSGQ_RQ_04|MSGQ_RQ_05 Method:test_kMesgQueue_no_wait_returns_empty_and_full_without_blocking (ut_kmesgq.c, 491)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MSGQ_RQ_06 Method:test_kMesgQueue_owner_only_receiver_is_enforced (ut_kmesgq.c, 493)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MSGQ_RQ_07 Method:test_kMesgQueue_notify_callback_runs_on_successful_send (ut_kmesgq.c, 495)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MSGQ_RQ_08 Method:test_kMesgQueueReset_clears_queue_and_wakes_waiter (ut_kmesgq.c, 497)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MSGQ_RQ_09 Method:test_kMesgQueueReset_in_isr_defers_when_waiters_exist (ut_kmesgq.c, 499)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MBOX_RQ_01 Method:test_kMailboxInit_configures_single_slot_queue_and_empty_state (ut_kmesgq.c, 501)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MBOX_RQ_02 Method:test_kMailboxPostPend_roundtrip_is_by_copy_and_clears_slot (ut_kmesgq.c, 503)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MBOX_RQ_03 Method:test_kMailboxPeek_is_non_destructive (ut_kmesgq.c, 505)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MBOX_RQ_04 Method:test_kMailboxPostOvw_overwrites_existing_message (ut_kmesgq.c, 507)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MBOX_RQ_05 Method:test_kMailboxSetOwner_enforces_single_assignment_and_owner_only_receive (ut_kmesgq.c, 509)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: MBOX_RQ_06 Method:test_kMailboxReset_empties_mailbox_and_clears_owner (ut_kmesgq.c, 511)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KMESGQ
+
+[RK_UT] PASS module=kmesgq
+[RK_UT] running module=kport on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KPORT
+
+::: [RK_UT] TESTING REQ: PORT_RQ_01 Method:test_kPortInit_requires_metadata_words_and_sets_server_endpoint (ut_kport.c, 850)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_02 Method:test_kPortOwner_is_single_assignment (ut_kport.c, 852)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_03 Method:test_kPortSend_writes_sender_metadata_and_null_reply_route (ut_kport.c, 854)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_04 Method:test_kPortRecv_rejects_non_owner_receiver (ut_kport.c, 856)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_05|PORT_RQ_06 Method:test_kPortRecv_and_server_done_move_ready_server_between_priority_queues (ut_kport.c, 858)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_07 Method:test_kPortRecv_priority_adoption_prevents_unrelated_task_inversion (ut_kport.c, 860)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_05|PORT_RQ_06|PORT_RQ_07|PORT_RQ_09|PORT_RQ_13 Method:test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion (ut_kport.c, 862)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_08 Method:test_kPort_multiple_clients_priority_range_preserves_invariants (ut_kport.c, 864)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_09 Method:test_kPortSendRecv_initialises_reply_box_and_sets_call_metadata (ut_kport.c, 866)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_15 Method:test_kPortSendRecv_timeout_marks_client_timeout_path_and_cleans_wait_state (ut_kport.c, 868)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_15 Method:test_kPortSendRecv_discards_stale_reply_before_waiting_for_new_reply (ut_kport.c, 870)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_10 Method:test_kPortSendRecv_rejects_reply_box_owned_by_other_task (ut_kport.c, 872)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_11 Method:test_kPortReply_requires_reply_box_in_message_metadata (ut_kport.c, 874)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_12 Method:test_kPortReplyDone_demotes_server_even_when_reply_fails (ut_kport.c, 876)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_05|PORT_RQ_06 Method:test_kPortSend_and_recv_adopts_sender_priority (ut_kport.c, 878)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_13 Method:test_kPortReplyDone_posts_reply_and_demotes_server (ut_kport.c, 880)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_16 Method:test_kPortReplyDone_fails_fast_on_full_reply_mailbox_and_demotes_server (ut_kport.c, 882)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: PORT_RQ_14 Method:test_kPortSendRecv_multiple_clients_sum_reply (ut_kport.c, 884)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KPORT
+
+[RK_UT] PASS module=kport
+[RK_UT] running module=ktaskevents on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KTASKEVENTS
+
+::: [RK_UT] TESTING REQ: TEVT_RQ_01 Method:test_kTaskEventGet_immediate_match_clears_required_flags (ut_ktaskevents.c, 252)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: TEVT_RQ_02 Method:test_kTaskEventGet_nowait_when_not_met_returns_flags_not_met (ut_ktaskevents.c, 254)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: TEVT_RQ_03 Method:test_kTaskEventGet_validates_options_required_and_timeout (ut_ktaskevents.c, 256)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: TEVT_RQ_04 Method:test_kTaskEventGet_bounded_wait_times_out (ut_ktaskevents.c, 258)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: TEVT_RQ_05 Method:test_kTaskEventSet_ors_mask_and_validates_inputs (ut_ktaskevents.c, 260)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: TEVT_RQ_06 Method:test_kTaskEventSet_wakes_pending_task_when_condition_matches (ut_ktaskevents.c, 262)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: TEVT_RQ_07 Method:test_kTaskEventClear_clears_flags_and_checks_isr_rules (ut_ktaskevents.c, 264)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: TEVT_RQ_08 Method:test_kTaskEventQuery_reads_flags_and_checks_inputs (ut_ktaskevents.c, 266)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KTASKEVENTS
+
+[RK_UT] PASS module=ktaskevents
+[RK_UT] running module=ksleepq on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KSLEEPQ
+
+::: [RK_UT] TESTING REQ: SLPQ_RQ_01 Method:test_kSleepQueueInit_sets_expected_fields (ut_ksleepq.c, 305)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPQ_RQ_02 Method:test_kSleepQueueWait_nowait_is_noop_and_does_not_enqueue (ut_ksleepq.c, 307)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPQ_RQ_03 Method:test_kSleepQueueWait_validates_timeout_and_isr_rules (ut_ksleepq.c, 309)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPQ_RQ_04 Method:test_kSleepQueueSignal_wakes_highest_priority_waiter (ut_ksleepq.c, 311)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPQ_RQ_05 Method:test_kSleepQueueWake_wakes_up_to_n_and_reports_remaining (ut_ksleepq.c, 313)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPQ_RQ_06 Method:test_kSleepQueueWake_zero_flushes_all_waiters (ut_ksleepq.c, 315)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPQ_RQ_07 Method:test_kSleepQueueWake_from_isr_defers_and_requires_null_unreleased_ptr (ut_ksleepq.c, 317)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPQ_RQ_08 Method:test_kSleepQueueSuspend_and_ready_move_task_between_states (ut_ksleepq.c, 319)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPQ_RQ_09 Method:test_kSleepQueueQuery_reports_waiting_count (ut_ksleepq.c, 321)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KSLEEPQ
+
+[RK_UT] PASS module=ksleepq
+[RK_UT] running module=ktimer on QEMU (lm3s6965evb) ...
+[RK_UT] MODULE START: KTIMER
+
+::: [RK_UT] TESTING REQ: SLPT_RQ_01 Method:test_kSleepDelay_zero_returns_timeout (ut_ktimer.c, 320)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPT_RQ_02 Method:test_kSleepDelay_rejects_isr_and_invalid_task_state (ut_ktimer.c, 322)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPT_RQ_03 Method:test_kSleepDelay_rejects_ticks_above_max_period (ut_ktimer.c, 324)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPT_RQ_04 Method:test_kSleepDelay_bounded_wait_returns_success (ut_ktimer.c, 326)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPT_RQ_05 Method:test_kSleepUntil_elapsed_period_returns_immediately (ut_ktimer.c, 328)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPT_RQ_06 Method:test_kSleepUntil_waits_and_advances_anchor (ut_ktimer.c, 330)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPT_RQ_07 Method:test_kSleepUntil_validates_inputs_and_isr_rules (ut_ktimer.c, 332)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPT_RQ_08 Method:test_kSleepRelease_validates_period_and_isr_rules (ut_ktimer.c, 334)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: SLPT_RQ_09 Method:test_kSleepRelease_increments_overrun_counter_when_late (ut_ktimer.c, 336)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: ATMR_RQ_01 Method:test_kTimerInit_validates_inputs_and_double_init (ut_ktimer.c, 338)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: ATMR_RQ_02 Method:test_kTimer_oneshot_callback_runs_once (ut_ktimer.c, 340)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: ATMR_RQ_03 Method:test_kTimer_reload_callback_runs_repeatedly (ut_ktimer.c, 342)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: ATMR_RQ_04 Method:test_kTimer_phase_delays_first_callback (ut_ktimer.c, 344)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: ATMR_RQ_05 Method:test_kTimerCancel_active_timer_prevents_cancelled_callback (ut_ktimer.c, 346)
+[PASSED]
+
+
+::: [RK_UT] TESTING REQ: ATMR_RQ_06 Method:test_kTimerCancel_rejects_null_object (ut_ktimer.c, 348)
+[PASSED]
+
+[RK_UT] MODULE RESULT: PASS KTIMER
+
+[RK_UT] PASS module=ktimer
+
+MODULES TESTED: KVERSION, KMEM, KMRM, KSEMA, KMUTEX, KSCHEDULER, KMESGQ, KPORT, KTASKEVENTS, KSLEEPQ, KTIMER
+
+NUMBER OF TESTS: 114
+
+PASS/FAIL: [114/0]
+```

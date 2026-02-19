@@ -3,7 +3,7 @@
 
 
 ==== Scheduler (`SCH`)
-[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+[cols="2,4,2,4",options="header",frame="all",grid="rows",stripes="even"]
 |====================
 |ID |Invariant |Specification basis |Covered test case(s)
 |`SCH_RQ_01`

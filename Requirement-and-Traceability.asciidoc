@@ -1,12 +1,10 @@
 
-== *Requirements x Unit Tests*
+== *Traceability Matrix for Unit Tests*
 
-This is the traceability matrix of Requirements x Unit Tests.
-
-The logs are available as an artifact on the ACTIONS.
+=== Invariants by Mechanism
 
 ==== Scheduler (`SCH`)
-[cols="2,4,2,4",options="header",frame="all",grid="rows",stripes="even"]
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
 |====================
 |ID |Invariant |Specification basis |Covered test case(s)
 |`SCH_RQ_01`
@@ -53,6 +51,16 @@ The logs are available as an artifact on the ACTIONS.
 |`kSchUnlock()` is a no-op when scheduler lock depth is already zero.
 |Scheduler Lock
 |`test_kSchUnlock_is_noop_when_scheduler_is_not_locked`
+
+|`SCH_RQ_10`
+|If the next READY task has pending ASR bits, it is intercepted and the system signal handler task is dispatched first.
+|ASR delivery path
+|`test_kSwtch_signal_queue_intercepts_selected_task_with_sighandler`
+
+|`SCH_RQ_11`
+|A READY task with an attached ASR record but no pending bits runs normally (no interception).
+|ASR delivery path
+|`test_kSwtch_signal_queue_task_without_pending_signals_runs_normally`
 |====================
 
 ==== Task Event (`TEVT`)
@@ -98,6 +106,76 @@ The logs are available as an artifact on the ACTIONS.
 |`kTaskEventQuery()` returns target/caller flags and validates output pointer and ISR constraint for `taskHandle == NULL`.
 |Task Events API contract
 |`test_kTaskEventQuery_reads_flags_and_checks_inputs`
+|====================
+
+==== Asynchronous Signals (`ASR`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`ASR_RQ_01`
+|`kSignalAsynch()` pends signal bits (coalescing) and validates masks against the configured supported range.
+|Asynchronous Task Signals (ASR)
+|`test_kSignalAsynchSend_coalesces_and_validates_mask`
+
+|`ASR_RQ_02`
+|ASR receive pops one pending signal bit deterministically and validates inputs/context.
+|Asynchronous Task Signals (ASR)
+|`test_kSignalAsynchRecv_pops_lowest_pending_bit_and_validates_context`
+
+|`ASR_RQ_03`
+|`kSignalAsynchDsptchResume()` drains only the selected task's pending mask and invokes registered handlers for set bits.
+|Asynchronous Task Signals (ASR)
+|`test_kSignalAsynchDsptchResume_dispatches_registered_handlers_for_pending_bits`
+
+|`ASR_RQ_04`
+|`kSignalAsynchInit()` validates null/size constraints and rejects double initialisation.
+|Asynchronous Task Signals (ASR)
+|`test_kSignalAsynchInit_rejects_invalid_params_and_double_init`
+
+|`ASR_RQ_05`
+|`kSignalAsynchAttachTask()` enforces single-owner ASR records; `kSignalAsynchDetachTask()` clears owner and pending state.
+|Asynchronous Task Signals (ASR)
+|`test_kSignalAsynchAttachDetach_enforces_single_owner_and_clears_state`
+
+|`ASR_RQ_06`
+|Attaching a different ASR to the same task detaches the previous ASR and drops stale pending state.
+|Asynchronous Task Signals (ASR)
+|`test_kSignalAsynchAttachTask_replaces_old_asr_and_drops_stale_pending`
+
+|`ASR_RQ_07`
+|Handler registration accepts only in-range single-bit masks; unregister (`NULL`) restores default no-op handler semantics.
+|Asynchronous Task Signals (ASR)
+|`test_kSignalAsynchRegisterHandler_validates_mask_and_null_restores_nop`
+
+|`ASR_RQ_08`
+|Send/recv operations reject tasks that do not own the attached ASR record.
+|Asynchronous Task Signals (ASR)
+|`test_kSignalAsynchSend_recv_rejects_task_without_attached_owner`
+
+|`ASRQ_RQ_01`
+|ASR queue profile is explicitly enabled for these invariants (`RK_CONF_ASR`, `RK_CONF_ASR_QUEUE_SAME_SIGNAL`, `RK_CONF_ASR_SIGINFO`).
+|Asynchronous Task Signals (ASR queue+siginfo profile)
+|`test_asr_queue_profile_is_enabled`
+
+|`ASRQ_RQ_02`
+|With queue mode enabled, repeated same-signal sends preserve occurrence order and per-occurrence siginfo.
+|Asynchronous Task Signals (ASR queue+siginfo profile)
+|`test_kSignalAsynchInfo_queue_preserves_occurrence_order`
+
+|`ASRQ_RQ_03`
+|Same-signal queueing is bounded by `RK_CONF_ASR_QUEUE_MAX_PER_SIGNAL`; overflow returns `RK_ERR_SIGNALQ_FULL`.
+|Asynchronous Task Signals (ASR queue+siginfo profile)
+|`test_kSignalAsynchInfo_queue_is_bounded_and_returns_full`
+
+|`ASRQ_RQ_04`
+|For multi-bit sends in queue mode, each signal bit owns an independent FIFO with deterministic drain order.
+|Asynchronous Task Signals (ASR queue+siginfo profile)
+|`test_kSignalAsynchInfo_multibit_queues_are_independent`
+
+|`ASRQ_RQ_05`
+|Detaching a task from ASR drops pending queued state and prevents further delivery until reattach.
+|Asynchronous Task Signals (ASR queue+siginfo profile)
+|`test_kSignalAsynchDetach_drops_pending_queue_state`
 |====================
 
 ==== Sleep Queue (`SLPQ`)
@@ -273,6 +351,11 @@ The logs are available as an artifact on the ACTIONS.
 |Allocation from an invalid object is rejected and raises fault metadata.
 |Memory Allocator
 |`test_kMemPartitionAlloc_detects_invalid_object`
+
+|`MEM_RQ_08`
+|`free()` rejects a block pointer outside the configured partition range.
+|Memory Allocator
+|`test_kMemPartitionFree_rejects_pointer_outside_partition_range`
 |====================
 
 ==== Most-Recent Message (`MRM`)
@@ -619,4 +702,3 @@ The logs are available as an artifact on the ACTIONS.
 |Timeout effect on server completion path
 |`test_kPortReplyDone_fails_fast_on_full_reply_mailbox_and_demotes_server`
 |====================
-

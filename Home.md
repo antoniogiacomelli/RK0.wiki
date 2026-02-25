@@ -385,7 +385,3 @@ _A: A release is serious stuff. v1.0.0 will come when I can push:_
 
 * _the test harness in a way it works for any potential contributors (it [works](https://github.com/antoniogiacomelli/RK0/actions/workflows/ci.yml) on my computer)_
 
-*Q: Why you are writing a kernel?*
-
-_A: Yes, God, why? Why?_
-

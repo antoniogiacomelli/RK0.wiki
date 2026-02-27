@@ -1,0 +1,668 @@
+== *Requirements: Traceability Matrix*
+
+==== Scheduler (`SCH`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`SCH_RQ_01`
+|The scheduler dispatches the highest-priority READY task when a higher-priority task becomes READY.
+|Task Scheduler
+|`test_kSwtch_dispatches_highest_ready_task_when_higher_priority_is_available`
+
+|`SCH_RQ_02`
+|When preemption occurs, the running task is moved to READY and inserted at the head of its priority ready queue.
+|Task Scheduler
+|`test_kSwtch_preempted_running_task_is_jammed_to_ready_head`
+
+|`SCH_RQ_03`
+|If the running task is blocked before switching, it is not reinserted in the ready queue.
+|Task Scheduler
+|`test_kSwtch_does_not_requeue_blocked_running_task`
+
+|`SCH_RQ_04`
+|If a task yields while an equal-or-higher priority task is READY, the yielding task is moved to the tail of its ready queue.
+|Task Scheduler
+|`test_kYield_moves_running_task_to_ready_tail_when_peer_is_ready`
+
+|`SCH_RQ_05`
+|If a task yields while no equal-or-higher priority task is READY, yielding is a no-op.
+|Task Scheduler
+|`test_kYield_is_noop_when_only_lower_priority_tasks_are_ready`
+
+|`SCH_RQ_06`
+|`kSchLock()` increments scheduler lock depth when called by a preemptible running task.
+|Scheduler Lock
+|`test_kSchLock_increments_depth_for_preemptible_running_task`
+
+|`SCH_RQ_07`
+|`kSchLock()` is a no-op when called by a non-preemptible running task.
+|Scheduler Lock
+|`test_kSchLock_is_noop_for_non_preemptible_running_task`
+
+|`SCH_RQ_08`
+|Nested scheduler lock releases defer dispatch until the outermost `kSchUnlock()`, which consumes pending reschedule and requests context switch.
+|Scheduler Lock
+|`test_kSchUnlock_releases_pending_context_switch_only_on_outermost_unlock`
+
+|`SCH_RQ_09`
+|`kSchUnlock()` is a no-op when scheduler lock depth is already zero.
+|Scheduler Lock
+|`test_kSchUnlock_is_noop_when_scheduler_is_not_locked`
+
+|`SCH_RQ_10`
+|If the next READY task has queued ASR entries, it is intercepted and the system signal-handler task is dispatched first.
+|ASR delivery path
+|`test_kSwtch_signal_queue_intercepts_selected_task_with_sighandler`
+
+|`SCH_RQ_11`
+|A READY task with an attached ASR record but an empty ASR queue runs normally (no interception).
+|ASR delivery path
+|`test_kSwtch_signal_queue_task_without_pending_signals_runs_normally`
+|====================
+
+==== Task Event (`TEVT`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`TEVT_RQ_01`
+|`kTaskEventGet()` clears matched required flags and resets requirement/options when condition is already met.
+|Task Events (Task Event Flags)
+|`test_kTaskEventGet_immediate_match_clears_required_flags`
+
+|`TEVT_RQ_02`
+|`kTaskEventGet(..., RK_NO_WAIT)` returns `RK_ERR_FLAGS_NOT_MET` when required flags are not met and does not suspend the caller.
+|Task Events (Task Event Flags)
+|`test_kTaskEventGet_nowait_when_not_met_returns_flags_not_met`
+
+|`TEVT_RQ_03`
+|`kTaskEventGet()` validates flag options, rejects `required == 0`, and rejects timeout above `RK_MAX_PERIOD`.
+|Task Events API contract
+|`test_kTaskEventGet_validates_options_required_and_timeout`
+
+|`TEVT_RQ_04`
+|Bounded `kTaskEventGet()` may time out and returns with timeout state consumed.
+|Blocking timeout model
+|`test_kTaskEventGet_bounded_wait_times_out`
+
+|`TEVT_RQ_05`
+|`kTaskEventSet()` applies OR semantics and rejects `NULL` task handle and zero mask.
+|Task Events (Task Event Flags)
+|`test_kTaskEventSet_ors_mask_and_validates_inputs`
+
+|`TEVT_RQ_06`
+|If target task is `RK_PENDING`, `kTaskEventSet()` readies it when the pending condition becomes true.
+|Task Events pending/wake behaviour
+|`test_kTaskEventSet_wakes_pending_task_when_condition_matches`
+
+|`TEVT_RQ_07`
+|`kTaskEventClear()` clears only selected flags; `taskHandle == NULL` is invalid from ISR context.
+|Task Events API contract
+|`test_kTaskEventClear_clears_flags_and_checks_isr_rules`
+
+|`TEVT_RQ_08`
+|`kTaskEventQuery()` returns target/caller flags and validates output pointer and ISR constraint for `taskHandle == NULL`.
+|Task Events API contract
+|`test_kTaskEventQuery_reads_flags_and_checks_inputs`
+|====================
+
+==== Deferred Signals (`DSIG`)
+*_ASR_ is the legacy name, standing for for Asynchronous Signal Routine.
+
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`ASRQ_RQ_01`
+|DSignal profile is enabled and queue depth is configured for these invariants (`RK_CONF_DSIGNAL`, `RK_CONF_DSIGNAL_QUEUE_SIZE >= 4` in test build).
+|Deferred Task Signals (DSignal)
+|`test_asr_profile_is_enabled`
+
+|`ASRQ_RQ_02`
+|Signal IDs are bounded (1..32) and delivered with payload to the registered handler.
+|Deferred Task Signals (DSignal)
+|`test_kDSignalSend_accepts_large_numeric_signal_id`
+
+|`ASRQ_RQ_03`
+|Repeated sends of the same signal ID preserve queue occurrence order and payload order.
+|Deferred Task Signals (DSignal)
+|`test_kDSignalSendInfo_queue_preserves_occurrence_order`
+
+|`ASRQ_RQ_04`
+|Per-task DSignal queueing is bounded by configured FIFO depth (`qDepth`); overflow returns `RK_ERR_SIGNALQ_FULL`.
+|Deferred Task Signals (DSignal)
+|`test_kDSignalSendInfo_queue_is_bounded_and_returns_full`
+
+|`ASRQ_RQ_05`
+|Delivery order across different signal IDs follows FIFO send order (no priority reordering).
+|Deferred Task Signals (DSignal)
+|`test_kDSignalSendInfo_multisignal_order_follows_queue_policy`
+
+|`ASRQ_RQ_06`
+|Rebinding a task to a second DSignal record is rejected; active ownership and queued delivery remain bound to the first attached record.
+|Deferred Task Signals (DSignal)
+|`test_kDSignalAttachTask_rejects_rebind_and_keeps_active_record`
+|====================
+
+==== Sleep Queue (`SLPQ`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`SLPQ_RQ_01`
+|Initialisation sets object identity and an empty waiting queue.
+|Sleep Queue
+|`test_kSleepQueueInit_sets_expected_fields`
+
+|`SLPQ_RQ_02`
+|`kSleepQueueWait(..., RK_NO_WAIT)` is a no-op on this stateless primitive and returns `RK_ERR_NOWAIT`.
+|Sleep Queue stateless semantics
+|`test_kSleepQueueWait_nowait_is_noop_and_does_not_enqueue`
+
+|`SLPQ_RQ_03`
+|`kSleepQueueWait()` rejects invalid timeout and ISR blocking.
+|Sleep Queue wait rules
+|`test_kSleepQueueWait_validates_timeout_and_isr_rules`
+
+|`SLPQ_RQ_04`
+|`kSleepQueueSignal()` wakes one waiter, selecting the highest-priority waiter first.
+|Sleep Queue signalling behaviour
+|`test_kSleepQueueSignal_wakes_highest_priority_waiter`
+
+|`SLPQ_RQ_05`
+|`kSleepQueueWake(q, n, &u)` wakes up to `n` waiters and reports unreleased waiters in `u`.
+|Sleep Queue wake semantics
+|`test_kSleepQueueWake_wakes_up_to_n_and_reports_remaining`
+
+|`SLPQ_RQ_06`
+|`kSleepQueueWake(q, 0, &u)` is the wake-all form and empties the queue.
+|Sleep Queue flush semantics
+|`test_kSleepQueueWake_zero_flushes_all_waiters`
+
+|`SLPQ_RQ_07`
+|From ISR, `kSleepQueueWake()` is deferred to post-processing and requires `uTasksPtr == NULL`.
+|Deferred ISR processing model
+|`test_kSleepQueueWake_from_isr_defers_and_requires_null_unreleased_ptr`
+
+|`SLPQ_RQ_08`
+|`kSleepQueueSuspend()` moves a `READY` task to `SLEEPING_SUSPENDED`, and `kSleepQueueReady()` restores that specific task to `READY`.
+|Sleep Queue suspend/ready operations
+|`test_kSleepQueueSuspend_and_ready_move_task_between_states`
+
+|`SLPQ_RQ_09`
+|`kSleepQueueQuery()` returns the number of waiting tasks.
+|Sleep Queue query semantics
+|`test_kSleepQueueQuery_reports_waiting_count`
+|====================
+
+==== Sleep Timers (`SLPT`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`SLPT_RQ_01`
+|`kSleepDelay(0)` returns `RK_ERR_TIMEOUT`.
+|Sleep Delay
+|`test_kSleepDelay_zero_returns_timeout`
+
+|`SLPT_RQ_02`
+|`kSleepDelay()` rejects ISR context and caller states other than `RK_RUNNING`.
+|Sleep Delay constraints
+|`test_kSleepDelay_rejects_isr_and_invalid_task_state`
+
+|`SLPT_RQ_03`
+|`kSleepDelay()` rejects ticks above `RK_MAX_PERIOD`.
+|Blocking timeout validation
+|`test_kSleepDelay_rejects_ticks_above_max_period`
+
+|`SLPT_RQ_04`
+|Bounded `kSleepDelay()` suspends and returns success after delay expiry.
+|Sleep Delay
+|`test_kSleepDelay_bounded_wait_returns_success`
+
+|`SLPT_RQ_05`
+|`kSleepUntil()` returns `RK_ERR_ELAPSED_PERIOD` when the anchor has already elapsed.
+|Sleep Until (local anchor base)
+|`test_kSleepUntil_elapsed_period_returns_immediately`
+
+|`SLPT_RQ_06`
+|`kSleepUntil()` advances its anchor by period and waits for remaining time when period has not elapsed.
+|Sleep Until (local anchor base)
+|`test_kSleepUntil_waits_and_advances_anchor`
+
+|`SLPT_RQ_07`
+|`kSleepUntil()` validates `lastTickPtr`, timeout range, and ISR context.
+|Sleep Until API contract
+|`test_kSleepUntil_validates_inputs_and_isr_rules`
+
+|`SLPT_RQ_08`
+|`kSleepRelease()` validates non-zero period, timeout range, and ISR context.
+|Periodic Release Sleep
+|`test_kSleepRelease_validates_period_and_isr_rules`
+
+|`SLPT_RQ_09`
+|`kSleepRelease()` increments overrun count when release is later than one period and re-aligns to the next slot.
+|Periodic Release Sleep
+|`test_kSleepRelease_increments_overrun_counter_when_late`
+|====================
+
+==== Application Timer (`ATMR`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`ATMR_RQ_01`
+|`kTimerInit()` rejects `NULL` object/callback and rejects double initialisation.
+|Callout Timers (Application Timers)
+|`test_kTimerInit_validates_inputs_and_double_init`
+
+|`ATMR_RQ_02`
+|One-shot timer callback executes once after expiry.
+|Callout Timers (Application Timers)
+|`test_kTimer_oneshot_callback_runs_once`
+
+|`ATMR_RQ_03`
+|Reload timer callback executes repeatedly on its period.
+|Callout Timers (Application Timers)
+|`test_kTimer_reload_callback_runs_repeatedly`
+
+|`ATMR_RQ_04`
+|Timer phase delays the first callback (it does not run immediately on init).
+|Callout Timers phase semantics
+|`test_kTimer_phase_delays_first_callback`
+
+|`ATMR_RQ_05`
+|`kTimerCancel()` on an active timer prevents further callback execution for that timer.
+|Callout timer cancellation
+|`test_kTimerCancel_active_timer_prevents_cancelled_callback`
+
+|`ATMR_RQ_06`
+|`kTimerCancel(NULL)` is rejected.
+|Callout timer cancellation API contract
+|`test_kTimerCancel_rejects_null_object`
+|====================
+
+==== Memory Partition (`MEM`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`MEM_RQ_01`
+|Initialisation rounds block size to 4-byte alignment and sets control-block metadata.
+|Memory Allocator
+|`test_kMemPartitionInit_aligns_and_initialises_metadata`
+
+|`MEM_RQ_02`
+|Initialisation rejects a NULL partition object and records a fault.
+|Memory Allocator
+|`test_kMemPartitionInit_rejects_null_object_and_records_fault`
+
+|`MEM_RQ_03`
+|Initialisation is single-shot; double init is rejected.
+|Memory Allocator
+|`test_kMemPartitionInit_prevents_double_initialisation`
+
+|`MEM_RQ_04`
+|Allocation consumes free blocks in free-list order until exhaustion.
+|Memory Allocator
+|`test_kMemPartitionAlloc_and_free_manage_free_list_correctly`
+
+|`MEM_RQ_05`
+|`free()` returns blocks to the free list and rejects invalid double-free.
+|Memory Allocator
+|`test_kMemPartitionAlloc_and_free_manage_free_list_correctly`
+
+|`MEM_RQ_06`
+|Free-list policy is LIFO: most recently freed block is reallocated first.
+|Memory Allocator
+|`test_kMemPartitionFree_reuses_most_recently_freed_block_first`
+
+|`MEM_RQ_07`
+|Allocation from an invalid object is rejected and raises fault metadata.
+|Memory Allocator
+|`test_kMemPartitionAlloc_detects_invalid_object`
+
+|`MEM_RQ_08`
+|`free()` rejects a block pointer outside the configured partition range.
+|Memory Allocator
+|`test_kMemPartitionFree_rejects_pointer_outside_partition_range`
+|====================
+
+==== Most-Recent Message (`MRM`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`MRM_RQ_01`
+|`kMRMInit()` initialises control-block metadata and rejects double initialisation.
+|Most-Recent Message Protocol (MRM)
+|`test_kMRMInit_initialises_control_block_and_prevents_double_init`
+
+|`MRM_RQ_02`
+|`reserve()` + `publish()` + `get()` + `unget()` provide by-copy retrieval of the most recently published message.
+|Most-Recent Message Protocol (MRM)
+|`test_kMRMReserve_publish_get_unget_roundtrip_preserves_most_recent_message`
+
+|`MRM_RQ_03`
+|If the current buffer has no active readers, `reserve()` reuses that current buffer.
+|Most-Recent Message Protocol (MRM)
+|`test_kMRMReserve_reuses_current_buffer_when_no_active_readers`
+
+|`MRM_RQ_04`
+|If the current buffer is in use by readers, `reserve()` allocates a different buffer from the pool.
+|Most-Recent Message Protocol (MRM)
+|`test_kMRMReserve_allocates_new_buffer_when_current_is_in_use`
+
+|`MRM_RQ_05`
+|`unget()` releases stale buffers (`nUsers == 0` and not current) back to the allocator pools.
+|Most-Recent Message Protocol (MRM)
+|`test_kMRMUnget_releases_stale_buffer_to_pool`
+
+|`MRM_RQ_06`
+|MRM APIs reject `NULL`, uninitialised objects, and invalid object identity.
+|MRM API contract
+|`test_kMRM_api_rejects_null_uninitialised_and_invalid_objects`
+|====================
+
+==== Semaphore (`SEMA`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`SEMA_RQ_01`
+|Init sets object identity, count bounds, and empty waiting queue.
+|Semaphore
+|`test_kSemaphoreInit_sets_expected_fields`
+
+|`SEMA_RQ_02`
+|Init rejects invalid inputs (`NULL`, double init, `init > max`).
+|Semaphore
+|`test_kSemaphoreInit_validates_inputs_and_sets_faults`
+
+|`SEMA_RQ_03`
+|`pend()` decrements count immediately when count is available (`S > 0`).
+|Semaphore (`P(S)` semantics)
+|`test_kSemaphorePend_consumes_available_count`
+
+|`SEMA_RQ_04`
+|`pend(RK_NO_WAIT)` on zero count returns blocked result without sleeping.
+|Semaphore non-blocking behaviour
+|`test_kSemaphorePend_respects_no_wait_and_isr_rules`
+
+|`SEMA_RQ_05`
+|Blocking `pend()` is invalid from ISR context.
+|Semaphore ISR constraints
+|`test_kSemaphorePend_respects_no_wait_and_isr_rules`
+
+|`SEMA_RQ_06`
+|Timed `pend()` can time out and clears timeout state for continued execution.
+|Semaphore bounded waiting
+|`test_kSemaphorePend_can_time_out`
+
+|`SEMA_RQ_07`
+|`post()` services waiting tasks before counter increments.
+|Semaphore (`V(S)` semantics)
+|`test_kSemaphorePost_wakes_highest_priority_waiter`, `test_kSemaphorePost_waiters_take_precedence_over_counter_increment`
+
+|`SEMA_RQ_08`
+|Binary semaphore saturates at 1 and reports full on further `post()`.
+|Binary semaphore
+|`test_kSemaphorePost_binary_saturates_without_waiters`
+
+|`SEMA_RQ_09`
+|Counting semaphore saturates at `maxValue` and reports full on further `post()`.
+|Counting semaphore
+|`test_kSemaphorePost_counting_saturates_at_max_without_waiters`
+
+|`SEMA_RQ_10`
+|Waiting queue follows priority discipline (highest-priority waiter released first).
+|Waiting queue priority discipline
+|`test_kSemaphorePost_wakes_highest_priority_waiter`, `test_kSemaphoreFlush_schedules_highest_priority_blocked_task`
+
+|`SEMA_RQ_11`
+|`flush()` is broadcast: all waiters released and semaphore count remains 0.
+|Flushing or Broadcast
+|`test_kSemaphoreFlush_broadcast_releases_all_waiters_and_clears_timeouts`
+
+|`SEMA_RQ_12`
+|`flush()` on empty waiting queue returns empty-queue status and leaves count unchanged.
+|Flushing or Broadcast
+|`test_kSemaphoreFlush_returns_empty_waiting_queue_when_nobody_waits`
+
+|`SEMA_RQ_13`
+|`flush()` from ISR is deferred via post-processing.
+|Flushing from ISR
+|`test_kSemaphoreFlush_from_isr_uses_deferred_path_and_releases_waiters`
+
+|`SEMA_RQ_14`
+|Invalid timeout values are rejected and caller is not enqueued.
+|Semaphore timeout validation
+|`test_kSemaphorePend_rejects_invalid_timeout`
+
+|`SEMA_RQ_15`
+|`query()` returns count when non-negative, or `-N` where `N` is number of waiters.
+|Semaphore query semantics
+|`test_kSemaphoreQuery_reports_waiters_or_count`, `test_kSemaphoreQuery_reports_negative_waiter_count_magnitude`
+
+|`SEMA_RQ_16`
+|Operations reject invalid semaphore objects.
+|Semaphore object validity
+|`test_kSemaphorePost_rejects_invalid_objects`
+|====================
+
+==== Mutex (`MUTX`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`MUTX_RQ_01`
+|Init accepts only `RK_NO_INHERIT` or `RK_INHERIT` and initialises lock state/metadata.
+|Mutex control block
+|`test_kMutexInit_accepts_valid_protocol_and_initialises_fields`, `test_kMutexInit_rejects_invalid_protocol_flags`
+
+|`MUTX_RQ_02`
+|Locking a locked mutex with `RK_NO_WAIT` returns `RK_ERR_MUTEX_LOCKED`.
+|Mutex lock semantics
+|`test_kMutexLock_nowait_reports_mutex_locked`
+
+|`MUTX_RQ_03`
+|Mutexes are non-recursive: owner re-lock is rejected.
+|Mutex non-recursive rule
+|`test_kMutexLock_rejects_recursive_lock`
+
+|`MUTX_RQ_04`
+|Unlocking an unlocked mutex is invalid and rejected.
+|Mutex unlock validity
+|`test_kMutexUnlock_rejects_unlock_when_mutex_not_locked`
+
+|`MUTX_RQ_05`
+|Unlock by non-owner is invalid and rejected.
+|Mutex ownership
+|`test_kMutexUnlock_rejects_non_owner`
+
+|`MUTX_RQ_06`
+|Invalid lock timeout values are rejected without queue corruption.
+|Mutex timeout validation
+|`test_kMutexLock_rejects_invalid_timeout_when_contended`
+
+|`MUTX_RQ_07`
+|Priority inheritance is transitive through lock dependency chains.
+|Priority Inversion and PIP
+|`test_kMutexLock_applies_transitive_priority_inheritance`
+
+|`MUTX_RQ_08`
+|With `RK_NO_INHERIT`, owner effective priority is not raised by contention.
+|Protocol flag semantics
+|`test_kMutexLock_without_inheritance_does_not_raise_owner_priority`
+
+|`MUTX_RQ_09`
+|Unlock handover transfers ownership to a waiting task and restores previous owner nominal priority.
+|Mutex unlock and PIP restoration
+|`test_kMutexUnlock_handover_transfers_ownership_and_restores_priority`
+
+|`MUTX_RQ_10`
+|`query()` reports lock state (`0` unlocked, `1` locked).
+|Mutex query
+|`test_kMutexQuery_reports_lock_state`
+|====================
+
+==== Message Queue (`MSGQ`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Description |Specification basis |Covered test case(s)
+|`MSGQ_RQ_01`
+|Queue message size is fixed at init and must be one of 1/2/4/8 words.
+|Message Queue size of a message
+|`test_kMesgQueueInit_validates_supported_message_sizes`
+
+|`MSGQ_RQ_02`
+|Messages are transmitted by copy.
+|Message Queue by-copy semantics
+|`test_kMesgQueueSendRecv_is_by_copy_and_preserves_fifo_order`
+
+|`MSGQ_RQ_03`
+|Queue preserves FIFO order.
+|Message Queue FIFO behaviour
+|`test_kMesgQueueSendRecv_is_by_copy_and_preserves_fifo_order`
+
+|`MSGQ_RQ_04`
+|Non-blocking receive on empty queue returns `RK_ERR_MESGQ_EMPTY`.
+|Blocking and non-blocking behaviour
+|`test_kMesgQueue_no_wait_returns_empty_and_full_without_blocking`
+
+|`MSGQ_RQ_05`
+|Non-blocking send on full queue returns `RK_ERR_MESGQ_FULL`.
+|Blocking and non-blocking behaviour
+|`test_kMesgQueue_no_wait_returns_empty_and_full_without_blocking`
+
+|`MSGQ_RQ_06`
+|If queue owner is set, only owner task can receive.
+|Ownership and priority inversion
+|`test_kMesgQueue_owner_only_receiver_is_enforced`
+
+|`MSGQ_RQ_07`
+|Registered send-notify callback runs on each successful send.
+|Notify callback
+|`test_kMesgQueue_notify_callback_runs_on_successful_send`
+
+|`MSGQ_RQ_08`
+|`reset()` restores queue to initial state and releases blocked waiters.
+|Message Queue reset semantics
+|`test_kMesgQueueReset_clears_queue_and_wakes_waiter`
+
+|`MSGQ_RQ_09`
+|`reset()` from ISR is deferred; immediate queue state remains unchanged until post-processing.
+|Deferred ISR processing model
+|`test_kMesgQueueReset_in_isr_defers_when_waiters_exist`
+|====================
+
+==== Mailbox (`MBOX`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`MBOX_RQ_01`
+|`kMailboxInit()` initialises a one-word, single-slot mailbox in empty state.
+|Mailbox API contract
+|`test_kMailboxInit_configures_single_slot_queue_and_empty_state`
+
+|`MBOX_RQ_02`
+|`kMailboxPost()` and `kMailboxPend()` transmit by copy and consume the slot on receive.
+|Mailbox send/receive behaviour
+|`test_kMailboxPostPend_roundtrip_is_by_copy_and_clears_slot`
+
+|`MBOX_RQ_03`
+|`kMailboxPeek()` is non-destructive and does not consume the mailbox slot.
+|Mailbox peek semantics
+|`test_kMailboxPeek_is_non_destructive`
+
+|`MBOX_RQ_04`
+|`kMailboxPostOvw()` overwrites the current mailbox message with the latest value.
+|Mailbox overwrite semantics
+|`test_kMailboxPostOvw_overwrites_existing_message`
+
+|`MBOX_RQ_05`
+|`kMailboxSetOwner()` is single-assignment and owner-only receive is enforced.
+|Mailbox ownership
+|`test_kMailboxSetOwner_enforces_single_assignment_and_owner_only_receive`
+
+|`MBOX_RQ_06`
+|`kMailboxReset()` restores empty mailbox state and clears owner binding.
+|Mailbox reset semantics
+|`test_kMailboxReset_empties_mailbox_and_clears_owner`
+|====================
+
+==== Port (`PORT`)
+[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
+|====================
+|ID |Invariant |Specification basis |Covered test case(s)
+|`PORT_RQ_01`
+|Port init requires message size including metadata words and binds a server endpoint owner.
+|Port message format and endpoint ownership
+|`test_kPortInit_requires_metadata_words_and_sets_server_endpoint`
+
+|`PORT_RQ_02`
+|Port owner assignment is single-shot (cannot be reassigned after init).
+|Port ownership
+|`test_kPortOwner_is_single_assignment`
+
+|`PORT_RQ_03`
+|`kPortSend()` records sender metadata and clears reply route for one-way request.
+|Port request metadata
+|`test_kPortSend_writes_sender_metadata_and_null_reply_route`
+
+|`PORT_RQ_04`
+|Only owner task can receive from the port queue.
+|Port owner-only receive
+|`test_kPortRecv_rejects_non_owner_receiver`
+
+|`PORT_RQ_05`
+|On receive, server may temporarily adopt client priority while serving request.
+|Synchronous client-server procedure call
+|`test_kPortRecv_and_server_done_move_ready_server_between_priority_queues`, `test_kPortSend_and_recv_adopts_sender_priority`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion`
+
+|`PORT_RQ_06`
+|`kPortServerDone()` restores server priority to nominal.
+|Server completion semantics
+|`test_kPortRecv_and_server_done_move_ready_server_between_priority_queues`, `test_kPortSend_and_recv_adopts_sender_priority`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion`
+
+|`PORT_RQ_07`
+|Priority adoption updates ready-queue placement to prevent unrelated-task inversion.
+|Priority-aware server execution
+|`test_kPortRecv_priority_adoption_prevents_unrelated_task_inversion`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion`
+
+|`PORT_RQ_08`
+|Across many clients, dequeue/adoption/restoration invariants remain stable.
+|Port scheduling invariants
+|`test_kPort_multiple_clients_priority_range_preserves_invariants`
+
+|`PORT_RQ_09`
+|`kPortSendRecv()` initialises client reply mailbox and writes call metadata (`senderHandle`, `replyBox`).
+|`kPortSendRecv()` request/reply contract
+|`test_kPortSendRecv_initialises_reply_box_and_sets_call_metadata`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion`
+
+|`PORT_RQ_10`
+|`kPortSendRecv()` rejects reply mailbox owned by another task and preserves original message metadata on failure.
+|Reply-route ownership rule
+|`test_kPortSendRecv_rejects_reply_box_owned_by_other_task`
+
+|`PORT_RQ_11`
+|`kPortReply()` requires reply-route metadata (`replyBox`) in message header.
+|Reply path contract
+|`test_kPortReply_requires_reply_box_in_message_metadata`
+
+|`PORT_RQ_12`
+|`kPortReplyDone()` demotes server priority even when reply posting fails.
+|Server demotion rule
+|`test_kPortReplyDone_demotes_server_even_when_reply_fails`
+
+|`PORT_RQ_13`
+|`kPortReplyDone()` posts reply code into client mailbox and demotes server to nominal priority.
+|Request/reply completion
+|`test_kPortReplyDone_posts_reply_and_demotes_server`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion`
+
+|`PORT_RQ_14`
+|End-to-end `kPortSendRecv()` with multiple clients returns per-request replies correctly.
+|Synchronous procedure call correctness
+|`test_kPortSendRecv_multiple_clients_sum_reply`
+
+|`PORT_RQ_15`
+|If a client times out while waiting for a reply, timeout handling unblocks the client, clears its waiting state, and leaves stale reply-box data that is discarded on the next call.
+|Reply-timeout handling
+|`test_kPortSendRecv_timeout_marks_client_timeout_path_and_cleans_wait_state`, `test_kPortSendRecv_discards_stale_reply_before_waiting_for_new_reply`
+
+|`PORT_RQ_16`
+|If a timed-out client leaves a full reply mailbox, server reply fails fast (`RK_ERR_MESGQ_FULL`) and server priority is still demoted to nominal.
+|Timeout effect on server completion path
+|`test_kPortReplyDone_fails_fast_on_full_reply_mailbox_and_demotes_server`
+|====================

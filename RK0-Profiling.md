@@ -340,13 +340,12 @@ PendSV_Handler:
    STR  R3, [R2]
 /* this adds  12 cycles */
     CPSIE I /* 1 cycle */
-    BX LR /* restoring hw frame here will take ~12 cycles, assuming it straight returning to the chosen task as in the example */
+    BX LR /* restoring hw frame here will take ~12 cycles, 
+assuming it straight returning to the chosen task as in the example */
 
 /* the ctxtSwtchCycles then must be ctxtSwtchCycles + 13 cycles (CPSI+BX LR) - 20 cycles (DWT math overhead) */
 /*  total = ctxtSwtchCycles - 7 */
-Results
 ```
-The result is as follows:
 
 <img width="1184" height="157" alt="image" src="https://github.com/user-attachments/assets/4137b98e-49ab-4682-81f6-22e08782da40" />
 

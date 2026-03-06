@@ -194,9 +194,10 @@ This will start QEMU and open a GDB server on `localhost:1234`.
 
 
 
-The building system uses `make` assuming Unix-like environment. On Windows can you either use WSL subsystem 
-or the [MSYS2](https://www.msys2.org/wiki/MSYS2-introduction/) platform. It works perfect.
-(If you use Cygwin or any other platform I am unaware of, you might know what to do)
+The build system assumes a Unix-like environment and uses make.
+
+On Windows use either WSL or [MSYS2](https://www.msys2.org/wiki/MSYS2-introduction/) platform.
+If you are using Cygwin or something else, you likely already know what to do.
 
 ### Using WSL
 
@@ -356,8 +357,7 @@ Open the Run panel and press `F5`.
 
 ## 🐧 Linux (Debian-based): QEMU and text-mode debugging  
 
-For the record: if you are using VSCode on Linux, besides not telling anyone -- follow the same procedures for WSL or macOS.
-
+For the record: if you are using VSCode on Linux, besides not telling anyone -- follow the same procedures for WSL.
 ---
 
 ### Dependencies

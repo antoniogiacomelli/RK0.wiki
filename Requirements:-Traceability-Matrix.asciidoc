@@ -105,6 +105,19 @@
 |`test_kTaskEventQuery_reads_flags_and_checks_inputs`
 |====================
 
+box Requirement Matrix
+
+[width="100%",options="header"]
+|===
+|Requirement |Description |Verification
+|TMAIL_RQ_01 |`kTaskMaiSend` overwrites any existing mail without blocking (latest-wins pointer). |`ut_ktaskmailbox`: `test_TaskMailbox_send_overwrites_latest`
+|TMAIL_RQ_02 |`kTaskMailRecv` returns the stored pointer and clears the slot when mail is present. |`ut_ktaskmailbox`: `test_TaskMailbox_recv_nowait_returns_and_clears`
+|TMAIL_RQ_03 |Non-blocking receive on an empty mailbox returns `RK_ERR_MESGQ_EMPTY` without side effects. |`ut_ktaskmailbox`: `test_TaskMailbox_recv_nowait_empty_reports_empty`
+|TMAIL_RQ_04 |Blocking receive times out when no mail arrives within the requested period. |`ut_ktaskmailbox`: `test_TaskMailbox_blocking_recv_times_out_when_empty`
+|TMAIL_RQ_05 |Blocking receive wakes when a sender posts and returns the posted pointer. |`ut_ktaskmailbox`: `test_TaskMailbox_blocking_recv_wakes_on_send`
+|TMAIL_RQ_06 |Sender input validation: NULL mail pointer yields `RK_ERR_OBJ_NULL`; receiver handle must be within the task range. |`ut_ktaskmailbox`: `test_TaskMailbox_validates_inputs`
+|===
+
 ==== Deferred Signals (`DSIG`)
 *_ASR_ is the legacy name, standing for for Asynchronous Signal Routine.
 

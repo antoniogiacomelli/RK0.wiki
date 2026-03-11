@@ -105,7 +105,7 @@
 |`test_kTaskEventQuery_reads_flags_and_checks_inputs`
 |====================
 
-box Requirement Matrix
+#Task Mailbox (`TMAIL`)
 
 [width="100%",options="header"]
 |===

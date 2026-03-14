@@ -19,7 +19,7 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 *RK0* was designed from scratch to make reasoning about worst-case execution time (WCET) as straightforward as possible.
 To that end, it adopts a *Scheduler-Centred model*: a task must enter *READY* before it can be dispatched.
 
-By assigning  *clean semantics* to every inter-task communication mechanism, yields the following cathegories:
+By assigning  *clean semantics* to every inter-task communication mechanism, yields the following classification, so that blocking, priority propagation, ownership and latency are explicit and analysable.
 
 - *Notification*: execution progress depends on the fact that *something* has happened.  
   *Events*, *Binary Semaphores*, and *Deferred Signals* fall into this category.
@@ -42,7 +42,6 @@ By assigning  *clean semantics* to every inter-task communication mechanism, yie
 
 - *Temporal control*: *Sleep Timers* define when a task becomes *READY* again and how overruns are handled.
 
-This classification exists so that blocking, priority propagation and latency changes are explicit and analysable.
 
 ### Programming with _RK0_
 

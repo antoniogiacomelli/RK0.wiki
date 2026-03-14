@@ -14,7 +14,10 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 
 ---
 
-## Design _Ethos_
+
+_RK0_ is a _Real-Time Executive for application-specific_ firmware on constrained MCU-based solutions driving physical processes. Programming these systems is less about 'using APIs' (or fighting them) and more about reasoning on runtime behaviour: which tasks exist, which events wake them, what put them to sleep, and what worst-case bounds follow. And, you do mind the hardware. 
+
+## Design Ethos
 
 *RK0* was designed from scratch to make reasoning about worst-case execution time (WCET) as straightforward as possible.
 To that end, it adopts a *Scheduler-Centred model*: a task must enter *READY* before it can be dispatched.
@@ -42,10 +45,8 @@ By assigning  *clean semantics* to every inter-task communication mechanism, yie
 
 - *Temporal control*: *Sleep Timers* define when a task becomes *READY* again and how overruns are handled.
 
-
-### Programming with _RK0_
-
-_RK0_ is a _Real-Time Executive for application-specific_ firmware on constrained MCU-based solutions driving physical processes. Programming these systems is less about 'using APIs' (or fighting them) and more about reasoning on runtime behaviour: which tasks exist, which events wake them, what put them to sleep, and what worst-case bounds follow. And, you do mind the hardware. 
+_RK0_ supports both shared-state and message-passing programming paradigms. The application example on this repository showcases this
+duality.
 
 #### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**
 
@@ -63,42 +64,20 @@ _RK0_ is a _Real-Time Executive for application-specific_ firmware on constraine
 * Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an allocator that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
 
 
-#### **Priority is urgency**
-
-* The scheduler always selects the highest-priority READY task. 
-* A task after selected to run, will run until it blocks, yields, or is preempted by a higher-priority READY task.
-* This is not only real-time mindset, it enforces rational design of tasks as they need to have a reason to exist, a well-defined job to execute and an urgency.
-* Time-slice is not a kernel concern.
-
-#### **Shared-state and Message-Passing paradigms**
-
-* Much effort was put on the selection and design of classic concurrency mechanisms: from crude stateless Sleep Queues to Mutexes with fully transitive priority inheritance. They are self-contained and composable mechanisms. 
-
-* Remarkably for message-passing over shared-memory, _RK0_ chose to enforce real-time policy by design. What normally would be a convenient way for exchanging data+synchronising over shared-memory was turned into kernel primitives. 
-
-* You can use both paradigms or just one. If you have an use case that does not seem to have a dual implementation let me know.
-
-#### **Got the time**
-
-- Periodicity mechanisms that can be phase-aware, when compensating for time-drifts. Bounded waitings. Application Timers.  
-
-
-#### Threat model
-
-It should be clear now that _RK0_ does not aim to be a fit for every application domain. 
-
-_Where RK0 fits_
+#### Where RK0 fits
 
 * RK0 is suitable systems which quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed-model which most real-time critical applications fit. 
  
-_Where it doesn't_
+#### Where it doesn't
 
 * Any solution that until recently was handled by MMU equipped, moderately powerful devices, runnning tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that face it on the web, exposing to high attack surface.
 
 
-### Application structure
+***
+
+## Application structure
  
-The example code implements a Synchronisation Barrier - so-called Rendezvous. The Barrier is structured as a Monitor using a Condition Variable model. Note that a Condition Variable is not a primitive (there is no `RK_COND_VAR`). Alternatively a general (stateless) Sleep Queue is used along with a Mutex Semaphore. There are helpers functions to manipulate any combination of Sleep Queues and Mutexes atomically for `signal`, `wait` and `broadcast` operations - suitable for a _Mesa_ monitor test-loop:
+The example code below, implements a Synchronisation Barrier - so-called Rendezvous. The Barrier is structured as a Monitor using a Condition Variable model. Note that a Condition Variable is not a primitive (there is no `RK_COND_VAR`). Alternatively a general (stateless) Sleep Queue is used along with a Mutex Semaphore. There are helpers functions to manipulate any combination of Sleep Queues and Mutexes atomically for `signal`, `wait` and `broadcast` operations - suitable for a _Mesa_ monitor test-loop:
 ```C
 while(condition == false) 
 { 

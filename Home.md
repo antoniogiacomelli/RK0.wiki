@@ -14,7 +14,37 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 
 ---
 
-## Programming with _RK0_
+## Design _Ethos_
+
+*RK0* was designed from scratch to make reasoning about worst-case execution time (WCET) as straightforward as possible.
+To that end, it adopts a *Scheduler-Centred model*: a task must enter *READY* before it can be dispatched.
+
+By assigning  *clean semantics* to every inter-task communication mechanism, yields the following cathegories:
+
+- *Notification*: execution progress depends on the fact that *something* has happened.  
+  *Events*, *Binary Semaphores*, and *Deferred Signals* fall into this category.
+
+- *Resource counting*: execution progress is controlled by the availability of a resource.  
+  *Counting Semaphores* are the canonical mechanism.
+
+- *Conditional Critical Region (Monitors)*: execution progress depends on the coordination of tasks over shared state.  
+  This is achieved by combining *Mutex Semaphores* and *Sleep Queues*.
+
+- *State transfer*: *Task Mailbox* is the core mechanism for state transfer, conveying the latest snapshot relevant to a task’s progress.  
+  The *Most Recent Message* protocol extends this to a 1-to-many communication pattern.  
+  *Public Mailboxes* may also be used in this way as one of their usage modes.
+
+- *Buffered communication*: *Message Queues* (and *Public Mailboxes*) are the buffered, by-copy message-passing mechanisms.  
+  The *Mail Queue* pattern combines message passing with ownership transfer of data, preserving data integrity while keeping low overhead.
+
+- *Unbuffered communication*: *Ports* support client-server interaction and leverage message-driven priority inheritance.  
+  The server runs at the client’s priority, which may require either boosting or demoting its own priority.
+
+- *Temporal control*: *Sleep Timers* define when a task becomes *READY* again and how overruns are handled.
+
+This classification exists so that blocking, priority propagation and latency changes are explicit and analysable.
+
+### Programming with _RK0_
 
 _RK0_ is a _Real-Time Executive for application-specific_ firmware on constrained MCU-based solutions driving physical processes. Programming these systems is less about 'using APIs' (or fighting them) and more about reasoning on runtime behaviour: which tasks exist, which events wake them, what put them to sleep, and what worst-case bounds follow. And, you do mind the hardware. 
 

@@ -18,9 +18,7 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 *RK0* was designed from scratch to make reasoning about worst-case execution time (WCET) as straightforward as possible.
 To that end, it adopts a *Scheduler-Centred model*: no mechanism that changes a task state bypasses the scheduler. 
 
-By assigning  *clean semantics* to every inter-task communication mechanism, so that blocking, priority propagation, ownership and latency are explicit and analysable.
- 
-Mechanisms can be classified as follows:
+By assigning  *clean semantics* to every inter-task communication mechanism, so that blocking, priority propagation, ownership and latency are explicit and analysable, the following mechanisms classification follows:
 
 - *Notification*: execution progress depends on the fact that *something* has happened.  
   *Events*, *Binary Semaphores*, and *Deferred Signals* fall into this category.

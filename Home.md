@@ -81,7 +81,7 @@ Suppose three tasks are cooperating - each one executes part of a job. For every
 We make them 'meet' on a synchronisation point before starting the next round of work. 
 
 
-#### Configuring the kernel
+### Configuring the kernel
 
 Knowing that we want to use the Application Logger Facility:
 

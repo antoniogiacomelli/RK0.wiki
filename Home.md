@@ -13,7 +13,7 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 ---
 
 
-## Design Ethos
+## [Design Ethos](https://kernel0.org/2026/03/14/execution-progress-in-rk0/)
 
 *RK0* was designed from scratch to make reasoning about worst-case execution time (WCET) as straightforward as possible.
 To that end, it adopts a *Scheduler-Centred model*: no mechanism that changes a task state bypasses the scheduler. 

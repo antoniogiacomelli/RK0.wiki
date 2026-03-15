@@ -16,7 +16,7 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 ## Design Ethos
 
 *RK0* was designed from scratch to make reasoning about worst-case execution time (WCET) as straightforward as possible.
-To that end, it adopts a *Scheduler-Centred model*: a task must enter *READY* before it can be dispatched.
+To that end, it adopts a *Scheduler-Centred model*: no mechanism that changes a task state bypasses the scheduler. 
 
 By assigning  *clean semantics* to every inter-task communication mechanism, so that blocking, priority propagation, ownership and latency are explicit and analysable.
  

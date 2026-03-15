@@ -20,23 +20,23 @@ To that end, it adopts a *Scheduler-Centred model*: no mechanism that changes a 
 
 By assigning  *clean semantics* to every inter-task communication mechanism, so that blocking, priority propagation, ownership and latency are explicit and analysable, the following mechanisms classification follows:
 
-- *Notification*: execution progress depends on the fact that *something* has happened.  
+- ***Notification***: execution progress depends on the fact that *something* has happened.  
   *Events*, *Binary Semaphores*, and *Deferred Signals* fall into this category.
 
-- *Resource counting*: execution progress is controlled by the availability of a resource.  
+- ***Resource counting***: execution progress is controlled by the availability of a resource.  
   *Counting Semaphores* are the canonical mechanism.
 
-- *Conditional Critical Region (Monitors)*: execution progress depends on the coordination of tasks over shared state.  
+- ***Conditional Critical Region*** (Monitors): execution progress depends on the coordination of tasks over shared state.  
   This is achieved by combining *Mutex Semaphores* and *Sleep Queues*.
 
-- *State transfer*: *Task Mailbox* is the core mechanism for state transfer, conveying the latest snapshot relevant to a task’s progress.  The *Most Recent Message* protocol extends this to a 1-to-many communication pattern.  
+- ***State transfer***: *Task Mailbox* is the core mechanism for state transfer, conveying the latest snapshot relevant to a task’s progress.  The *Most Recent Message* protocol extends this to a 1-to-many communication pattern.  
 
-- *Buffered communication*: *Message Queues* are the buffered, by-copy message-passing mechanisms. Two specialisations derive from Queues: _Public Mailboxes_ and _Ports_.
+- ***Buffered communication***: *Message Queues* are the buffered, by-copy message-passing mechanisms. Two specialisations derive from Queues: _Public Mailboxes_ and _Ports_.
 
-- *Fully-synchronous communication*: *Ports* support client-server interaction and leverage message-driven priority inheritance.  
+- ***Fully-synchronous communication***: *Ports* support client-server interaction and leverage message-driven priority inheritance.  
   The server runs at the client’s priority, which may require either boosting or demoting its own priority. 
 
-- *Temporal control*: *Sleep Timers* define when a task becomes *READY* again and how overruns are handled.
+- ***Temporal control***: *Sleep Timers* define when a task becomes *READY* again and how overruns are handled.
 
 >_RK0_ supports both shared-state and message-passing paradigms. The [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c) showcases this
 duality.

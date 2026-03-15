@@ -8,14 +8,10 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 ### **_RK0_ is unapologetically real-time...**
  **...and embedded as we know it.**
 <img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="10%" align="right" alt="image">
->
-> _It acknowledges (or has not forgotten) the processs/thread abstraction, and the software design approach inherited from general purpose systems has 'time' as an afterthought.
-> Conservative policies make Response-Time-Analysis easier. A (comprehensive) set of modular services – some quite distinctive – are tailored for concrete real-time demands._
+>_RK0_ is a _Real-Time Executive for application-specific_ firmware on constrained MCU-based solutions driving physical processes. >Programming these systems is less about 'using APIs' (or fighting them) and more about reasoning on runtime behaviour: which tasks exist, which events wake them, what put them to sleep, and what worst-case bounds follow. And, you do mind the hardware. 
 
 ---
 
-
-_RK0_ is a _Real-Time Executive for application-specific_ firmware on constrained MCU-based solutions driving physical processes. Programming these systems is less about 'using APIs' (or fighting them) and more about reasoning on runtime behaviour: which tasks exist, which events wake them, what put them to sleep, and what worst-case bounds follow. And, you do mind the hardware. 
 
 ## Design Ethos
 
@@ -48,14 +44,14 @@ By assigning  *clean semantics* to every inter-task communication mechanism, yie
 _RK0_ supports both shared-state and message-passing programming paradigms. The application example on this repository showcases this
 duality.
 
-#### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**
+### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**
 
 * The Execution Image is a _single-process_. Roughly, we enable concurrency over a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, we chose to call a _Task_:
    * User Tasks and System Tasks have the same privilege, while running on separate stack pointers.
    * Rationale for both decisions are on the Docbook.   
 
 
-#### Memory Model
+### Memory Model
 
 * Memory is mapped to the physical memory - we are talking about CPUs on the range of 8-256 KiB of RAM. 
 
@@ -64,14 +60,11 @@ duality.
 * Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an allocator that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
 
 
-#### Where RK0 fits
+### Where RK0 fits and where it doesn't
 
 * RK0 is suitable systems which quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed-model which most real-time critical applications fit. 
  
-#### Where it doesn't
-
-* Any solution that until recently was handled by MMU equipped, moderately powerful devices, runnning tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that face it on the web, exposing to high attack surface.
-
+* It doesn't target any solution that until recently was handled by MMU equipped, moderately powerful devices, runnning tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that face it on the web, exposing to high attack surface.
 
 ***
 

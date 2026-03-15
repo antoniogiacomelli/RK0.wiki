@@ -36,8 +36,8 @@ Mechanisms can be classified as follows:
 - *Buffered communication*: *Message Queues* (and *Public Mailboxes*) are the buffered, by-copy message-passing mechanisms.  
   The *Mail Queue* pattern combines message passing with ownership transfer of data, preserving data integrity while keeping low overhead.
 
-- *Unbuffered communication*: *Ports* support client-server interaction and leverage message-driven priority inheritance.  
-  The server runs at the client’s priority, which may require either boosting or demoting its own priority.
+- *Fully-synchronous communication*: *Ports* support client-server interaction and leverage message-driven priority inheritance.  
+  The server runs at the client’s priority, which may require either boosting or demoting its own priority. 
 
 - *Temporal control*: *Sleep Timers* define when a task becomes *READY* again and how overruns are handled.
 

@@ -33,8 +33,7 @@ Mechanisms can be classified as follows:
 
 - *State transfer*: *Task Mailbox* is the core mechanism for state transfer, conveying the latest snapshot relevant to a task’s progress.  The *Most Recent Message* protocol extends this to a 1-to-many communication pattern.  
 
-- *Buffered communication*: *Message Queues* (and *Public Mailboxes*) are the buffered, by-copy message-passing mechanisms.  
-  The *Mail Queue* pattern combines message passing with ownership transfer of data, preserving data integrity while keeping low overhead.
+- *Buffered communication*: *Message Queues* are the buffered, by-copy message-passing mechanisms. Two specialisations derive from Queues: _Public Mailboxes_ and _Ports_.
 
 - *Fully-synchronous communication*: *Ports* support client-server interaction and leverage message-driven priority inheritance.  
   The server runs at the client’s priority, which may require either boosting or demoting its own priority. 

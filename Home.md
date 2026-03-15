@@ -31,9 +31,7 @@ Mechanisms can be classified as follows:
 - *Conditional Critical Region (Monitors)*: execution progress depends on the coordination of tasks over shared state.  
   This is achieved by combining *Mutex Semaphores* and *Sleep Queues*.
 
-- *State transfer*: *Task Mailbox* is the core mechanism for state transfer, conveying the latest snapshot relevant to a task’s progress.  
-  The *Most Recent Message* protocol extends this to a 1-to-many communication pattern.  
-  *Public Mailboxes* may also be used in this way as one of their usage modes.
+- *State transfer*: *Task Mailbox* is the core mechanism for state transfer, conveying the latest snapshot relevant to a task’s progress.  The *Most Recent Message* protocol extends this to a 1-to-many communication pattern.  *Public Mailboxes* are able to be used on this way although they originally _buffered_.
 
 - *Buffered communication*: *Message Queues* (and *Public Mailboxes*) are the buffered, by-copy message-passing mechanisms.  
   The *Mail Queue* pattern combines message passing with ownership transfer of data, preserving data integrity while keeping low overhead.

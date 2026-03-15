@@ -31,7 +31,7 @@ Mechanisms can be classified as follows:
 - *Conditional Critical Region (Monitors)*: execution progress depends on the coordination of tasks over shared state.  
   This is achieved by combining *Mutex Semaphores* and *Sleep Queues*.
 
-- *State transfer*: *Task Mailbox* is the core mechanism for state transfer, conveying the latest snapshot relevant to a task’s progress.  The *Most Recent Message* protocol extends this to a 1-to-many communication pattern.  *Public Mailboxes* are able to be used on this way although they originally _buffered_.
+- *State transfer*: *Task Mailbox* is the core mechanism for state transfer, conveying the latest snapshot relevant to a task’s progress.  The *Most Recent Message* protocol extends this to a 1-to-many communication pattern.  
 
 - *Buffered communication*: *Message Queues* (and *Public Mailboxes*) are the buffered, by-copy message-passing mechanisms.  
   The *Mail Queue* pattern combines message passing with ownership transfer of data, preserving data integrity while keeping low overhead.
@@ -41,7 +41,7 @@ Mechanisms can be classified as follows:
 
 - *Temporal control*: *Sleep Timers* define when a task becomes *READY* again and how overruns are handled.
 
-_RK0_ supports both shared-state and message-passing programming paradigms. The application example on this repository showcases this
+>_RK0_ supports both shared-state and message-passing paradigms. The [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c) showcases this
 duality.
 
 ### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**

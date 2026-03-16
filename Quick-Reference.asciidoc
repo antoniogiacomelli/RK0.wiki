@@ -159,7 +159,7 @@ Use `kSleepDelay()` for a simple relative delay of the current task.
 
 === Periodic Releases
 
-These are timers that compensate for drifts in between calls to keep period. 
+These are timers that compensate for drifts in between calls to meet a periodic execution rate. 
 
 ==== Phase-locked Release
 [source,c]
@@ -168,9 +168,9 @@ RK_ERR kSleepRelease(RK_TICK const period);
 ----
 
 `kSleepRelease(T)` consider all tasks using this primitive have the same initial phase, that is the kernel
-epoch. In this sense, when `Task C` calls `kSleepRelease` it will compute its total sleep time based on 
-`T` and when scheduler has started. It is aligned to RMS model.
-A `kSleepRelease` will not execute tasks wich overrun exceeded more than 1 period. See the Docbook for more info.
+epoch. In this sense, when `Task C` calls `kSleepRelease(T)` it will sleep enough to be released when time meets `T`, taking into account all elapsed time including the execution time of other tasks. 
+
+A `kSleepRelease` will not execute tasks wich overrun exceeded more than 1 period, because it would be violating phase.
 
 === Sleep Until
 

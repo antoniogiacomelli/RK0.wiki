@@ -1,8 +1,8 @@
-= RK0 User's Guide
-:doctype: book
+= RK0 - Quick User's Guide
+:doctype: doc
 :toc: left
-:toclevels: 3
-:sectnums:
+:toclevels: 1
+
 
 == Scope
 

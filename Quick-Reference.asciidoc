@@ -1,14 +1,12 @@
-= RK0 User's Guide  
+RK0 Practical Guide to Services and APIs
 :toclevels: 0
-:toc: nonne
+:toc: none
 
-Practical Guide to Services and APIs
 
 == Scope
 
 This guide is a practical reference for RK0 application developers. It describes the services exposed through `kapi.h`, their intended use, and the basic operating pattern of each API.
 
-This is not a design note. It does not discuss RK0 philosophy or internal rationale. The purpose is to help the reader select the appropriate service and use it correctly.
 
 == Conventions
 

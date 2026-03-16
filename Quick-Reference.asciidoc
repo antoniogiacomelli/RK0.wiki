@@ -32,7 +32,7 @@ The compilation unit where `main()` is:
 The compilation unit where the application tasks are:
 
 1. Declare tasks and other kernel objects.
-2. Initialise tasks and the objects on the function `VOID kApplicationUnit(VOID)`.
+2. Initialise tasks and the objects on a function called `VOID kApplicationInit(VOID)`.
 
 P.S.: `main()` and the applications can be in the same compilation unit. 
 

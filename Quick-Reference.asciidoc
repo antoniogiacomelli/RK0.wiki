@@ -36,6 +36,46 @@ The compilation unit where the application tasks are:
 
 P.S.: `main()` and the applications can be in the same compilation unit. 
 
+== Scheduler behaviour
+
+- A task can assumes 3 states: 
+
+. _READY_:   is not the highest priority ready task yet so it can switch to `RUNNING`.
+. _RUNNING_: occupying CPU because it is the highest priority ready task. 
+. _WAITING_: an 'event' must happen so it can switch to `READY`. Logically `WAITING` is represented as several pseudo-states related to
+the event nature.
+
+Knowing the that the READY tasks are within a table of FIFO Queues, and each row is related to a priority:
+
+**The highest priority ready task is at the head of highest priority non-empty ready queue.**
+
+We can outline the scheduler policy:
+
+* A task must switch to the READY state before being eligible for scheduling.
+
+* After a task is dispatched it will keep RUNNING until preempted by a higher priority task, blocked or yielding.
+
+* A yield will only switch tasks if there is another task with equal or higher priority that is ready.
+
+* A task will switch from RUNNING to READY if yielding or if being preempted by a higher priority task. Otherwise it can only go to a WAITING state, and eventually switch back to READY.
+
+* When a task is preempted by a higher priority task, it switches from RUNNING to READY and is placed back on the head position of its Ready Queue. This means that it will be resumed as soon as it is the highest priority ready task again.
+
+* On the contrary, if a task yields, it tells the scheduler it has completed its cycle. Then, it will be enqueued on the ready queue tail - the last queue position.
+
+* When a task waits it is suspended until a condition is satisfied.
+
+* When the condition is satisfied, it switches from WAITING to READY, and is enqueued on the tail.
+
+* So, tasks with the same priority cooperate by either yielding or waiting.
+
+* If a task never yields or waits, other tasks with the same or lower priority will starve.
+
+* Finally, Tasks with the same priority are initially placed on the Ready Queue associated with that priority in the order they are created.
+
+---
+
+
 == Task Management
 
 Task-management services create tasks, initialise the kernel, and expose task identity helpers.
@@ -76,6 +116,8 @@ RK_ERR kCreateTask(
                    const ULONG preempt); 
 ----
 
+
+
 === Yield
 
 Explicitly yield the processor with:
@@ -85,7 +127,7 @@ Explicitly yield the processor with:
 VOID kYield(VOID);
 ----
 
-Use `kYield()` when a task of has finished its cycle or wants to give a task of equal priority to run.
+An `kYield()` will voluntarily put the caller at the tail of its ready queue, and the task at the queue's head will run.
 
 === Task Query Functions
 

@@ -1,4 +1,4 @@
-=RK0 Practical Guide to Services and APIs
+= RK0 Practical Guide to Services and APIs
 :toclevels: 0
 :toc: none
 

@@ -7,7 +7,7 @@
 
 This guide is a practical reference for RK0 application developers. It describes the services exposed through `kapi.h`, their intended use, and the basic operating pattern of each API.
 
-
+_This text was partially generated using AI. Any inconsistence the authoritative document is the Docbook._
 == Conventions
 
 The following conventions apply throughout this guide:

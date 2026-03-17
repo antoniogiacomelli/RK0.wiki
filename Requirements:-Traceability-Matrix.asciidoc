@@ -48,16 +48,6 @@
 |`kSchUnlock()` is a no-op when scheduler lock depth is already zero.
 |Scheduler Lock
 |`test_kSchUnlock_is_noop_when_scheduler_is_not_locked`
-
-|`SCH_RQ_10`
-|If the next READY task has queued ASR entries, it is intercepted and the system signal-handler task is dispatched first.
-|ASR delivery path
-|`test_kSwtch_signal_queue_intercepts_selected_task_with_sighandler`
-
-|`SCH_RQ_11`
-|A READY task with an attached ASR record but an empty ASR queue runs normally (no interception).
-|ASR delivery path
-|`test_kSwtch_signal_queue_task_without_pending_signals_runs_normally`
 |====================
 
 ==== Task Event (`TEVT`)
@@ -117,43 +107,6 @@
 |TMAIL_RQ_05 |Blocking receive wakes when a sender posts and returns the posted pointer. |`ut_ktaskmailbox`: `test_TaskMailbox_blocking_recv_wakes_on_send`
 |TMAIL_RQ_06 |Sender input validation: NULL mail pointer yields `RK_ERR_OBJ_NULL`; receiver handle must be within the task range. |`ut_ktaskmailbox`: `test_TaskMailbox_validates_inputs`
 |===
-
-==== Deferred Signals (`DSIG`)
-*_ASR_ is the legacy name, standing for for Asynchronous Signal Routine.
-
-[cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]
-|====================
-|ID |Invariant |Specification basis |Covered test case(s)
-|`ASRQ_RQ_01`
-|DSignal profile is enabled and queue depth is configured for these invariants (`RK_CONF_DSIGNAL`, `RK_CONF_DSIGNAL_QUEUE_SIZE >= 4` in test build).
-|Deferred Task Signals (DSignal)
-|`test_asr_profile_is_enabled`
-
-|`ASRQ_RQ_02`
-|Signal IDs are bounded (1..32) and delivered with payload to the registered handler.
-|Deferred Task Signals (DSignal)
-|`test_kDSignalSend_accepts_large_numeric_signal_id`
-
-|`ASRQ_RQ_03`
-|Repeated sends of the same signal ID preserve queue occurrence order and payload order.
-|Deferred Task Signals (DSignal)
-|`test_kDSignalSendInfo_queue_preserves_occurrence_order`
-
-|`ASRQ_RQ_04`
-|Per-task DSignal queueing is bounded by configured FIFO depth (`qDepth`); overflow returns `RK_ERR_SIGNALQ_FULL`.
-|Deferred Task Signals (DSignal)
-|`test_kDSignalSendInfo_queue_is_bounded_and_returns_full`
-
-|`ASRQ_RQ_05`
-|Delivery order across different signal IDs follows FIFO send order (no priority reordering).
-|Deferred Task Signals (DSignal)
-|`test_kDSignalSendInfo_multisignal_order_follows_queue_policy`
-
-|`ASRQ_RQ_06`
-|Rebinding a task to a second DSignal record is rejected; active ownership and queued delivery remain bound to the first attached record.
-|Deferred Task Signals (DSignal)
-|`test_kDSignalAttachTask_rejects_rebind_and_keeps_active_record`
-|====================
 
 ==== Sleep Queue (`SLPQ`)
 [cols="1,5,2,5",options="header",frame="all",grid="rows",stripes="even"]

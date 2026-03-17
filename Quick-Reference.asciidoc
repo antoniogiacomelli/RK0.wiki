@@ -441,60 +441,6 @@ Use these helpers when waiting on a shared-state predicate inside a mutex-protec
 
 Communication services transfer data or state between tasks.
 
-=== Deferred Signals
-
-Deferred signals are queued task notifications with payload and per-signal handlers.
-
-==== Initialisation and Attachment
-
-[source,c]
-----
-RK_ERR kDSignalInit(RK_DS_RECORD *const kobj,
-                    RK_DSIGNAL_CATCHER *const handlerTablePtr,
-                    ULONG const queueSize);
-
-RK_ERR kDSignalAttachTask(RK_TASK_HANDLE const taskHandle,
-                          RK_DS_RECORD *const kobj);
-----
-
-Initialise the deferred-signal record, attach it to a task, and then register handlers.
-
-==== Register Handler
-
-[source,c]
-----
-RK_ERR kDSignalRegisterHandler(RK_DS_RECORD *const kobj,
-                               RK_DSIGNAL_ID const signalId,
-                               RK_DSIGNAL_CATCHER const handler);
-----
-
-==== Send Deferred Signal
-
-[source,c]
-----
-RK_ERR kDSignal(RK_TASK_HANDLE const taskHandle,
-                RK_DSIGNAL_ID const signalId,
-                RK_DSIGNAL_INFO const signalInfo);
-----
-
-Helpers:
-
-[source,c]
-----
-#define kDSignalVal(taskHandle, signalId, value)   kDSignal((taskHandle), (signalId), RK_DSIGNAL_VAL_FROM_ULONG(value))
-
-#define kDSignalPtr(taskHandle, signalId, ptrValue)   kDSignal((taskHandle), (signalId), RK_DSIGNAL_VAL_FROM_PTR(ptrValue))
-----
-
-==== Get Current Payload
-
-[source,c]
-----
-RK_DSIGNAL_INFO kDSignalGetInfo(VOID);
-----
-
-Use deferred signals when notification must be queued and handled later in task context.
-
 === Message Queues
 
 Message queues provide buffered by-copy transfer for fixed-size messages.

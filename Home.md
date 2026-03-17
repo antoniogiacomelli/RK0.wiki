@@ -8,8 +8,7 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 ### **Not a minimal RTOS...**
 <img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="10%" align="right" alt="image">
 
-It is neither minimal nor an RTOS in the conventional sense.
-
+It is neither minimal nor an RTOS.
 It is a real-time executive — a kernel designed from first principles — with a disciplined, scheduler-centred model, temporal behaviour is kept structurally intelligible.  
 
 >_RK0_ supports both shared-state and message-passing paradigms. The [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c) showcases this

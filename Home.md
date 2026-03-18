@@ -9,7 +9,7 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 <img src="https://github.com/user-attachments/assets/5d5a15bf-9a3b-4abb-94f7-6449243e8948" width="10%" align="right" alt="image">
 
 It is neither minimal nor an RTOS.
-It is a real-time executive, whose feature set is distinct because it does not collapse all coordination into generic notification. It provides a policy for dealing with recurrent occurrences we need to handle and express reasons to allow our concurrent units to progress.  
+It is a real-time executive, with feature set that embodies policy for the recurrent coordination problems of real-time design. That does not remove choice; it makes it easier to choose by replacing over generalised mechanisms for services that embodies semantics.
 
 >_RK0_ supports both shared-state and message-passing paradigms. The [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c) showcases this
 duality.

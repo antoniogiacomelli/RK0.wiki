@@ -358,7 +358,6 @@ Open the Run panel and press `F5`.
 ## 🐧 Linux (Debian-based): QEMU and text-mode debugging  
 
 For the record: if you are using VSCode on Linux, besides not telling anyone -- follow the same procedures for WSL.
----
 
 ### Dependencies
 

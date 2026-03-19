@@ -9,7 +9,7 @@ The following services are core services in RK0 and are always enabled:
 | Service | Primary semantics | Short description | Typical use |
 |---|---|---|---|
 | **Partition Memory Allocator** | Deterministic storage allocation | Fixed-size, fragmentation-free O(1) allocator | Runtime pools with bounded allocation cost |
-| **Sleep Timers** | Time-based progress | Relative delay, anchored wake-up, and periodic release | Timeouts, periodic tasks, phase-preserving release |
+| **Sleep Timers** | Time-based progress | Relative delay, anchored wake-up, and periodic phase-aligned release | Timeouts, periodic tasks preserving execution count, periodic tasks preserving phase |
 | **Task Event Register** | Private consumable occurrence signalling | Bitwise, task-local event register behaving like a private array of binary semaphores | Local event notification with no payload |
 | **Task Mail** | Directed retained state transfer | Built-in one-slot task-directed message slot | Latest-state handoff between tasks |
 

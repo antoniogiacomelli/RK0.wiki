@@ -5,7 +5,7 @@
 
 # Service Semantics
 
-RK0 services are meant to be orthogonal. Each one exists because the recurrent real-time coordinations a programmer faces on the field can be mapped to distinct contracts. And we are not talking about _design patterns_, we are discussing semantics. P
+RK0 services are meant to be orthogonal. Each one exists because the recurrent real-time coordinations a programmer faces on the field can be mapped to distinct contracts. And we are not talking about _design patterns_, we are discussing semantics. 
 
 ## Core Services
 

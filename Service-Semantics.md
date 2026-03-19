@@ -68,6 +68,11 @@ These services express that an interaction took place and completed:
 - Ports with procedure-calls (unbuffered, synchronous)
 - Ports with asynchronous request/reply
 
+
+### Shared-state conditional waiting 
+
+- Enabled by composing Sleep Queues and Mutexes and using the Condition Variable Model (Monitor) helpers.
+
 ### Time
 
 These services express that a temporal relation matured:

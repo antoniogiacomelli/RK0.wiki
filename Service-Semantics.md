@@ -1,6 +1,11 @@
+
+> In 1972 I wrote a chapter on _Resource Protection for Operating Systems Principles_. (...)
+> I pointed out that type checking in compilers and resource protections on operating systems are solutions for the same problem:
+> to verify automatically that programs only perform meaningful operations on data structures. (P.B. Hansen, The Architecture of Concurrent Programs, 1977).
+
 # Service Semantics
 
-RK0 services are meant to be orthogonal. Each one exists because a recurrent real-time coordination problem has a distinct meaning and should therefore have a distinct contract. They are also to be composed.
+RK0 services are meant to be orthogonal. Each one exists because recurrent real-time coordinations needs  an engineer faces can be mapped to distinct contracts. And we are not talking about _design patterns_, this should be clear from the beginning. Personally, I have seen many mechanisms misused to solve a problem. The learning curve for some RTOSes APIs are steep because they overload the APIs to be 'everything', creating side-effects and constraints that one cannot even deduce.
 
 ## Core Services
 

@@ -20,7 +20,7 @@ The following services are to be enabled by configuration; you will probably alw
 | Service | Primary semantics | Short description | Typical use |
 |---|---|---|---|
 | **Application Timer (Callouts)** | Deferred time-triggered callback | Timer that executes a callback in system-task context | Short deferred timer actions |
-| **Sleep Queue** | Pure waiting relation | Stateless waiting queue with no latched information | Stateless coordination. Usually a building block for shared-state conditional waiting |
+| **Sleep Queue** | Pure waiting relation | Stateless waiting queue with no latched information | Stateless waiting queues. Used as-is when feasible. Often a building block for Monitors |
 | **Counting/Binary Semaphores** | Resource availability / signalling | Counting or binary token-like availability objects | ISR-to-task signalling, bounded resources |
 | **Mutex Semaphores** | Exclusive ownership of shared state | Ownership-aware locks with priority inheritance | Shared state protection across priorities |
 | **Message Queues** | Buffered preserved message transfer | Public fixed-size buffered message passing | When information is to be retained |

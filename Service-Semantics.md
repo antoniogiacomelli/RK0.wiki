@@ -3,7 +3,8 @@
 > _I pointed out that type checking in compilers and resource protection on operating systems are solutions for the same problem:_
 > _to verify automatically that programs only perform meaningful operations on data structures. (P.B. Hansen, The Architecture of Concurrent Programs, 1977)._
 
-# Service Semantics
+
+***
 
 RK0 services are meant to be orthogonal. Each one exists because the recurrent real-time coordinations needs a programmer faces on the field can be mapped to distinct contracts. And we are not talking about _design patterns_, we are discussing semantics. 
 

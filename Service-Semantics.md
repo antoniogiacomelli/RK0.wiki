@@ -5,7 +5,7 @@
 
 # Service Semantics
 
-RK0 services are meant to be orthogonal. Each one exists because recurrent real-time coordinations needs  an engineer faces can be mapped to distinct contracts. And we are not talking about _design patterns_, this should be clear from the beginning. Personally, I have seen many mechanisms misused to solve a problem. The learning curve for some RTOSes APIs are steep because they overload the APIs to be 'everything', creating side-effects and constraints that one cannot even deduce.
+RK0 services are meant to be orthogonal. Each one exists because the recurrent real-time coordinations a programmer faces on the field can be mapped to distinct contracts. And we are not talking about _design patterns_, we are discussing semantics. Personally, I have seen many mechanisms misused to solve every sort of problem. The learning curve for some RTOSes APIs are steep because they overload the APIs to be 'everything', creating side-effects and constraints that one cannot even deduce. 
 
 ## Core Services
 

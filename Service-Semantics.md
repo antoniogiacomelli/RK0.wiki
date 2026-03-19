@@ -1,6 +1,6 @@
 # Service Semantics
 
-RK0 services are not meant to be orthogonal. Each one exists because a recurrent real-time coordination problem has a distinct meaning and should therefore have a distinct contract. They are also to be composed.
+RK0 services are meant to be orthogonal. Each one exists because a recurrent real-time coordination problem has a distinct meaning and should therefore have a distinct contract. They are also to be composed.
 
 ## Core Services
 

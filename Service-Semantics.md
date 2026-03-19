@@ -53,7 +53,7 @@ These services express that something happened. Information is implicit.
 
 - Task Event Register
 - Binary Semaphore (when used as signalling)
-- Application Timer callbacks
+
 
 ### Resource Availability
 

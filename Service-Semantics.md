@@ -1,7 +1,7 @@
 
-> In 1972 I wrote a chapter on _Resource Protection for Operating Systems Principles_. (...)
-> I pointed out that type checking in compilers and resource protection on operating systems are solutions for the same problem:
-> to verify automatically that programs only perform meaningful operations on data structures. (P.B. Hansen, The Architecture of Concurrent Programs, 1977).
+> _In 1972 I wrote a chapter on _Resource Protection for Operating Systems Principles_. (...)_
+_> I pointed out that type checking in compilers and resource protection on operating systems are solutions for the same problem:_
+_> to verify automatically that programs only perform meaningful operations on data structures. (P.B. Hansen, The Architecture of Concurrent Programs, 1977)._
 
 # Service Semantics
 

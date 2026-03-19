@@ -11,6 +11,11 @@ RK0 services are meant to be orthogonal. Each one exists because the recurrent r
 
 The following services are core services in RK0 and are always enabled:
 
+
+*The scheduler*: priority-based, 32 priority levels, 0 is the highest, 31 is the lowest. When a task is dispatched it will keep running until preempted by higher priority task, waiting (sleeping) or yielding (giving up so another task of the same priority can run). 
+When a task is _RUNNING_ and is preempted it returns to head of its _Ready Queue_, meaning it will resume as soon as it is the highest ready priority task again. When a task blocks, switching to a _WAITING_ state when becoming _READY_ it will be enqueued at the tail of its Ready Queue.  While other mechanisms can switch a task from _RUNNING_ to _WAITING_, and from _WAITING_ to _REAY_, only the scheduler is can to switch a task from _READY_ to _RUNNING_. A task transitions to _RUNNING_ if not switching to _READY_ first.
+
+
 | Service | Primary semantics | Short description | Typical use |
 |---|---|---|---|
 | **Partition Memory Allocator** | Deterministic storage allocation | Fixed-size, fragmentation-free O(1) allocator | Runtime pools with bounded allocation cost |

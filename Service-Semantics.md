@@ -6,7 +6,7 @@
 
 ***
 
-RK0 services are meant to be orthogonal. Each one exists because the recurrent real-time coordinations needs a programmer faces on the field can be mapped to distinct contracts. And we are not talking about _design patterns_, we are discussing semantics. 
+RK0 services are meant to be orthogonal. Each one exists because the recurrent real-time coordinations we need to handle on the field can be mapped to distinct contracts. Note, we are not talking about _design patterns_; we are discussing kernel API semantics. 
 
 ## Core Services
 

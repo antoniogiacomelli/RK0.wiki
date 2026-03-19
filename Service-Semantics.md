@@ -14,7 +14,7 @@ The following services are core services in RK0 and are always enabled:
 
 
 *The scheduler*: preemptive priority-based, 32 priority levels, 0 is the highest, 31 is the lowest. Tasks with the same priority are cooperative. When a task is dispatched it will keep running until preempted by higher priority task, waiting (sleeping) or yielding (giving up so another task of the same priority can run). 
-When a task is _RUNNING_ and is preempted it returns to head of its _Ready Queue_, meaning it will resume as soon as it is the highest ready priority task again. If yielding it goes to the tail of its ready queue. If _WAITING_, the transition to _READY_ enqueues at the tail.  While other mechanisms can switch a task from _RUNNING_ to _WAITING_, and from _WAITING_ to _READY_, only the scheduler can  switch a task from _READY_ to _RUNNING_ (dispatch it). A task never is dispatched before switching  to _READY_:  execution progress is scheduler-centred.
+When a task is _RUNNING_ and is preempted it returns to head of its _Ready Queue_, meaning it will resume as soon as it is the highest ready priority task again. If yielding it goes to the tail of its ready queue. If _WAITING_, the transition to _READY_ enqueues at the tail.  While other mechanisms can switch a task from _RUNNING_ to _WAITING_, and from _WAITING_ to _READY_, only the scheduler can  switch a task from _READY_ to _RUNNING_ (dispatch it). A task is never dispatched before switching to _READY_:  execution progress is scheduler-centred.
 
 
 | Service | Primary semantics | Short description | Typical use |

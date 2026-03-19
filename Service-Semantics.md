@@ -69,9 +69,9 @@ These services express that an interaction took place and completed:
 - Ports with asynchronous request/reply
 
 
-### Shared-state conditional waiting 
+### Shared-state predicate waiting 
 
-- Enabled by composing Sleep Queues and Mutexes and using the Condition Variable Model (Monitor) helpers.
+- Enables progress when a complex condition is met. Combine Sleep Queues and Mutexes, and use the Condition Variable Model (Monitor) helpers.
 
 ### Time
 

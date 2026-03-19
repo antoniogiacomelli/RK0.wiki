@@ -1,0 +1,96 @@
+# Service Semantics
+
+This page groups RK0 kernel services by their primary semantics rather than by their implementation details.
+
+RK0 services are not meant to overlap semantically. Each one exists because a recurrent real-time coordination problem has a distinct meaning and should therefore have a distinct contract.
+
+## Core Services
+
+The following services are core services in RK0 and are always enabled:
+
+| Service | Primary semantics | Short description | Typical use |
+|---|---|---|---|
+| **Partition Memory Allocator** | Deterministic storage allocation | Fixed-size, fragmentation-free O(1) allocator | Runtime pools with bounded allocation cost |
+| **Sleep Timers** | Time-based progress | Relative delay, anchored wake-up, and periodic release | Timeouts, periodic tasks, phase-preserving release |
+| **Task Event Register** | Private consumable occurrence signalling | Bitwise, task-local event register behaving like a private array of binary semaphores | Local event notification with no payload |
+| **Task Mail** | Directed retained state transfer | Built-in one-slot task-directed message slot | Latest-state handoff between tasks |
+
+## Additional services
+
+The following services are to be enabled by configuration; you will probably always have a couple of them enabled.
+
+| Service | Primary semantics | Short description | Typical use |
+|---|---|---|---|
+| **Application Timer (Callouts)** | Deferred time-triggered callback | Timer that executes a callback in system-task context | Short deferred timer actions |
+| **Sleep Queue** | Pure waiting relation | Stateless waiting queue with no latched information | Stateless coordination. Usually a building block for shared-state conditional waiting |
+| **Counting/Binary Semaphores** | Resource availability / signalling | Counting or binary token-like availability objects | ISR-to-task signalling, bounded resources |
+| **Mutex Semaphores** | Exclusive ownership of shared state | Ownership-aware locks with priority inheritance | Shared state protection across priorities |
+| **Message Queues** | Buffered preserved message transfer | Public fixed-size buffered message passing | When information is to be retained |
+| **Ports** | Server-end point; request/reply exchange | Asynchronous request/reply or fully synchronous message passing between tasks | Client/server or RPC-like interaction |
+| **MRM** |  Latest-state publication | Most-Recent Message protocol for freshness-oriented delivery | 1-to-many State publication, when stale data is harmful, like servo-control loops |
+
+## Semantic Classes
+
+The services above can also be understood through a few semantic classes.
+
+### Occurrence
+
+These services express that something happened. Information is implicit.
+
+- Task Event Register
+- Binary Semaphore (when used as signalling)
+- Application Timer callbacks
+
+### Resource Availability
+
+These services express that some resource can now be taken:
+
+- Counting Semaphore
+
+### Ownership and Blocking
+
+These services express exclusive ownership and structured blocking:
+
+- Mutex Semaphore
+- Sleep Queue (as waiting structure)
+- Sleep Queue + Mutex (condition-variable / monitor model)
+
+### State Transfer
+
+These services express that relevant information was conveyed:
+
+- Task Mail
+- Message Queue / Public Mailbox
+- MRM
+
+### Request-response
+
+These services express that an interaction took place and completed:
+
+- Ports with procedure-calls (unbuffered, synchronous)
+- Ports with asynchronous request/reply
+
+### Time
+
+These services express that a temporal relation matured:
+
+- kSleep(): suspend a task for the same amount of time on every call
+- kSleepUntil(): for periodic sleeps compensating drifts between calls. Local reference anchor. When overrun happens, it returns immediately - run count is more important than phase.
+- kSleepRelease(): phase-aligned periodic sleeps, also compensate drifts between calls. When overrun larger than 1 period happens, that release is rejected, to prioritise phase.
+- Application Timer: runs a callback as a time-marker.
+
+## Why this split matters
+
+Different causes of progress should not be collapsed into generic mechanisms.
+
+A service in RK0 is chosen not only by what it can do, but by what it means:
+
+- **Task Event** means occurrence
+- **Semaphore** means availability
+- **Mutex** means ownership
+- **Task Mail** means directed retained transfer
+- **MRM** means latest relevant state
+- **Port** means exchange (synchronous or asynchronous)
+- **kSleepRelease()** means periodic release, that preserves phase, not generic delay
+
+This is what keeps the kernel orthogonal and helps preserve a no-surprises programming model.

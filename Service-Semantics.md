@@ -22,7 +22,7 @@ When a task is _RUNNING_ and is preempted it returns to head of its _Ready Queue
 | **Partition Memory Allocator** | Deterministic storage allocation | Fixed-size, fragmentation-free O(1) allocator | Runtime pools with bounded allocation cost |
 | **Sleep Timers** | Time-based progress | Relative delay, anchored wake-up, and periodic phase-aligned release | Timeouts, periodic tasks preserving execution count, periodic tasks preserving phase |
 | **Task Event Register** | Private consumable occurrence signalling | Bitwise, task-local event register behaving like a private array of binary semaphores | Local event notification with no payload |
-| **Task Mail** | Directed retained state transfer | Built-in one-slot task-directed message slot | Latest-state handoff between tasks |
+| **Task Mail** | Directed retained state transfer | Task single mail slot | Latest-state handoff between tasks |
 
 ## Additional services
 
@@ -35,8 +35,13 @@ The following services are to be enabled by configuration; you will probably alw
 | **Counting/Binary Semaphores** | Resource availability / signalling | Counting or binary token-like availability objects | ISR-to-task signalling, bounded resources |
 | **Mutex Semaphores** | Exclusive ownership of shared state | Ownership-aware locks with priority inheritance | Shared state protection across priorities |
 | **Message Queues** | Buffered preserved message transfer | Public fixed-size buffered message passing | When information is to be retained |
+| **Message Queues** | Buffered preserved message transfer | Public fixed-size buffered message passing | When information is to be retained (up to the queue capacity) |
 | **Ports** | Server-end point; request/reply exchange | Asynchronous request/reply or fully synchronous message passing between tasks | Client/server or RPC-like interaction |
 | **MRM** |  Latest-state publication | Most-Recent Message protocol for freshness-oriented delivery | 1-to-many State publication, when stale data is harmful, like servo-control loops |
+
+- _A Signal is either present or absent. Its meaning is implicit_. 
+- _A Message is present or absent and carries data, that changes its meaning. (In RKO), a Mail is a Message that has the size of 1 Word. It is often a pointer, but not always. A Public Mailbox is single slot, 1-word size Message Queue._
+
 
 ## Semantic Classes
 

@@ -1,8 +1,6 @@
 # Service Semantics
 
-This page groups RK0 kernel services by their primary semantics rather than by their implementation details.
-
-RK0 services are not meant to overlap semantically. Each one exists because a recurrent real-time coordination problem has a distinct meaning and should therefore have a distinct contract.
+RK0 services are not meant to be orthogonal. Each one exists because a recurrent real-time coordination problem has a distinct meaning and should therefore have a distinct contract. They are also to be composed.
 
 ## Core Services
 

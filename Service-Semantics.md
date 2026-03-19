@@ -6,7 +6,7 @@
 # Service Semantics
 
 RK0 services are meant to be orthogonal. Each one exists because the recurrent real-time coordinations a programmer faces on the field can be mapped to distinct contracts. And we are not talking about _design patterns_, we are discussing semantics. Personally, I have seen many mechanisms misused to solve every sort of problem.
-_Public Event Flags_ spread throughout compilation units to control a finite-state-machine. Semaphores that would be pended just for the time-out. Task notification and public event flags are real botching many systems around - and the designers are less to blame than those overloading these APIs. 
+_Public Event Flags_ spread throughout compilation units to control a finite-state-machine. Semaphores that would be pended just for the time-out. Task notification and public event flags are botching many systems around - and the designers are less to blame than those overloading these APIs. 
 The learning curve for some RTOSes APIs are steep because they overload the APIs to be 'everything', creating side-effects and constraints that one cannot even deduce. 
 
 ## Core Services

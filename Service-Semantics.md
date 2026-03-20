@@ -39,7 +39,7 @@ The following services are to be enabled by configuration; you will probably alw
 | **MRM** |  Latest-state publication | Most-Recent Message protocol for freshness-oriented delivery | 1-to-many State publication, when stale data is harmful, like servo-control loops |
 
 - _A Signal is either present or absent. Its meaning is implicit_. 
-- _A Message is present or absent and carries data, that changes its meaning. (In RKO), a Mail is a Message that has the size of 1 Word. It is often a pointer, but not always. A Public Mailbox is single slot, 1-word size Message Queue._
+- _A Message is present or absent and carries data, able to change its intent within the same object. (In RKO), a Mail is a Message that has the size of 1 Word. It is often a pointer, but not always. A Public Mailbox is single slot, 1-word size Message Queue._
 
 
 ## Semantic Classes

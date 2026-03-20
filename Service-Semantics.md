@@ -35,7 +35,6 @@ The following services are to be enabled by configuration; you will probably alw
 | **Counting/Binary Semaphores** | Resource availability / signalling | Counting or binary token-like availability objects | ISR-to-task signalling, bounded resources |
 | **Mutex Semaphores** | Exclusive ownership of shared state | Ownership-aware locks with priority inheritance | Shared state protection across priorities |
 | **Message Queues** | Buffered preserved message transfer | Public fixed-size buffered message passing | When information is to be retained |
-| **Message Queues** | Buffered preserved message transfer | Public fixed-size buffered message passing | When information is to be retained (up to the queue capacity) |
 | **Ports** | Server-end point; request/reply exchange | Asynchronous request/reply or fully synchronous message passing between tasks | Client/server or RPC-like interaction |
 | **MRM** |  Latest-state publication | Most-Recent Message protocol for freshness-oriented delivery | 1-to-many State publication, when stale data is harmful, like servo-control loops |
 
@@ -47,19 +46,28 @@ The following services are to be enabled by configuration; you will probably alw
 
 The services above can also be understood through a few semantic classes.
 
-### Occurrence
+### Occurrence 
 
 These services express that something happened. Information is implicit.
 
-- Task Event Register
-- Binary Semaphore (when used as signalling)
+1) Most often, occurrence that need a reaction do not accumulate: i.e., the response will be the same despite the number of times it has happened until sensed
 
+- Task Event Register
+- Binary Semaphore (when used for rendezvous)
+- Public Mailbox (message is a dummy token for rendezvous in (atypical) case you can’t use event registerd; or when the event is supposed to be public).
+
+2) Exceptionally some need to be handled for every count
+
+- Counting Semaphores
+- Message Queues
 
 ### Resource Availability
 
-These services express that some resource can now be taken:
+Counting semaphores can signal and wait for reaction. Most of the they are counting credits or occurrences that not necessarily trigger an action. 
 
 - Counting Semaphore
+
+- A message queue can also control resources availability.
 
 ### Ownership and Blocking
 

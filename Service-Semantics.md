@@ -52,22 +52,22 @@ These services express that something happened. Information is implicit.
 
 1) Most often, occurrence that need a reaction do not accumulate: i.e., the response will be the same despite the number of times it has happened until sensed
 
-- Task Event Register
-- Binary Semaphore (when used for rendezvous)
-- Public Mailbox (message is a dummy token for rendezvous in (atypical) case you can’t use event registerd; or when the event is supposed to be public).
+- Task Event Register, unilateral task to task or isr to task synch
+- Binary Semaphore, if N>1 tasks are waiting on the same occurrence and you are willing to signal N times or pay the cost of flushing
+- Public Mailbox  still semantically coherent if using dummy messages as tokens if you do not have semaphores.
 
 2) Exceptionally some need to be handled for every count
 
 - Counting Semaphores
-- Message Queues
+- Message Queues (again, dummy messages as tokens)
 
-### Resource Availability
+### Resource access
 
-Counting semaphores can signal and wait for reaction. Most of the they are counting credits or occurrences that not necessarily trigger an action. 
+Counting semaphores can signal and wait for reaction. Most of time the they are counting credits or indicating an occurrence is not asking to be served, but informing. Resource access is the common case.
 
 - Counting Semaphore
 
-- A message queue can also control resources availability.
+- A message queue can also control resource access, if using dummy messages 
 
 ### Ownership and Blocking
 
@@ -79,7 +79,7 @@ These services express exclusive ownership and structured blocking:
 
 ### State Transfer
 
-These services express that relevant information was conveyed:
+These services express that relevant information was conveyed. Note that while dummy messages can work as tokens, tokens can’t have multiple meanings.
 
 - Task Mail
 - Message Queue / Public Mailbox
@@ -95,7 +95,7 @@ These services express that an interaction took place and completed:
 
 ### Shared-state predicate waiting 
 
-- Enables progress when a complex condition is met. Combine Sleep Queues and Mutexes, and use the Condition Variable Model (Monitor) helpers.
+- Enables progress when a complex condition is met. Combine Sleep Queues and Mutexes, and use the Condition Variable Model (Monitor) helpers. 
 
 ### Time
 

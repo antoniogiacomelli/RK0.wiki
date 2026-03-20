@@ -4,9 +4,9 @@
 The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, design choice rationale, some theory and rich usage examples. 
 
 ---
-## Programming paradigms
+## Programming with RK0
 
->_RK0_ supports both shared-state and message-passing paradigms. The [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c) showcases this
+_RK0_ supports both shared-state and message-passing paradigms. The [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c) showcases this
 duality.
 
 ### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**

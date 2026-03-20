@@ -46,24 +46,25 @@ The following services are to be enabled by configuration; you will probably alw
 
 The services above can also be understood through a few semantic classes.
 
-### Occurrence 
+### Non cumulative occurrences 
 
-These services express that something happened. Information is implicit.
-
-1) Most often, occurrence that need a reaction do not accumulate: i.e., the response will be the same despite the number of times it has happened until sensed
+Most often, occurrence that need a reaction do not accumulate: i.e., the response will be the same despite the number of times it has happened until sensed:
 
 - Task Event Register, unilateral task to task or isr to task synch
 - Binary Semaphore, if N>1 tasks are waiting on the same occurrence and you are willing to signal N times or pay the cost of flushing
 - Public Mailbox  still semantically coherent if using dummy messages as tokens if you do not have semaphores.
 
-2) Exceptionally some need to be handled for every count
+
+### Cumulative occurrences
+
+Exceptionally some need to be handled for every count:
 
 - Counting Semaphores
 - Message Queues (again, dummy messages as tokens)
 
-### Resource access
+### Resource access/readiness
 
-Counting semaphores can signal and wait for reaction. Most of time the they are counting credits or indicating an occurrence is not asking to be served, but informing. Resource access is the common case.
+Counting semaphores can signal and wait for reaction. Most of time the they are counting credits or indicating an occurrence is not asking to be served, but informing readiness. Resource access is the common case.
 
 - Counting Semaphore
 
@@ -112,12 +113,12 @@ Different causes of progress should not be collapsed into generic mechanisms.
 
 A service in RK0 is chosen not only by what it can do, but by what it means:
 
-- **Task Event** means occurrence
-- **Semaphore** means availability
+- **Task Event** is private occurrence
+- **Semaphore** means public occurrence 
 - **Mutex** means ownership
-- **Task Mail** means directed retained transfer
-- **MRM** means latest relevant state
-- **Port** means exchange (synchronous or asynchronous)
-- **kSleepRelease()** means periodic release, that preserves phase, not generic delay
+- **Task Mail** means 1:1 last state transfer 
+- **MRM** means 1:N latest relevant state
+- **Port** means exchange (request -> response) (synchronous or asynchronous)
+- **kSleepRelease/Until()** means periodic release, that preserves phase/execution count, not generic delay
 
 This is what keeps the kernel orthogonal and helps preserve a no-surprises programming model.

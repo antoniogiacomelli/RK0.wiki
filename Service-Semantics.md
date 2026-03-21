@@ -11,29 +11,21 @@ The purpose is not to restate the API, but to answer a simpler question:
 
 > **What kind of thing does this service mean?**
 
-RK0 does not try to provide a small set of generic mechanisms that can later be given meaning by convention.  
-Instead, it keeps services semantically distinct, so that choosing a service means choosing a meaning.
+Communication semantics affects predictability. 
+Still, many real-time kernels follow the general-purpose habit of over-generalisation: a few overloaded primitives are expected to represent too many different things, often with meaning supplied later by convention.
+
+In real-time systems, that causes more harm than good. The absence of semantics is not neutrality; it is displacement. Meaning is not removed — it is pushed into the application, where it becomes implicit, and degenerates easily. 
+
+RK0 does not eliminate choice. It makes choice more explicit. Its services carry enough semantics that choosing one already means choosing some meaning.
+
+This does not collapse kernel and application. It reflects a simpler fact: the application layer repeatedly deals with a set of coordination problems that is neither exhaustive nor unknown. For that reason, some semantics can and should be given upfront.
 
 ---
 
 ## Architectural view
 
-RK0 services exist because recurring coordination problems in real-time systems are not all the same.
-
-What matters when “something happened” may be:
-
-- that an occurrence took place
-- that a resource became available
-- that a condition over shared state became true
-- that state was transferred
-- that an exchange completed
-- that a temporal relation matured
-
-RK0 reflects these distinctions directly in its service set.
-
----
-
 ## Signals and Messages
+
 
 Inter-task communication in RK0 falls into two logical categories:
 

@@ -299,7 +299,3 @@ This yields coordination based on:
 This is fundamentally different from expressing the same problem through latching event mechanisms.
 
 ---
-
-## Final note
-
-RK0’s intent is to give a clear mental concurrency model. More meaningful and more restrictive services are required to achieve this intent.

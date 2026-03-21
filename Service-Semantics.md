@@ -70,14 +70,13 @@ Counting semaphores can signal and wait for reaction. Most of time the they are 
 These services express exclusive ownership and structured blocking:
 
 - Mutex Semaphore
-- Sleep Queue + Mutex (condition-variable / monitor model)
+- Ports
 
 ### State Transfer
 
 These services express that relevant information was conveyed. Note that while dummy messages can work as tokens, tokens can’t have multiple meanings.
 
 - Task Mail
-- Message Queue / Public Mailbox
 - MRM
 
 ### Request-response

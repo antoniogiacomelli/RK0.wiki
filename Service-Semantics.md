@@ -88,6 +88,7 @@ A non-latching mechanism does not preserve such information. It only represents 
 When a mechanism for coordination does not retain state itself, it can be used as is if suitable. 
 
 Its prowess appears for composing Monitor-like structures: if you can retain a state detached from the mechanism itself, now you compose coordination over complex waiting conditions, that we call predicates. 
+
 ---
 
 ## Service map

@@ -79,23 +79,13 @@ A second important distinction is whether a mechanism **retains information**.
 
 ### Latching
 
-A latching mechanism preserves some information about a past occurrence or transfer. It therefore allows a task to “catch up” later.
-
-Examples:
-- Task Event
-- Task Mail
-- Mailbox
-- Message Queue
-- MRM
+A latching mechanism preserves some information about a past occurrence or transfer. It therefore allows a task to “catch up” later. Messages and Signals whether cumulative or not are always latching.
 
 ### Non-Latching
 
-A non-latching mechanism does not preserve such information. It only represents an active waiting relation.
+A non-latching mechanism does not preserve such information. It only represents an active waiting relation. It is uncommon to see them as pure primitives, in RK0 it is the Sleep Queue.
 
-Example:
-- Sleep Queue
-
-This distinction matters because some coordination problems are best expressed by **retained state**, while others are best expressed by **pure waiting**.
+When a mechanism for coordination does not retain state itself, it can be used as is if suitable. The advantage though is that by detaching the state from the mechanism itself, you use it as a building block for to coordinate tasks over a combination of conditions that cannot be easily expressed by the duality signal/message. 
 
 ---
 

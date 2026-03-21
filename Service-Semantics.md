@@ -302,10 +302,4 @@ This is fundamentally different from expressing the same problem through latchin
 
 ## Final note
 
-The purpose of RK0’s service model is not to maximize API cleverness.
-
-It is to keep coordination semantically explicit.
-
-In RK0:
-
-> choosing a service means choosing a meaning.
+RK0’s intent is to give a clear mental concurrency model. More meaningful and more restrictive services are required to achieve this intent.

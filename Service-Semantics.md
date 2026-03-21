@@ -70,7 +70,6 @@ Counting semaphores can signal and wait for reaction. Most of time the they are 
 These services express exclusive ownership and structured blocking:
 
 - Mutex Semaphore
-- Sleep Queue (as waiting structure)
 - Sleep Queue + Mutex (condition-variable / monitor model)
 
 ### State Transfer

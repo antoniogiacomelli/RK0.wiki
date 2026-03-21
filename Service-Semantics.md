@@ -50,17 +50,12 @@ The services above can also be understood through a few semantic classes.
 
 Most often, occurrence that need a reaction do not accumulate: i.e., the response will be the same despite the number of times it has happened until sensed:
 
-- Task Event Register, unilateral task to task or isr to task synch
-- Binary Semaphore, if N>1 tasks are waiting on the same occurrence and you are willing to signal N times or pay the cost of flushing
-- Public Mailbox  still semantically coherent if using dummy messages as tokens if you do not have semaphores.
+- Task Event Register
+- Binary Semaphores 
+- Mailboxes (public) if using dummy message as a token
+- Sleep Queues if lost wake-ups are not a problem or are not allowed to happen by the use of other mechanism (as a Mutex).
 
-
-### Cumulative occurrences
-
-Exceptionally some need to be handled for every count:
-
-- Counting Semaphores
-- Message Queues (again, dummy messages as tokens)
+The response to the token presence is continue progressing. What this progress means is not encoded explicitly on a token. 
 
 ### Resource access/readiness
 

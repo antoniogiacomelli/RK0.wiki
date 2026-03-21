@@ -1,117 +1,327 @@
 
 > "_In 1972 I wrote a chapter on _Resource Protection for Operating Systems Principles_. (...)_
 > _I pointed out that type checking in compilers and resource protection on operating systems are solutions for the same problem:_
-> _to verify automatically that programs only perform meaningful operations on data structures." (P.B. Hansen, The Architecture of Concurrent Programs, 1977)._
+> _to verify automatically that programs only perform meaningful operations on data structures." (P.B. Hansen, The Architecture of Concurrent Programs)
 
+# Service Semantics
 
-***
+This page describes RK0 services by **primary semantics**, not by implementation detail.
 
-RK0 services are meant to be orthogonal. Each one exists because the recurrent real-time coordinations we need to handle on the field can be mapped to distinct contracts. Note, we are not talking about _design patterns_; we are discussing kernel API semantics. 
+The purpose is not to restate the API, but to answer a simpler question:
 
-## Core Services
+> **What kind of thing does this service mean?**
 
-The following services are core services in RK0 and are always enabled:
+RK0 does not try to provide a small set of generic mechanisms that can later be given meaning by convention.  
+Instead, it keeps services semantically distinct, so that choosing a service means choosing a meaning.
 
+---
 
-*The scheduler*: preemptive priority-based, 32 priority levels, 0 is the highest, 31 is the lowest. Tasks with the same priority are cooperative. When a task is dispatched it will keep running until preempted by higher priority task, waiting (sleeping) or yielding (giving up so another task of the same priority can run). 
-When a task is _RUNNING_ and is preempted it returns to head of its _Ready Queue_, meaning it will resume as soon as it is the highest ready priority task again. If yielding it goes to the tail of its ready queue. If _WAITING_, the transition to _READY_ enqueues at the tail.  While other mechanisms can switch a task from _RUNNING_ to _WAITING_, and from _WAITING_ to _READY_, only the scheduler can  switch a task from _READY_ to _RUNNING_ (dispatch it). A task is never dispatched before switching to _READY_:  execution progress is scheduler-centred.
+## Architectural view
 
+RK0 services exist because recurring coordination problems in real-time systems are not all the same.
 
-| Service | Primary semantics | Short description | Typical use |
-|---|---|---|---|
-| **Partition Memory Allocator** | Deterministic storage allocation | Fixed-size, fragmentation-free O(1) allocator | Runtime pools with bounded allocation cost |
-| **Sleep Timers** | Time-based progress | Relative delay, anchored wake-up, and periodic phase-aligned release | Timeouts, periodic tasks preserving execution count, periodic tasks preserving phase |
-| **Task Event Register** | Private consumable occurrence signalling | Bitwise, task-local event register behaving like a private array of binary semaphores | Local event notification with no payload |
-| **Task Mail** | Directed retained state transfer | Task single mail slot | Latest-state handoff between tasks |
+What matters when “something happened” may be:
 
-## Additional services
+- that an occurrence took place
+- that a resource became available
+- that a condition over shared state became true
+- that state was transferred
+- that an exchange completed
+- that a temporal relation matured
 
-The following services are to be enabled by configuration; you will probably always have a couple of them enabled.
+RK0 reflects these distinctions directly in its service set.
 
-| Service | Primary semantics | Short description | Typical use |
-|---|---|---|---|
-| **Application Timer (Callouts)** | Deferred time-triggered callback | Timer that executes a callback in system-task context | Short deferred timer actions |
-| **Sleep Queue** | Pure waiting relation | Stateless waiting queue with no latched information | Stateless waiting queues. Used as-is when feasible. Often a building block for Monitors |
-| **Counting/Binary Semaphores** | Resource availability / signalling | Counting or binary token-like availability objects | ISR-to-task signalling, bounded resources |
-| **Mutex Semaphores** | Exclusive ownership of shared state | Ownership-aware locks with priority inheritance | Shared state protection across priorities |
-| **Message Queues** | Buffered preserved message transfer | Public fixed-size buffered message passing | When information is to be retained |
-| **Ports** | Server-end point; request/reply exchange | Asynchronous request/reply or fully synchronous message passing between tasks | Client/server or RPC-like interaction |
-| **MRM** |  Latest-state publication | Most-Recent Message protocol for freshness-oriented delivery | 1-to-many State publication, when stale data is harmful, like servo-control loops |
+---
 
-- _A Signal is either present or absent. Its meaning is implicit_. 
-- _A Message is present or absent and carries data, able to change its intent within the same object. (In RKO), a Mail is a Message that has the size of 1 Word. It is often a pointer, but not always. A Public Mailbox is single slot, 1-word size Message Queue._
+## Signals and Messages
 
+Inter-task communication in RK0 falls into two logical categories:
 
-## Semantic Classes
+- **Signals**
+- **Messages**
 
-The services above can also be understood through a few semantic classes.
+### Signals
 
-### Non cumulative occurrences 
+A Signal expresses **occurrence**, not content.
 
-Most often, occurrence that need a reaction do not accumulate: i.e., the response will be the same despite the number of times it has happened until sensed:
+Its meaning is implicit: it indicates that something happened, but does not itself convey flexible information to be parsed.
 
-- Task Event Register
-- Binary Semaphores 
-- Mailboxes (public) if using dummy message as a token
-- Sleep Queues if lost wake-ups are not a problem or are not allowed to happen by the use of other mechanism (as a Mutex).
+Signals may appear in two forms:
 
-The response to the token presence is continue progressing. What this progress means is not encoded explicitly on a token. 
+- **non-cumulative occurrence**, when only the presence of occurrence matters
+- **cumulative occurrence**, when the number of occurrences matters
 
-### Resource access/readiness
+Thus, a Signal answers questions such as:
 
-Counting semaphores can signal and wait for reaction. Most of time the they are counting credits or indicating an occurrence is not asking to be served, but informing readiness. Resource access is the common case.
+- **did it happen?**
+- **how many times did it happen?**
 
-- Counting Semaphore
+without conveying structured state.
 
-- A message queue can also control resource access, if using dummy messages 
+### Messages
 
-### Ownership and Blocking
+A Message combines coordination with information transfer.
 
-These services express exclusive ownership and structured blocking:
+Unlike a Signal, a Message carries content that must be interpreted by the receiving task. A Message may therefore alter execution not only because something happened, but because **something specific was conveyed**.
 
-- Mutex Semaphore
-- Ports
+Thus, a Message answers questions such as:
 
-### State Transfer
+- **what was conveyed?**
+- **what should be done with it?**
 
-These services express that relevant information was conveyed. Note that while dummy messages can work as tokens, tokens can’t have multiple meanings.
+The distinction is therefore not between “simple” and “rich” mechanisms, but between **occurrence-oriented coordination** and **content-oriented coordination**.
 
+---
+
+## Latching and Non-Latching
+
+A second important distinction is whether a mechanism **retains information**.
+
+### Latching
+
+A latching mechanism preserves some information about a past occurrence or transfer. It therefore allows a task to “catch up” later.
+
+Examples:
+- Task Event
 - Task Mail
+- Mailbox
+- Message Queue
 - MRM
 
-### Request-response
+### Non-Latching
 
-These services express that an interaction took place and completed:
+A non-latching mechanism does not preserve such information. It only represents an active waiting relation.
 
-- Ports with procedure-calls (unbuffered, synchronous)
-- Ports with asynchronous request/reply
+Example:
+- Sleep Queue
 
+This distinction matters because some coordination problems are best expressed by **retained state**, while others are best expressed by **pure waiting**.
 
-### Shared-state predicate waiting 
+---
 
-- Enables progress when a complex condition is met. Combine Sleep Queues and Mutexes, and use the Condition Variable Model (Monitor) helpers. 
+## Service map
 
-### Time
+| Service | Primary semantics | Secondary properties |
+|---|---|---|
+| **Task Event** | non-cumulative private occurrence | bitwise, consumable, task-local |
+| **Semaphore (binary)** | non-cumulative occurrence or availability | one-bit availability / signalling |
+| **Semaphore (counting)** | cumulative occurrence or availability | retained count |
+| **Mutex** | exclusive ownership of shared state | priority inheritance, explicit owner |
+| **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence |
+| **Task Mail** | directed retained state transfer | one-slot, task-to-task, latest wins |
+| **Mailbox** | public one-slot retained message | latched content |
+| **Message Queue** | preserved discrete message history | buffered, ordered |
+| **MRM** | latest-state publication | freshness over history |
+| **Port** | structured message exchange | request/reply, synchronous or asynchronous endpoint interaction |
+| **Application Timer** | deferred time-triggered callback | callback in system task context |
+| **kSleep()** | relative temporal suspension | delay |
+| **kSleepUntil()** | anchored temporal wake-up | reference-based timing |
+| **kSleepRelease()** | phase-aligned periodic release | periodic execution semantics |
 
-These services express that a temporal relation matured:
+---
 
-- kSleep(): suspend a task for the same amount of time on every call
-- kSleepUntil(): for periodic sleeps compensating drifts between calls. Local reference anchor. When overrun happens, it returns immediately - run count is more important than phase.
-- kSleepRelease(): phase-aligned periodic sleeps, also compensate drifts between calls. When overrun larger than 1 period happens, that release is rejected, to prioritise phase.
-- Application Timer: runs a callback as a time-marker.
+## Core services
 
-## Why this split matters
+### Scheduler
 
-Different causes of progress should not be collapsed into generic mechanisms.
+The scheduler is priority-based, preemptive, and has no built-in time slice.
 
-A service in RK0 is chosen not only by what it can do, but by what it means:
+Its semantics are straightforward:
 
-- **Task Event** is private occurrence
-- **Semaphore** means public occurrence 
-- **Mutex** means ownership
-- **Task Mail** means 1:1 last state transfer 
-- **MRM** means 1:N latest relevant state
-- **Port** means exchange (request -> response) (synchronous or asynchronous)
-- **kSleepRelease/Until()** means periodic release, that preserves phase/execution count, not generic delay
+- the highest-priority READY task runs
+- same-priority fairness is not automatic
+- if equal-priority tasks must share CPU, they must yield or block explicitly
 
-This is what keeps the kernel orthogonal and helps preserve a no-surprises programming model.
+This keeps scheduling policy visible instead of embedding fairness policy by default.
+
+---
+
+### Partition Memory Allocator
+
+The partition allocator provides deterministic allocation of fixed-size blocks.
+
+Its semantics are not those of a general-purpose heap, but of a **bounded pool of homogeneous objects**.
+
+It exists because, in constrained real-time systems, allocation cost and fragmentation behaviour matter.
+
+---
+
+### Sleep timers
+
+RK0 keeps temporal semantics distinct.
+
+- `kSleep()` expresses **relative delay**
+- `kSleepUntil()` expresses **anchored wake-up**
+- `kSleepRelease()` expresses **phase-aligned periodic release**
+
+These are not interchangeable merely because they all “wait for time”.
+
+---
+
+### Task Event
+
+A Task Event is a **private, bitwise, consumable signal mechanism**.
+
+It represents occurrence under strict semantics:
+
+- private to the receiving task
+- no payload
+- consumable on reception
+- bitwise composition of occurrences
+
+In practice, it behaves like a **private array of binary semaphores**.
+
+Task Events are deliberately restricted so that events do not become a universal coordination substrate.
+
+---
+
+### Task Mail
+
+Task Mail is a **directed, one-slot, retained state-transfer mechanism**.
+
+Its semantics are:
+
+- one task writes to another task’s mail slot
+- the receiver consumes from its own slot
+- old unread state may be replaced by newer state
+
+It exists for latest-state handoff, not for history-preserving traffic.
+
+---
+
+## Optional services
+
+### Application Timer
+
+An Application Timer expresses **time-triggered deferred work**.
+
+It does not mean “run this long job in the kernel”, but rather:
+
+- schedule a callback
+- run it in a controlled task context
+- keep ISR work short
+
+---
+
+### Sleep Queue
+
+A Sleep Queue expresses **pure waiting**.
+
+It does not retain occurrence.
+It does not remember that something happened.
+It only records:
+
+> **which tasks are waiting**
+
+This apparent crudeness is deliberate.
+
+Because a Sleep Queue does not embed semantics, it can be combined with arbitrary conditions over shared state. This makes it suitable as the waiting substrate of monitors / condition-variable models.
+
+---
+
+### Semaphore
+
+A Semaphore expresses **availability**.
+
+In binary form, it may be used to represent non-cumulative occurrence or one-bit availability.
+In counting form, it expresses cumulative availability.
+
+Its semantics are therefore still signal-like: what matters is not transferred content, but occurrence/count.
+
+---
+
+### Mutex
+
+A Mutex expresses **exclusive ownership** of shared state.
+
+This is different from mere availability.
+
+A Mutex has an owner, and that ownership relation matters structurally. This is why mutexes, unlike binary semaphores, are the correct mechanism for protecting shared state, and why they can support priority inheritance, including transitive propagation.
+
+---
+
+### Message Queue
+
+A Message Queue expresses **preserved discrete message history**.
+
+Its semantics are:
+
+- communication is buffered
+- individual messages are preserved
+- ordering matters
+- the receiver consumes discrete transferred units
+
+This is appropriate when every message matters.
+
+A Message Queue is therefore different from:
+- Task Mail, which preserves only one directed state
+- Mailbox, which preserves one shared message slot
+- MRM, which preserves only the most recent state
+
+---
+
+### Mailbox
+
+A Mailbox expresses **public one-slot retained transfer**.
+
+It is latching and shared, but narrower than a queue:
+- one retained message
+- public object
+- no preserved message history
+
+It sits between Task Mail and Message Queue in retained-transfer semantics.
+
+---
+
+### MRM
+
+MRM expresses **latest-state publication**.
+
+Its purpose is not to preserve history, but to preserve relevance.
+
+MRM is appropriate when:
+- stale data is nearly as bad as missing data
+- readers should observe the most recent valid state
+- backlog is not useful
+
+MRM therefore differs sharply from Message Queue semantics.
+
+---
+
+### Port
+
+A Port expresses **structured message exchange**.
+
+This includes synchronous request/reply, but is not limited to that case. Ports define communication through endpoint structure and exchange rules rather than through mere buffering.
+
+The important point is that a Port is not “just another queue”. It gives message exchange an execution structure.
+
+---
+
+## Derived coordination models
+
+Some important coordination models in RK0 are **composed**, not primitive.
+
+### Monitor / condition-variable model
+
+**Sleep Queue + Mutex**
+
+This yields coordination based on:
+
+- explicit predicate over shared state
+- pure waiting structure
+- ownership-protected condition evaluation
+
+This is fundamentally different from expressing the same problem through latching event mechanisms.
+
+---
+
+## Final note
+
+The purpose of RK0’s service model is not to maximize API cleverness.
+
+It is to keep coordination semantically explicit.
+
+In RK0:
+
+> choosing a service means choosing a meaning.

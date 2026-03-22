@@ -100,8 +100,8 @@ Its prowess is composing Monitor-like structures: if you can retain a state deta
 | **Port** | structured message exchange | request/reply, synchronous or asynchronous endpoint interaction |
 | **Application Timer** | deferred time-triggered callback | callback in system task context |
 | **kSleep()** | relative temporal suspension | delay |
-| **kSleepUntil()** | anchored temporal wake-up | reference-based timing |
-| **kSleepRelease()** | phase-aligned periodic release | periodic execution semantics |
+| **kSleepUntil()** | compensated periodic sleep | reference-based timing; returns immediately when overrun to preserve execution count |
+| **kSleepRelease()** | compensated phase-aligned periodic release | skip release if overrun, to preserve phase |
 
 ---
 

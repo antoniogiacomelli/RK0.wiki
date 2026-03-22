@@ -94,7 +94,6 @@ When a mechanism for coordination does not retain state itself, it can be used a
 | **Mutex** | exclusive ownership of shared state | priority inheritance, explicit owner |
 | **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence |
 | **Task Mail** | directed retained state transfer | one-slot, task-to-task, latest wins |
-| **Mailbox** | public one-slot retained message | latched content |
 | **Message Queue** | preserved discrete message history | buffered, ordered |
 | **MRM** | latest-state publication | freshness over history |
 | **Port** | structured message exchange | request/reply, synchronous or asynchronous endpoint interaction. Server runs at client's priority, QNX-style. |
@@ -233,7 +232,6 @@ This is appropriate when every message matters.
 
 A Message Queue is therefore different from:
 - Task Mail, which preserves only one directed state
-- Mailbox, which preserves one shared message slot
 - MRM, which preserves only the most recent state
 
 

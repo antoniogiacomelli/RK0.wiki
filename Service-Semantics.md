@@ -18,7 +18,7 @@ In real-time systems, that causes more harm than good. The absence of semantics 
 
 RK0 does not eliminate choice. It makes choice more explicit. Its services carry enough semantics that choosing one already means choosing some meaning.
 
-This does not collapse kernel and application. It reflects a simpler fact: the application layer repeatedly deals with a set of coordination problems that is neither exhaustive nor unknown. For that reason, some semantics can and should be given upfront.
+This does not collapse kernel and application. It reflects a reality of real-time systems on constrained devices: _the application layer deals with coordination problems that are neither exhaustive nor unknown_. For that reason, _some semantics can and should be given upfront._
 
 ---
 

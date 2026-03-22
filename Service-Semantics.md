@@ -75,11 +75,12 @@ A latching mechanism preserves some information about a past occurrence or trans
 
 ### Non-Latching
 
-A non-latching mechanism does not preserve such information. It only represents an active waiting relation. It is uncommon to see them as pure primitives, in RK0 it is the Sleep Queue.
+A non-latching mechanism does not preserve such information. It only represents an active waiting relation. It is uncommon to see them as pure primitives. In RK0 it is the Sleep Queue.
 
-When a mechanism for coordination does not retain state itself, it can be used as is if suitable. 
+When a mechanism for coordination does not retain state itself, it can be used as is, if suitable – lost wake-signals are desired or guaranteed to not happen.
+ 
+Its prowess is composing Monitor-like structures: if you can retain a state detached from the mechanism itself, now you compose coordination over complex waiting conditions, that we call predicates. 
 
-Its prowess appears for composing Monitor-like structures: if you can retain a state detached from the mechanism itself, now you compose coordination over complex waiting conditions, that we call predicates. 
 
 ---
 

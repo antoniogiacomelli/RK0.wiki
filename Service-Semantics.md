@@ -61,7 +61,7 @@ Thus, a Message answers questions such as:
 - **what was conveyed?**
 - **what should be done with it?**
 
-If messages are dummy messages to represent tokens, there is no actual difference between a message and a signal.
+If messages are dummy tokens, there is no actual difference between a message and a signal.
 
 ---
 

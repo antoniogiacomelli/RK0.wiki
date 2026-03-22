@@ -179,11 +179,7 @@ It exists for latest-state handoff, not for history-preserving traffic.
 
 An Application Timer expresses **time-triggered deferred work**.
 
-It does not mean “run this long job in the kernel”, but rather:
-
-- schedule a callback
-- run it in a controlled task context
-- keep ISR work short
+Intended for important but short periodic activities that run on high-priority, such as soft keep-alive mechanisms, that are too important to not happen on time, and also too short to deserve an entire periodic task. 
 
 ---
 
@@ -192,14 +188,14 @@ It does not mean “run this long job in the kernel”, but rather:
 A Sleep Queue expresses **pure waiting**.
 
 It does not retain occurrence.
-It does not remember that something happened.
-It only records:
 
-> **which tasks are waiting**
+It express:
 
-This apparent crudeness is deliberate.
+> **tasks that are sleeping for an event**
 
-Because a Sleep Queue does not embed semantics, it can be combined with arbitrary conditions over shared state. This makes it suitable as the waiting substrate of monitors / condition-variable models.
+It means that waiting on a sleep queue is not checking for an event and blocking if it has not happened yet. Is switching to a state so now the task can sense the event. It is the crudest coordination primitive in RK0. One could argue it breaks all that has been exposed, but not really.
+
+Because a Sleep Queue is just that it can be combined with any conditions that would be hard to model as a signal or as a message. This is the substrate of monitor-like patterns. The fact they are left for composition is because the level of flexibility cannot be tell upfront. So a safe primitive would need to optimise for the worst-case. The documentation has a role in this case.
 
 ---
 
@@ -230,7 +226,7 @@ Its semantics are:
 
 - communication is buffered
 - individual messages are preserved
-- ordering matters
+- ordering matters 
 - the receiver consumes discrete transferred units
 
 This is appropriate when every message matters.

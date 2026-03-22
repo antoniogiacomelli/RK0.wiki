@@ -290,4 +290,5 @@ This yields coordination based on:
 - ownership-protected condition evaluation
 
 It was not made as a primitive because it would mean optimise for the worst-case scenario (as we do for real-time). There are helper functions following _Mesa_ semantics for Monitors. That said, the Docbook explains the concept detailed enough the user can compose monitor-like primitives tailored for its needs. 
+
 ---

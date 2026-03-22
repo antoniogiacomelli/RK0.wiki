@@ -114,10 +114,8 @@ The scheduler is priority-based, preemptive, and has no built-in time slice.
 Its semantics are straightforward:
 
 - the highest-priority READY task runs
-- same-priority fairness is not automatic
-- if equal-priority tasks must share CPU, they must yield or block explicitly
-
-This keeps scheduling policy visible instead of embedding fairness policy by default.
+- a dispatched task will keep running until it yields, blocks or is preempted by a higher priority task
+- fairness of cpu usage is never a concern of the kernel itself 
 
 ---
 

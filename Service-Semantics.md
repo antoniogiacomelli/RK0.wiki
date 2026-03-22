@@ -80,7 +80,6 @@ A non-latching mechanism does not preserve such information. It only represents 
 
 When a mechanism for coordination does not retain state itself, it can be used as is, if suitable – lost wake-signals are not a problem or even desirable, or guaranteed to not happen by construction.
  
-Its prowess is on the ability of composing Monitor-like structures: if you can retain a state detached from the mechanism itself, now you compose coordination over complex waiting conditions, that we call predicates. Here the “enough” semantics is kept coherent.
 
 
 ---
@@ -195,7 +194,8 @@ It express:
 
 It means that waiting on a sleep queue is not checking for an event and blocking if it has not happened yet. Is switching to a state so now the task can sense the event. It is the crudest coordination primitive in RK0. One could argue it breaks all that has been exposed, but not really.
 
-Because a Sleep Queue is just that it can be combined with any conditions that would be hard to model as a signal or as a message. This is the substrate of monitor-like patterns. The fact they are left for composition is because the level of flexibility cannot be tell upfront. So a safe primitive would need to optimise for the worst-case. The documentation has a role in this case.
+Because a Sleep Queue is just that it can be combined with any conditions that would be hard to model as a signal or as a message. This is the substrate of monitor-like patterns. The fact they are left for composition is because the level of flexibility cannot be tell upfront, and a safe primitive would need to optimise for the worst-case. Thus, the “upfront and enough semantics” approach is kept coherent. 
+Documentation has a major role in this case.
 
 ---
 

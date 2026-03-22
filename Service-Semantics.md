@@ -97,7 +97,7 @@ Its prowess is composing Monitor-like structures: if you can retain a state deta
 | **Mailbox** | public one-slot retained message | latched content |
 | **Message Queue** | preserved discrete message history | buffered, ordered |
 | **MRM** | latest-state publication | freshness over history |
-| **Port** | structured message exchange | request/reply, synchronous or asynchronous endpoint interaction |
+| **Port** | structured message exchange | request/reply, synchronous or asynchronous endpoint interaction. Server runs at client's priority, QNX-style. |
 | **Application Timer** | deferred time-triggered callback | callback in system task context |
 | **kSleep()** | relative temporal suspension | delay |
 | **kSleepUntil()** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritise execution count |
@@ -111,11 +111,11 @@ Its prowess is composing Monitor-like structures: if you can retain a state deta
 
 The scheduler is priority-based, preemptive, and has no built-in time slice.
 
-Its semantics are straightforward:
+Its semantics are real-time friendly.
 
 - the highest-priority READY task runs
 - a dispatched task will keep running until it yields, blocks or is preempted by a higher priority task
-- fairness of cpu usage is never a concern of the kernel itself 
+- fairness of CPU usage is not a concern of the kernel itself 
 
 ---
 
@@ -267,7 +267,7 @@ MRM is appropriate when:
 - readers should observe the most recent valid state
 - backlog is not useful
 
-MRM therefore differs sharply from Message Queue semantics.
+MRM therefore differs sharply from Message Queue semantics. One might think it is too high-level to be a mechanism. This is partially true. On the other hand, it is a way too useful for real-time control loops and not trivial to implement. 
 
 ---
 
@@ -281,13 +281,9 @@ The important point is that a Port is not “just another queue”. It gives mes
 
 ---
 
-## Derived coordination models
-
-Some important coordination models in RK0 are **composed**, not primitive.
-
 ### Monitor / condition-variable model
 
-**Sleep Queue + Mutex**
+**Sleep Queue + Mutex + Atomic operations**
 
 This yields coordination based on:
 
@@ -295,6 +291,5 @@ This yields coordination based on:
 - pure waiting structure
 - ownership-protected condition evaluation
 
-This is fundamentally different from expressing the same problem through latching event mechanisms.
-
+It was not made as a primitive because it would mean optimise for the worst-case scenario (as we do for real-time). There are helper functions following _Mesa_ semantics for Monitors. That said, the Docbook explains the concept detailed enough the user can compose monitor-like primitives tailored for its needs. 
 ---

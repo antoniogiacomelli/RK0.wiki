@@ -17,9 +17,9 @@ Still, many real-time kernels follow the general-purpose habit of over-generalis
 
 The absence of semantics is not neutrality; it is displacement. Meaning is not removed — it is pushed into the application: normally unframed, degenerates easily. 
 
-RK0 does not eliminate choice. It makes choice more explicit. Its services carry enough semantics that choosing one already means choosing some meaning.
+Services carry enough semantics to make choice more intuitive, not to limit the possibilities - and some design choices described here will make it clear.
 
-This does not collapse kernel and application. It reflects a reality of real-time systems on constrained devices: _the application layer deals with coordination problems that are neither exhaustive nor unknown_. For that reason, _some semantics can and should be given upfront._
+Finally, it does not collapse kernel and application. It reflects a reality of real-time systems on constrained devices: _the application layer deals with coordination problems that are neither exhaustive nor unknown_. For that reason, _some semantics can and should be given upfront._
 
 ---
 
@@ -80,7 +80,7 @@ A non-latching mechanism does not preserve such information. It only represents 
 
 When a mechanism for coordination does not retain state itself, it can be used as is, if suitable – lost wake-signals are not a problem or even desirable, or guaranteed to not happen by construction.
  
-Its prowess is on the ability of composing Monitor-like structures: if you can retain a state detached from the mechanism itself, now you compose coordination over complex waiting conditions, that we call predicates. 
+Its prowess is on the ability of composing Monitor-like structures: if you can retain a state detached from the mechanism itself, now you compose coordination over complex waiting conditions, that we call predicates. Here the “enough” semantics is kept coherent.
 
 
 ---
@@ -274,18 +274,3 @@ This includes synchronous request/reply, but is not limited to that case. Ports 
 
 The important point is that a Port is not “just another queue”. It gives message exchange an execution structure.
 
----
-
-### Monitor / condition-variable model
-
-**Sleep Queue + Mutex + Atomic operations**
-
-This yields coordination based on:
-
-- explicit predicate over shared state
-- pure waiting structure
-- ownership-protected condition evaluation
-
-It was not made as a primitive because it would mean optimise for the worst-case scenario (as we do for real-time). There are helper functions following _Mesa_ semantics for Monitors. That said, the Docbook explains the concept detailed enough the user can compose monitor-like primitives tailored for its needs. 
-
----

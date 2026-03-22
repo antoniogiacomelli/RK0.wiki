@@ -61,7 +61,7 @@ Thus, a Message answers questions such as:
 - **what was conveyed?**
 - **what should be done with it?**
 
-The distinction is therefore not between “simple” and “rich” mechanisms, but between **occurrence-oriented coordination** and **content-oriented coordination**.
+If messages are dummy messages to represent tokens, there is no actual difference between a message and a signal.
 
 ---
 

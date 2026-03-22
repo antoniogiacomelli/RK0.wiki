@@ -7,14 +7,15 @@
 
 This page describes RK0 services by **primary semantics**, not by implementation detail.
 
-The purpose is not to restate the API, but to answer a simpler question:
+The purpose is not to restate the API, it is more complex:
 
-> **What kind of thing does this service mean?**
+> **What this service means and how it differs from its siblings?**
 
-Communication semantics affects predictability. 
-Still, many real-time kernels follow the general-purpose habit of over-generalisation: a few overloaded primitives are expected to represent too many different things, often with meaning supplied later by convention.
+Communication semantics affects predictability (not a claim, it is established fact).
 
-In real-time systems, that causes more harm than good. The absence of semantics is not neutrality; it is displacement. Meaning is not removed — it is pushed into the application, where it becomes implicit, and degenerates easily. 
+Still, many real-time kernels follow the general-purpose habit of over-generalisation: overloaded primitives. Meaning derives from how one uses it. In real-time systems, that causes more harm than good. 
+
+The absence of semantics is not neutrality; it is displacement. Meaning is not removed — it is pushed into the application, where it becomes implicit, and degenerates easily. 
 
 RK0 does not eliminate choice. It makes choice more explicit. Its services carry enough semantics that choosing one already means choosing some meaning.
 

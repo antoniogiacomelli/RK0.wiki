@@ -15,7 +15,7 @@ Communication semantics affects predictability (not a claim, it is established f
 
 Still, many real-time kernels follow the general-purpose habit of over-generalisation: overloaded primitives. Meaning derives from how one uses it. In real-time systems, that causes more harm than good. 
 
-The absence of semantics is not neutrality; it is displacement. Meaning is not removed — it is pushed into the application, where it becomes implicit, and degenerates easily. 
+The absence of semantics is not neutrality; it is displacement. Meaning is not removed — it is pushed into the application: normally unframed, degenerates easily. 
 
 RK0 does not eliminate choice. It makes choice more explicit. Its services carry enough semantics that choosing one already means choosing some meaning.
 

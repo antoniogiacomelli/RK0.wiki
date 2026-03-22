@@ -236,18 +236,6 @@ A Message Queue is therefore different from:
 - Mailbox, which preserves one shared message slot
 - MRM, which preserves only the most recent state
 
----
-
-### Mailbox
-
-A Mailbox expresses **public one-slot retained transfer**.
-
-It is latching and shared, but narrower than a queue:
-- one retained message
-- public object
-- no preserved message history
-
-It sits between Task Mail and Message Queue in retained-transfer semantics.
 
 ---
 

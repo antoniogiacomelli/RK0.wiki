@@ -77,9 +77,9 @@ A latching mechanism preserves some information about a past occurrence or trans
 
 A non-latching mechanism does not preserve such information. It only represents an active waiting relation. It is uncommon to see them as pure primitives. In RK0 it is the Sleep Queue.
 
-When a mechanism for coordination does not retain state itself, it can be used as is, if suitable – lost wake-signals are desired or guaranteed to not happen.
+When a mechanism for coordination does not retain state itself, it can be used as is, if suitable – lost wake-signals are not a problem or even desirable, or guaranteed to not happen by construction.
  
-Its prowess is composing Monitor-like structures: if you can retain a state detached from the mechanism itself, now you compose coordination over complex waiting conditions, that we call predicates. 
+Its prowess is on the ability of composing Monitor-like structures: if you can retain a state detached from the mechanism itself, now you compose coordination over complex waiting conditions, that we call predicates. 
 
 
 ---
@@ -213,13 +213,11 @@ Its semantics are therefore still signal-like: what matters is not transferred c
 
 ---
 
-### Mutex
+### Mutex Semaphore
 
-A Mutex expresses **exclusive ownership** of shared state.
+A Mutex expresses **exclusive ownership** of shared state. One does not use a mutex for signalling.
 
-This is different from mere availability.
-
-A Mutex has an owner, and that ownership relation matters structurally. This is why mutexes, unlike binary semaphores, are the correct mechanism for protecting shared state, and why they can support priority inheritance, including transitive propagation.
+A Mutex has an owner, and that ownership relation matters structurally. Remarkably, Mutexes in RK0 implement fully transitive priority inheritance. 
 
 ---
 

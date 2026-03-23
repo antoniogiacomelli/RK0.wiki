@@ -17,7 +17,7 @@ Still, many real-time kernels follow the general-purpose habit of over-generalis
 
 The absence of semantics is not neutrality; it is displacement. Meaning is not removed — it is pushed into the application: normally unframed, degenerates easily. 
 
-This approach stems from the _fact_ that on real-time systems for constrained devices, _the application layer deals with coordination problems that are neither exhaustive nor unknown, they are recurrent. For that reason, _some semantics can and should be given upfront._
+This approach stems from the _fact_ that on real-time systems for constrained devices, _the application layer deals with coordination problems that are neither exhaustive nor unknown, they are recurrent_. For that reason, _some semantics can and should be given upfront._
 
 
 ---

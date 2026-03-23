@@ -17,9 +17,9 @@ Still, many real-time kernels follow the general-purpose habit of over-generalis
 
 The absence of semantics is not neutrality; it is displacement. Meaning is not removed — it is pushed into the application: normally unframed, degenerates easily. 
 
-Services carry enough semantics to make choice more intuitive, not to limit the possibilities - and some design choices described here will make it clear.
+In _RK0_, services carry _enough_ semantics so choosing a service is intuitive. It is not about being instrusive, limiting the possibilities, or collapsing kernel and application.
 
-Finally, it does not collapse kernel and application. It reflects a reality of real-time systems on constrained devices: _the application layer deals with coordination problems that are neither exhaustive nor unknown_. For that reason, _some semantics can and should be given upfront._
+This is based on the reality of real-time systems on constrained devices: _the application layer deals with coordination problems that are neither exhaustive nor unknown_. For that reason, _some semantics can and should be given upfront._
 
 ---
 

@@ -241,7 +241,7 @@ A Message Queue is therefore different from:
 
 ---
 
-### MRM
+### MRM (Most-Recent Message).
 
 MRM expresses **latest-state publication**.
 

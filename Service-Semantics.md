@@ -1,7 +1,5 @@
 
-> "_In 1972 I wrote a chapter on _Resource Protection for Operating Systems Principles_. (...)_
-> _I pointed out that type checking in compilers and resource protection on operating systems are solutions for the same problem:_
-> _to verify automatically that programs only perform meaningful operations on data structures._" _(P.B. Hansen, The Architecture of Concurrent Programs, 1977)_
+>_"Every Universe of Discourse has its logical structure". (Langer, 1929)_ 
 
 # Service Semantics
 
@@ -241,7 +239,7 @@ A Message Queue is therefore different from:
 
 ---
 
-### MRM (Most-Recent Message).
+### MRM (Most-Recent Message)'
 
 MRM expresses **latest-state publication**.
 
@@ -249,10 +247,13 @@ Its purpose is not to preserve history, but to preserve relevance.
 
 MRM is appropriate when:
 - stale data is nearly as bad as missing data
-- readers should observe the most recent valid state
+- readers should observe the most recent valid state 
 - backlog is not useful
 
 MRM therefore differs sharply from Message Queue semantics. One might think it is too high-level to be a mechanism. This is partially true. On the other hand, it is a way too useful for real-time control loops and not trivial to implement. 
+
+
+(_'This mechanism was originally coined as _CABs_ (D. Clark. Hic., 1989)_) 
 
 ---
 

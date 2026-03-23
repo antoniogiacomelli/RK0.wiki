@@ -9,7 +9,8 @@ The purpose is not to restate the API, it is more complex:
 
 > **What this service means and how it differs from its siblings?**
 
-Communication semantics affects predictability (not a claim, it is established fact).
+
+Predictability is paramount for real-time systems and communication semantics affects predictability (it is not a claim, it is established fact).
 
 Still, many real-time kernels follow the general-purpose habit of over-generalisation: overloaded primitives. Meaning derives from how one uses it. In real-time systems, that causes more harm than good. 
 

@@ -80,7 +80,12 @@ A non-latching mechanism does not preserve such information. It only represents 
 
 When a mechanism for coordination does not retain state itself, it can be used as is, if suitable – lost wake-signals are not a problem or even desirable, or guaranteed to not happen by construction.
  
+### Blocking vs try semantics
 
+For latching mechanisms, a `wait()`-like operation (`pend()`, `get()`, `recv()`)  can be read as 'check if something happened'. If satisfied the call returns. If not the task has the option to suspend for defined time or indefinitely. 
+Another option is not wait, that is `try` semantics - the primitive returns unsuccessful code value. 
+
+A `signal()`-like primitive does not block, a `send()`-like primitive that conveys a data may block on a full buffer, return or overwrite the current content. 
 
 ---
 
@@ -189,11 +194,11 @@ It does not retain occurrence.
 
 It express:
 
-> **tasks that are sleeping for an event**
+> **tasks that are sleeping until receiving a signal/wake**
 
 It means that waiting on a sleep queue is not checking for an event and blocking if it has not happened yet. Is switching to a state so now the task can sense the event. It is the crudest coordination primitive in RK0. One could argue it breaks all that has been exposed, but not really.
 
-Because a Sleep Queue is just that it can be combined with any conditions that would be hard to model as a signal or as a message. This is the substrate of monitor-like patterns. The fact they are left for composition is because the level of flexibility cannot be tell upfront, and a safe primitive would need to optimise for the worst-case. Thus, the “upfront and enough semantics” approach is kept coherent. 
+Because a Sleep Queue is just that it can be combined with any conditions that would be hard to model as a signal or as a message. This is the substrate of monitor-like patterns (Conditional Critical Regions). The fact they are left for composition this went to the programmer knows better and a generalisation would input a heavy burden. This sticks to “upfront enough semantics” approach 
 Documentation has a major role in this case.
 
 ---

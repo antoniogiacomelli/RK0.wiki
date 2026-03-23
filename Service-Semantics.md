@@ -16,7 +16,7 @@ Still, many real-time kernels follow the general-purpose habit of over-generalis
 
 The absence of semantics is not neutrality; it is displacement. Meaning is not removed — it is pushed into the application: normally unframed, degenerates easily. 
 
-This approach stems from the _fact_ that on real-time systems for constrained devices, _the application layer deals with coordination problems that are neither exhaustive nor unknown, they are recurrent_. For that reason, _some semantics can and should be given upfront._
+_RK0_ approach stems from the _fact_ that on real-time systems for constrained devices, _the application layer deals with coordination problems that are neither exhaustive nor unknown –they are recurrent_. For that reason, _some semantics can and should be given upfront._
 
 
 ---
@@ -84,6 +84,7 @@ For latching mechanisms, a `wait()`-like operation (`pend()`, `get()`, `recv()`)
 Another option is not wait, that is `try` semantics - the primitive returns unsuccessful code value. 
 
 A `signal()`-like primitive does not block, a `send()`-like primitive that conveys a data may block on a full buffer, return or overwrite the current content. 
+
 
 ---
 

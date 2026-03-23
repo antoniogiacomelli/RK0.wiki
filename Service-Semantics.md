@@ -265,3 +265,7 @@ This includes synchronous request/reply, but is not limited to that case. Ports 
 
 The important point is that a Port is not “just another queue”. It gives message exchange an execution structure.
 
+
+***
+
+

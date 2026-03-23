@@ -197,7 +197,7 @@ It express:
 
 It means that waiting on a sleep queue is not checking for an event and blocking if it has not happened yet. Is switching to a state so now the task can sense the event. It is the crudest coordination primitive in RK0. One could argue it breaks all that has been exposed, but not really.
 
-Because a Sleep Queue is just that it can be combined with any conditions that would be hard to model as a signal or as a message. This is the substrate of monitor-like patterns (Condition Variable Model). The fact they are left for composition this went to the programmer knows better and a generalisation would input a heavy burden. This sticks to “upfront enough semantics” approach 
+Because a Sleep Queue is just that it can be combined with any conditions that would be hard to model as a signal or as a message. This is the substrate of monitor-like patterns (Condition Variable Model). The fact they are left for composition, is because at this level, the programmer knows bette. A generalisation would input a heavy burden. The _“upfront, enough semantics” idea_ approach has two sides.
 Documentation has a major role in this case.
 
 ---

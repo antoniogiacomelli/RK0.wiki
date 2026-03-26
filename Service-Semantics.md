@@ -102,9 +102,9 @@ A `signal()`-like primitive does not block, a `send()`-like primitive that conve
 | **MRM** | latest-state publication | freshness over history |
 | **Port** | structured message exchange | request/reply, synchronous or asynchronous endpoint interaction. Server runs at client's priority, QNX-style. |
 | **Application Timer** | deferred time-triggered callback | callback in system task context |
-| **kSleep()** | relative temporal suspension | delay |
-| **kSleepUntil()** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritise execution count |
-| **kSleepRelease()** | compensated phase-aligned periodic sleep | global phase grid referenced; skip release if overrun, prioritise phase over execution count |
+| **kSleep(d)** | relative temporal suspension | delay |
+| **kSleepUntil(b, d)** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritise execution count |
+| **kSleepRelease(p)** | compensated phase-aligned periodic sleep | global phase grid referenced; skip release if overrun, prioritise phase over execution count |
 
 ---
 
@@ -136,9 +136,9 @@ It exists because, in constrained real-time systems, allocation cost and fragmen
 
 RK0 keeps temporal semantics distinct.
 
-- `kSleep()` expresses **relative delay**
-- `kSleepUntil()` expresses **anchored wake-up**
-- `kSleepRelease()` expresses **phase-aligned periodic release**
+- `kSleep(delay)` expresses **relative delay**
+- `kSleepUntil(anchor, nextWakeTime)` expresses **anchored wake-up**
+- `kSleepRelease(period)` expresses **phase-aligned periodic release**
 
 These are not interchangeable merely because they all “wait for time”.
 
@@ -167,9 +167,12 @@ Task Mail is a **directed, one-slot, retained state-transfer mechanism**.
 
 Its semantics are:
 
-- one task writes to another task’s mail slot
-- the receiver consumes from its own slot
-- old unread state may be replaced by newer state
+- one task sends to another task’s mail slot. 
+- `send()` operation is always non-blocking, and overwrites any unread mail.
+- then a  `send()` makes task mail slot `FULL`
+- receiver consumes from its own slot. 
+- after a `recv()` the slot is `EMPTY`.
+- `recv()` can choose to block on an `EMPTY` slot.
 
 It exists for latest-state handoff, not for history-preserving traffic.
 

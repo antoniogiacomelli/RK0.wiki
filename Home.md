@@ -7,9 +7,6 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 ---
 ## Programming with RK0
 
-_RK0_ supports both shared-state and message-passing paradigms. The [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c) showcases this
-duality.
-
 ### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**
 
 * The Execution Image is a _single-process_. Roughly, we enable concurrency over a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, we chose to call a _Task_:

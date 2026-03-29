@@ -10,7 +10,7 @@ The purpose is not to restate the API. It is to answer:
 
 Predictability is paramount in real-time systems, and communication semantics affect predictability. This is established fact, not opinion.
 
-Still, many real-time kernels follow a general-purpose habit of over-generalization: overloaded primitives whose meaning is derived from usage. In real-time systems, that causes more harm than good.
+Still, many real-time kernels follow a general-purpose habit of over-generalisation: overloaded primitives whose meaning is derived from usage. In real-time systems, that causes more harm than good.
 
 The absence of semantics is not neutrality; it is displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it degenerates easily.
 
@@ -98,14 +98,14 @@ A `signal()`-like primitive does not block. A `send()`-like primitive that carri
 | Service | Primary semantics | Secondary properties |
 |---|---|---|
 | **Task Event** | non-cumulative private occurrence | bitwise, consumable, task-local |
-| **Semaphore (binary)** | non-cumulative occurrence or availability | one-bit availability / signaling |
+| **Semaphore (binary)** | non-cumulative occurrence or availability | one-bit availability / signalling |
 | **Semaphore (counting)** | cumulative occurrence or availability | retained count |
 | **Mutex Lock** | exclusive ownership of shared state | priority inheritance, explicit owner |
 | **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence |
 | **Task Mail** | directed retained state transfer | one-slot, task-to-task, latest wins |
 | **Sleep Delay** | relative temporal suspension | delay |
-| **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritizes execution count |
-| **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritizes phase over execution count |
+| **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count |
+| **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count |
 
 ### Optional Services
 
@@ -138,7 +138,7 @@ The partition allocator provides deterministic allocation of fixed-size blocks.
 
 Its semantics are not those of a general-purpose heap, but of a **bounded pool of homogeneous objects**.
 
-It exists because, in constrained real-time systems, allocation cost and fragmentation behavior matter.
+It exists because, in constrained real-time systems, allocation cost and fragmentation behaviour matter.
 
 ---
 
@@ -150,7 +150,7 @@ RK0 keeps temporal semantics distinct.
 
 The two mechanisms below recompute sleep time based on the interval between the current call and the previous call, compensating drift. They serve different purposes.
 
-- `SleepUntil(anchor, period)`: `anchor` is a task-local reference. The delta between calls uses the last saved anchor to recompute the remaining time for the period. If no time remains (the task is late), the call returns immediately and execution continues. It prioritizes run count over phase difference.
+- `SleepUntil(anchor, period)`: `anchor` is a task-local reference. The delta between calls uses the last saved anchor to recompute the remaining time for the period. If no time remains (the task is late), the call returns immediately and execution continues. It prioritises run count over phase difference.
 - `SleepRelease(period)` expresses **phase-aligned periodic execution**. The reference is global across tasks and defined when the scheduler starts. If compensation cannot meet the periodic rate, that run is skipped and scheduled for the next multiple of `period`.
 
 ---
@@ -213,7 +213,7 @@ Its semantics remain signal-like: what matters is occurrence/count, not transfer
 
 ### Sleep Queue
 
-A Sleep Queue is used when a task transitions directly to **waiting for an event related to that queue**. Another task is responsible for signaling or broadcasting to the queue. Because it does not retain occurrence, a signal sent to an empty queue is lost.
+A Sleep Queue is used when a task transitions directly to **waiting for an event related to that queue**. Another task is responsible for signalling or broadcasting to the queue. Because it does not retain occurrence, a signal sent to an empty queue is lost.
 
 Unlike semaphores, it is not "check whether an event happened." It is "from now on, wait for this event."
 
@@ -221,7 +221,7 @@ Because a Sleep Queue carries no predicate and does not decide whether to block,
 
 Condition variables are not exposed as a single heavy primitive by default because policy and atomicity decisions are application-specific. RK0 exposes the simpler Sleep Queue plus helper functions, which are not always a perfect fit.
 
-Required atomicity, whether via scheduler lock or interrupt masking, and the signaling discipline are left to the application.
+Required atomicity, whether via scheduler lock or interrupt masking, and the signalling discipline are left to the application.
 
 The "upfront, enough semantics" approach can either enforce policy or remove policy, depending on what the system needs.
 
@@ -229,7 +229,7 @@ The "upfront, enough semantics" approach can either enforce policy or remove pol
 
 ### Mutex Lock
 
-A Mutex expresses **exclusive ownership** of shared state. A mutex is not a signaling primitive.
+A Mutex expresses **exclusive ownership** of shared state. A mutex is not a signalling primitive.
 
 A Mutex has an owner, and that ownership relation matters structurally. Mutexes in RK0 implement fully transitive priority inheritance.
 
@@ -239,7 +239,7 @@ A Mutex has an owner, and that ownership relation matters structurally. Mutexes 
 
 A Message Queue expresses **preserved discrete message history** up to queue capacity when the producer uses blocking semantics.
 
-If the producer occasionally outruns the consumer, a message queue amortizes bursts or consumer lateness without missing data. A faster consumer, on the other hand, will eventually block on an empty queue; it does not drop messages. Drops occur when the producer outruns the consumer and uses non-blocking sends.
+If the producer occasionally outruns the consumer, a message queue amortises bursts or consumer lateness without missing data. A faster consumer, on the other hand, will eventually block on an empty queue; it does not drop messages. Drops occur when the producer outruns the consumer and uses non-blocking sends.
 
 In practice, buffering gives time-data correlation only within queue capacity. Over long runs, effective throughput is bounded by the slowest stage, so either the producer blocks on a full queue or the system accepts that _some_ data will be missed.
 

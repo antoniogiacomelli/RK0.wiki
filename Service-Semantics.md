@@ -83,6 +83,9 @@ Alternatively, the caller can use `try` semantics, where the primitive returns a
 
 A `signal()`-like primitive does not block. A `send()`-like primitive that carries payload and encounters a full buffer may block until room is available, return an unsuccessful status, or overwrite current content, depending on service policy.
 
+For any unlatching mechanism, `try` or `non-blocking` `wait()` are not meaningful. 
+
+
 ---
 
 ## Service Map

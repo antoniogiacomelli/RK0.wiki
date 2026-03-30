@@ -200,15 +200,17 @@ A Mutex has an owner, and that ownership relation matters structurally. Mutexes 
 ### Sleep Queue
 
 
-A Sleep Queue is used when a task transitions directly into waiting on a waiting relation associated with that queue. Another task is responsible for signalling or broadcasting to it. Because a Sleep Queue does not retain occurrence, a signal sent to an empty queue is lost.
+A Sleep Queue is used when a task transitions directly into  waiting relation associated with that queue, that by its turn is associated to an _event_ on its broad sense. A suitable name for this primitive would be _Condition Queue_.
+Another task is responsible for signalling or broadcasting to it. Because a Sleep Queue does not retain occurrence, a signal sent to an empty queue is lost.
 
 Unlike a semaphore, the semantics are not “check whether an event has happened.” They are:
 
 >from now on, wait until this queue is signalled.
 
-Because it carries no predicate, it is typically composed with Mutexes so that predicates over shared state can be protected, evaluated, and waited upon correctly. This yields the condition-variable model, that is, a monitor-like coordination mechanism.
+Because it carries no predicate, it is typically composed with Mutexes so that predicates over shared state can be protected, evaluated, and waited upon correctly. This yields the Condition-Variable Model, that is, a Monitor-like coordination mechanism.
 
-Condition variables are not exposed as a single heavy primitive by default because the associated policy is often application-specific. RK0 instead exposes the simpler Sleep Queue, together with helper functions, leaving signalling discipline and the required atomicity — whether through scheduler lock or interrupt masking — under application control.
+Condition Variables are not exposed as a single heavy primitive by default because the associated policy on this realm is better when application-specific. 
+RK0 instead exposes the simpler Sleep Queue, leaving signalling discipline and the required atomicity — whether through scheduler lock or interrupt masking — under application control. (There are helper functions to implement a Pthreads Mesa semantics model).
 
 This is consistent with RK0’s general approach: enough semantics are given upfront to make coordination meaningful.
 

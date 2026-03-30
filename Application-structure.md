@@ -33,7 +33,7 @@ overhead */
 /* If using CMSIS-Core HAL you can set this value to 0, so it will fallback   */
 /* to the HAL value set at SystemCoreClock. (Not valid for QEMU buildings).   */
 /* Note CMSIS-Core is not bundled in RK0.                                     */
-#define RK_CONF_SYSCORECLK                  (2000000UL)
+#define RK_CONF_SYSCORECLK                  (5000000UL)
 
 /***[• KERNEL TICK ************************************************************/
 /* This will set the tick as 1/RK_SYSTICK_DIV millisec                        */

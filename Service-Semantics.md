@@ -103,8 +103,8 @@ The scheduler is priority-based, preemptive, and has no built-in time slice.
 Its semantics are real-time friendly:
 
 - _priority means urgency_
-- a higher priority task when switches to _READY_ will preempt a _RUNNING_ with lower priority
-- it keeps running until it yields, blocks, or is preempted by a even higher-priority task
+- a higher priority task when switches to _READY_ will preempt a _RUNNING_ task with lower priority
+- the dispatched task keeps running until preempted, blocking or yielding 
 - tasks with the same priority work _cooperatively_, on a _FIFO_ policy
 - CPU fairness is not a scheduler concern
 

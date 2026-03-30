@@ -3,7 +3,7 @@
 The example code below, implements a Synchronisation Barrier - so-called Rendezvous. 
 
 Suppose three tasks are cooperating - each one executes part of a job. For every round before making the result available, no task can execute again before all others also are done. 
-We make them 'meet' on a synchronisation point before starting the next round of work. 
+We make them 'meet' (coincide) on an execution point before each one starts its next round of work. 
 
 
 ## Configuring the kernel

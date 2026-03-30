@@ -82,7 +82,6 @@ Regarding kernel services, we need:
 #define RK_CONF_MESG_QUEUE                       (ON)
 #if (RK_CONF_MESG_QUEUE == ON)
 #define RK_CONF_MESG_QUEUE_NOTIFY                (OFF)
-#define RK_CONF_PORTS                            (OFF)
 #endif
 
 #define RK_CONF_MRM                              (OFF)

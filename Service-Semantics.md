@@ -67,27 +67,6 @@ Thus, a Message answers:
 
 ---
 
-## Latching and Non-Latching
-
-A second key distinction is whether a mechanism **retains information**.
-
-A latching mechanism preserves some information about a past occurrence or transfer. It therefore allows a task to catch up later.
-
-A non-latching mechanism does not preserve such information. It only represents an active waiting relation. Such mechanisms are uncommon as user-visible primitives. RK0 exposes one directly: the Sleep Queue.
-
-### Blocking vs Try Semantics
-
-For latching mechanisms, a `wait()`-like operation (`pend()`, `get()`, `recv()`) can be read as "check whether something happened." If satisfied, the call returns immediately. If not, the task can suspend for a bounded time or indefinitely.
-
-Alternatively, the caller can use `try` semantics, where the primitive returns an unsuccessful status instead of waiting.
-
-A `signal()`-like primitive does not block. A `send()`-like primitive that carries payload and encounters a full buffer may block until room is available, return an unsuccessful status, or overwrite current content, depending on service policy.
-
-For any unlatching mechanism, `try` or `non-blocking` `wait()` are not meaningful. 
-
-
----
-
 ## Service Map
 
 ### Core Services

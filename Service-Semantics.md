@@ -102,9 +102,11 @@ The scheduler is priority-based, preemptive, and has no built-in time slice.
 
 Its semantics are real-time friendly:
 
-- the highest-priority READY task runs
-- a dispatched task keeps running until it yields, blocks, or is preempted by a higher-priority task
-- CPU fairness is not a concern of the kernel itself
+- _priority means urgency_
+- a higher priority task when switches to _READY_ will preempt a _RUNNING_ with lower priority
+- it keeps running until it yields, blocks, or is preempted by a even higher-priority task
+- tasks with the same priority work _cooperatively_, on a _FIFO_ policy
+- CPU fairness is not a scheduler concern
 
 ---
 

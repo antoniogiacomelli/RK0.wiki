@@ -104,7 +104,7 @@ Its semantics are real-time friendly:
 
 - _priority means urgency_
 - a higher priority task when switches to _READY_ will preempt a _RUNNING_ task with lower priority
-- the dispatched task keeps running until preempted, blocking or yielding 
+- a dispatched task keeps running until blocking, yielding or preempted by higher priority task 
 - tasks with the same priority work _cooperatively_, on a _FIFO_ policy (yielding is the non-blocking way of same-priority tasks to cooperate)
 - CPU fairness is not a scheduler concern
 

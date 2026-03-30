@@ -75,8 +75,6 @@ A latching mechanism preserves some information about a past occurrence or trans
 
 A non-latching mechanism does not preserve such information. It only represents an active waiting relation. Such mechanisms are uncommon as user-visible primitives. RK0 exposes one directly: the Sleep Queue.
 
-When a coordination mechanism does not retain state, it can still be correct when used appropriately. In these cases, lost wake signals must be acceptable by design.
-
 ### Blocking vs Try Semantics
 
 For latching mechanisms, a `wait()`-like operation (`pend()`, `get()`, `recv()`) can be read as "check whether something happened." If satisfied, the call returns immediately. If not, the task can suspend for a bounded time or indefinitely.

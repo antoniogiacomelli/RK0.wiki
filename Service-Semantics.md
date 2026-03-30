@@ -65,8 +65,6 @@ Thus, a Message answers:
 - **what was conveyed?**
 - **what should be done with it?**
 
-If messages are dummy tokens, there is no practical difference between a message and a signal.
-
 ---
 
 ## Latching and Non-Latching

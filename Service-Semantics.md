@@ -73,8 +73,6 @@ A second key distinction is whether a mechanism **retains information**.
 
 A latching mechanism preserves some information about a past occurrence or transfer. It therefore allows a task to catch up later.
 
-Messages and Signals, whether cumulative or not, are always latching. Binary and counting Semaphores are non-cumulative and cumulative signal mechanisms. Task Mail and Message Queues are their message counterparts (latest-wins vs history-preserving).
-
 A non-latching mechanism does not preserve such information. It only represents an active waiting relation. Such mechanisms are uncommon as user-visible primitives. RK0 exposes one directly: the Sleep Queue.
 
 When a coordination mechanism does not retain state, it can still be correct when used appropriately. In these cases, lost wake signals must be acceptable by design.

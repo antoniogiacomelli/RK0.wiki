@@ -213,17 +213,19 @@ Its semantics remain signal-like: what matters is occurrence/count, not transfer
 
 ### Sleep Queue
 
-A Sleep Queue is used when a task transitions directly to **waiting for an event related to that queue**. Another task is responsible for signalling or broadcasting to the queue. Because it does not retain occurrence, a signal sent to an empty queue is lost.
+Sleep Queue
 
-Unlike semaphores, it is not "check whether an event happened." It is "from now on, wait for this event."
+A Sleep Queue is used when a task transitions directly into waiting on a waiting relation associated with that queue. Another task is responsible for signalling or broadcasting to it. Because a Sleep Queue does not retain occurrence, a signal sent to an empty queue is lost.
 
-Because a Sleep Queue carries no predicate and does not decide whether to block, it is typically composed with Mutexes to protect and evaluate predicates. This is the condition-variable model, a monitor-like mechanism.
+Unlike a semaphore, the semantics are not “check whether an event has happened.” They are:
 
-Condition variables are not exposed as a single heavy primitive by default because policy and atomicity decisions are application-specific. RK0 exposes the simpler Sleep Queue plus helper functions, which are not always a perfect fit.
+>from now on, wait until this queue is signalled.
 
-Required atomicity, whether via scheduler lock or interrupt masking, and the signalling discipline are left to the application.
+A Sleep Queue carries no predicate and does not decide whether blocking is necessary. For that reason, it is typically composed with Mutexes so that predicates over shared state can be protected, evaluated, and waited upon correctly. This yields the condition-variable model, that is, a monitor-like coordination mechanism.
 
-The "upfront, enough semantics" approach can either enforce policy or remove policy, depending on what the system needs.
+Condition variables are not exposed as a single heavy primitive by default because the associated policy is often application-specific. RK0 instead exposes the simpler Sleep Queue, together with helper functions, leaving signalling discipline and the required atomicity — whether through scheduler lock or interrupt masking — under application control.
+
+This is consistent with RK0’s general approach: enough semantics are given upfront to make coordination meaningful.
 
 ---
 

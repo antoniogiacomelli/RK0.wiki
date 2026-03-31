@@ -234,7 +234,7 @@ Its semantics are:
 - individual messages are preserved
 - ordering matters
 - the receiver consumes discrete transferred units
-- it is public and can be used as an N:N buffered communication object
+- it is public and can be used as an N:N buffered communication object (hardly needed; more often than not a bad idea)
 - ownership can be assigned, so a single task owns the queue and only that task can receive from it (the most common case)
 
 ---

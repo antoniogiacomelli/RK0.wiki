@@ -3,7 +3,7 @@
 _RK0 was designed by denying the software-centric paradigm that services relying on form alone carry enough meaning to guarantee system maintenance and evolution.
 Over the years I have observed that for cyber-physical systems, reality pushes back through: hardware-dependency, time, ordering, causality and physical constraints._  
 
-# Service Semantics
+# RK0 Services
 
 This page describes RK0 services by **primary semantics**, not by implementation details.
 

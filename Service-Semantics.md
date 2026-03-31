@@ -213,6 +213,7 @@ Condition Variables are not exposed as a single heavy primitive by default becau
 Exposing the crude Sleep Queue, leaving signalling discipline and the required atomicity — whether through scheduler lock or interrupt masking — under application control -- is consistent with RK0’s general approach: enough semantics are given upfront to make coordination meaningful.
 
 (There are helpers using `SchLock/SchUnlock()` and a _Mesa semantics_).
+
 ---
 
 ### Message Queue

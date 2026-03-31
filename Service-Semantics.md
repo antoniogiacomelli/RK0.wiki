@@ -30,7 +30,7 @@ An event signifies a change in system state, either in the software itself or in
 This change is either:
 
 - detected by comparing a stored past value with a current sensed value
-- conveyed as pure information from another system
+- a 'pure signal', conveyed from another system/environment.
 
 ### Signals and Messages
 

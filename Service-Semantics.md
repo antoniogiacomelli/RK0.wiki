@@ -1,7 +1,7 @@
 > _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
 
-_RK0 was designed by denying the software-centric paradigm that form alone carries enough meaning and guarantee system maintenance and evolution.
-Over the years I observed that for cyber-physical systems, the system software degenerates when closed under form. Reality pushes back through: hardware-dependency, time, ordering, causality and physical meaning._  
+_RK0 was designed by denying the software-centric paradigm that services relying on form alone carry enough meaning to guarantee system maintenance and evolution.
+Over the years I have observed that for cyber-physical systems, reality pushes back through: hardware-dependency, time, ordering, causality and physical meaning._  
 
 # Service Semantics
 

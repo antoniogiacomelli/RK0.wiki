@@ -41,31 +41,32 @@ Inter-task communication in RK0 falls into two logical categories:
 
 #### Signals
 
-A Signal expresses **occurrence**, not content.
+When an Event is expressed by a Signal, in its most crudest form, the system will react if it is on _waiting_ state. 
+If not, that signal occurence is lost.
 
-Its meaning is implicit: something happened, but no flexible payload is provided for interpretation.
+More often than not, signals are registered as _tokens_ so the system can 'catch-up'. 
 
-Signals may appear in two forms:
+A registered occurrence is expressed depending on its nature:
 
-- **non-cumulative occurrence**, when only presence matters
-- **cumulative occurrence**, when the number of occurrences matters
+- **non-cumulative occurrence**, when the number of occurrences does not change how we interpret and react to it.
+- **cumulative occurrence**, when the number of occurrences change how we interpret and react to the event.
 
-Thus, a Signal answers:
+Thus, a registered signal answers:
 
-- **did it happen?**
-- **how many times did it happen?**
+- **did an event happen?**
+- **if meaningful, how many times did it happen?**
 
 without conveying structured state.
 
 #### Messages
 
-A Message combines coordination with information transfer.
+Unlike tokens with implicit meaning, Messages are datagrams.
 
-Unlike a Signal, a Message carries content that the receiving task must interpret. A Message may therefore alter execution not only because something happened, but because **something specific was conveyed**.
+A Message may therefore alter execution not only because something happened, but because **something specific was conveyed**.
 
 Thus, a Message answers:
 
-- **what was conveyed?**
+- **what this registered event is conveying?**
 - **what should be done with it?**
 
 ---

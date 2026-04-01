@@ -27,11 +27,13 @@ RK0 starts from a practical fact: in constrained real-time systems, the applicat
 
 An event signifies a change on state variable. 
 
-This change is either:
+This change is either noticeable because:
 
-- a signal coming from another system/environment: as a hardware interrupt, for instance. 
+- another system/environment causes a hardware control register to switch. 
+(e.g., the UART control register bit has flipped, and the execution flow deviated to handle a byte reception) 
 
-- is a logical consequence of, say, the comparison of a stored past value with the current one.
+- we wrote program instructions that are translated as an event; say, by comparing a stored value of a sensor with the most recent sensed value.
+(e.g, TempBuf[k+1] > TempBuf[k], generates the logical event: temperature increase).
 
 ### Signals and Messages
 

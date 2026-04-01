@@ -239,7 +239,7 @@ VOID Task1(VOID* args)
         kBusyDelay(100); /* simulate work */
         BarrierWait(&syncBarrier);
         logPost("Task 1 left the barrier!");
-        kSleep(1); /* suspend so 2 has a chance */
+        kSleep(1); 
     }
 }
 
@@ -265,7 +265,7 @@ VOID Task3(VOID* args)
         kBusyDelay(300); /* simulate work */
         BarrierWait(&syncBarrier);
         logPost("Task 3 left the barrier!");
-        kSleep(1); /* suspend so logger task has a chance */
+        kSleep(1);
     }
 }
 ```

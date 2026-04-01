@@ -25,12 +25,13 @@ RK0 starts from a practical fact: in constrained real-time systems, the applicat
 
 ### Events
 
-An event signifies a change in system state, either in the software itself or in the environment it controls.
+An event signifies a change on state variable. 
 
 This change is either:
 
-- detected by comparing a stored past value with a current sensed value
-- a 'pure signal', conveyed from another system/environment.
+- a signal coming from another system/environment: as a hardware interrupt, for instance. 
+
+- is a logical consequence of, say, the comparison of a stored past value with the current one.
 
 ### Signals and Messages
 

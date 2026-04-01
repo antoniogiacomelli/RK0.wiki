@@ -2,8 +2,7 @@ This page describes the general structure of an application using RK0.
 
 ## Barrier
 
-Suppose three tasks are cooperating - each one executes part of a job. For every round before making the result available, no task can execute again before all others also are done. 
-We make them 'meet' (coincide) on an execution point before each one starts its next round of work. 
+Suppose three tasks are cooperating - each one executes part of a job. A round means that every task has finished its cycle - and we need to ensure no tasks runs more than once per round. This is called mutual coincidence - as opposed to mutual exclusion in concurrent programming. A barrier is a mechanism to implement mutual coincidence.
 
 
 ## Configuring the kernel

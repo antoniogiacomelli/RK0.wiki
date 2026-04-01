@@ -30,7 +30,7 @@ An event signifies a change on state variable.
 This change is either noticeable because:
 
 - another system/environment causes a hardware control register to switch. 
-(e.g., the UART control register bit has flipped, and the execution flow deviated to handle a byte reception) 
+(e.g., the UART control register value changed, and the execution flow deviated to handle what indicates a byte reception operation finished) 
 
 - we wrote program instructions that are translated as an event; say, by comparing a stored value of a sensor with the most recent sensed value.
 (e.g, TempBuf[1] > TempBuf[0], generates the logical event: temperature increase).

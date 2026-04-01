@@ -1,6 +1,6 @@
-# Application structure
- 
-The example code below, implements a Synchronisation Barrier - so-called Rendezvous. 
+This page describes the general structure of an application using RK0.
+
+## Barrier
 
 Suppose three tasks are cooperating - each one executes part of a job. For every round before making the result available, no task can execute again before all others also are done. 
 We make them 'meet' (coincide) on an execution point before each one starts its next round of work. 

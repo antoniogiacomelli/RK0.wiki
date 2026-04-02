@@ -23,54 +23,45 @@ RK0 starts from a practical fact: in constrained real-time systems, the applicat
 
 ### Events
 
-An event signifies a change on state variable. 
+- An event signifies a change on a state variable. 
+- The state of a system, is a consequence of past _sensed_ events.
 
-This change is either noticeable because:
+Let's switch to an analogy:
 
-- another system/environment causes a hardware control register to switch. 
-(e.g., the UART control register value changed, and the execution flow deviated to handle what indicates a byte reception operation finished) 
+- In 1970 a phone rings while nobody is home. There is no answering machine. 
+The system state was unable to sense the signal (ring) and there was no mechanism to record the event 'phone rang at 3pm'. 
+Event happened anyway; signal was lost by the receiver.
 
-- we wrote program instructions that are translated as an event; say, by comparing a stored value of a sensor with the most recent sensed value.
-(e.g, TempBuf[1] > TempBuf[0], generates the logical event: temperature increase).
+- Current days: your smartphone registers a 'missed call' along with meta-data.
+
 
 ### Signals and Messages
 
 Inter-task communication in RK0 falls into two logical categories:
 
-- **Signals**
+- **Signal tokens**
 - **Messages**
 
-#### Signals
+#### Signal Tokens
 
-When an Event is expressed by a Signal, in its most crudest form, the system will react if it is on _waiting_ state. 
-If not, that signal occurence is lost.
+A signal token has implicit meaning, associated to the mechanism that conveys it. 
 
-More often than not, signals are registered as _tokens_ so the system can 'catch-up'. 
+For concurrent software, when implicit meaning in the form of registered 'tokens' is enough to allow coordination and progress,
+we rely on two types of signal tokens:
 
-A registered occurrence is expressed depending on its nature:
+- **non-cumulative**, when the number of occurrences does not change how we interpret and react to it. A bit is enough to store this token.
+- **cumulative**, when the number of occurrences change how we interpret and react to the event. We represent this token as an integer. 
 
-- **non-cumulative occurrence**, when the number of occurrences does not change how we interpret and react to it.
-- **cumulative occurrence**, when the number of occurrences change how we interpret and react to the event.
-
-Thus, a registered signal answers:
-
-- **did an event happen?**
-- **if meaningful, how many times did it happen?**
-
-without conveying structured state.
 
 #### Messages
 
 Unlike tokens with implicit meaning, Messages are datagrams.
 
-A Message may therefore alter execution not only because something happened, but because **something specific was conveyed**.
+A Message thus provides information that cannot be fully represented as 'absent' or 'present'. 
 
-Thus, a Message answers:
-
-- **what this registered event is conveying?**
-- **what should be done with it?**
-
----
+This is clear if we compare two mechanisms: a binary semaphore that counts up to 1, and a mailbox with buffer capacity to store one message. Both can be said to be either `FULL` or `EMPTY`. 
+If inspecting the binary semaphore `FULL` or `EMPTY` is provides enough information for the receiver - 'happened/not happened'. 
+For the mailbox `FULL` or `EMPTY` does not tell the whole story.
 
 ## Service Map
 

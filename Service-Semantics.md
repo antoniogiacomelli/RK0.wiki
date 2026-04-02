@@ -258,7 +258,7 @@ Channels carry request pointers only; payload layout is user-defined.
 
 ### MRM (Most-Recent Message)
 
-MRM expresses **latest-state publication** on a 1:N communication.
+MRM expresses **latest-state publication** on a 1:N, never-blocking communication channel.
 
 It preserves data integrity, relevance and execution rate of sender and the receivers. 
 

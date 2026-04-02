@@ -60,7 +60,7 @@ Unlike tokens with implicit meaning, Messages are datagrams.
 A Message thus provides information that cannot be fully represented as 'absent' or 'present'. 
 
 This is clear if we compare two mechanisms: a binary semaphore that counts up to 1, and a mailbox with buffer capacity to store one message. Both can be said to be either `FULL` or `EMPTY`. 
-If inspecting the binary semaphore `FULL` or `EMPTY` is provides enough information for the receiver - 'happened/not happened'. 
+If inspecting the binary semaphore `FULL` or `EMPTY` is enough information for the receiver to proceed - 'happened/not happened'. 
 For the mailbox `FULL` or `EMPTY` does not tell the whole story.
 
 ## Service Map

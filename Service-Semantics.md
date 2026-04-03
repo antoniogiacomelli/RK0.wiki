@@ -29,9 +29,9 @@ A distinguished state transition in the machine’s model is called an event. Th
 
 An event on a digital computer is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with a more or less granularity. Computation therefore always lags behind. The goal of a real-time system is not to eliminate this lag, but make computation results available while they remain useful.
 
-As events are linked to time progressing, we treat them as a reference for execution progress. On a concurrent environment overall execution progress follows urgency, precedence and response time. This requires tasks to coordinate, or on its general form, to communicate.
+As events are linked to time progressing, we treat them as a reference for execution progress. For real-time execution progress follows urgency, precedence and response time. The concurrent units (Tasks) need to coordinate, or in general form, to communicate.
 
-In RK0, inter-task information is transmitted using two logical entities: signals and messages.
+In RK0 communication relies in two logical entities: signals and messages.
 
 A signal (or a signal token) signifies occurrence. When a task checks for a signal it is enough for this signal to be present to allow a task to progress. The operation of signalling another task does not affect the sender task. A signal is never a 'request'. 
 

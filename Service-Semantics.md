@@ -19,19 +19,17 @@ The absence of semantics is not neutrality; it is displacement. Meaning is not r
 RK0 starts from a practical fact: in constrained real-time systems, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. For that reason, some semantics can and should be given upfront.
 
 
-# Some terminology
+## A summary of our real-time model 
 
-## Discrete events 
+The notion of time on a digital computer results from observable state changes. The square wave of the system clock switching over states 'HIGH' and 'LOW' is one of them.
 
-The notion of time on a digital computer results from observable state changes. The square signal of a the system clock switching over states 'HIGH' and 'LOW' is one of them.
+A distinguished state transition is called an event. Therefore, given two observation instants, if the observed state differs, at least one event must have occurred in that interval. Note that if there is no difference, we cannot state no event has happened.
 
-A distinguished state transition in the machine’s model is called an event. Therefore, given two observation instants, if the observed state differs, at least one event must have occurred in that interval. Note that if there is no difference, we cannot state no event has happened.
+In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with more or less granularity. Computation therefore always lags behind. Being aware of that, a real-time system needs to make computation results available while they remain useful.
 
-An event on a digital computer is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with a more or less granularity. Computation therefore always lags behind. The goal of a real-time system is not to eliminate this lag, but make computation results available while they remain useful.
+As events are linked to time progressing, we treat them as a reference for execution progress. For real-time, progress follows urgency and precedence conditions. Our concurrent units (Tasks) need to coordinate, or in general form, to communicate, so they complete within an acceptable response time.
 
-As events are linked to time progressing, we treat them as a reference for execution progress. For real-time execution progress follows urgency, precedence and response time. The concurrent units (Tasks) need to coordinate, or in general form, to communicate.
-
-In RK0 communication relies in two logical entities: signals and messages.
+In RK0 communication relies in two logical entities: _signals_ and _messages_.
 
 A signal (or a signal token) signifies occurrence. When a task checks for a signal it is enough for this signal to be present to allow a task to progress. The operation of signalling another task does not affect the sender task. A signal is never a 'request'. 
 

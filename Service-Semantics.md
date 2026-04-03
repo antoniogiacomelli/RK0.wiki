@@ -33,14 +33,9 @@ Event information falls into two logical categories in _RK0_:
 
 #### Signal Tokens
 
-A signal token has implicit meaning, defined by its presence. 
+A _Signal_ conveys information by its _presence/absence_. Like the traffic light is green.
 
-For concurrent software, when implicit meaning in the form of registered 'tokens' is enough to allow coordination and progress,
-we rely on two types of signal tokens:
-
-- **non-cumulative**, when the number of occurrences does not change how we interpret and react to it. 
-- **cumulative**, when the number of occurrences change how we interpret and react to the event. We represent this token as an integer. 
-
+For concurrent software, when 'presence or absence' is enough to characterise an occurrence, we manage coordination and progress using _Signals as Tokens_. 
 
 #### Messages
 

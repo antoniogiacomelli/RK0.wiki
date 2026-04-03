@@ -34,7 +34,7 @@ In _RK0_ information between tasks is transmitted using two logical entities: _s
 
 A signal (or a signal token) signifies occurrence. When a task checks for a signal it is enough for this signal to be present to allow a task to progress. The operation of signalling another task does not affect the sender task. A signal is never a 'request'. 
 
-A _message_ conveys structured, variable information. The progress emerges from the how the task sender and receiver are using that information. A task that sends a message can have its progress impacted by the act of sending, as a message might be a request that needs a reply. 
+A _message_ conveys structured, variable information. The progress _emerges_ from how sender and receiver handle the information. A task that sends a message can have its progress impacted by the act of sending, as a message might be a request that needs a reply. 
 
 
 # Service Map

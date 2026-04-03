@@ -1,6 +1,7 @@
 > _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
 
 
+
 # RK0 Services
 
 This page describes RK0 services by **primary semantics**, not by implementation details.
@@ -18,7 +19,23 @@ The absence of semantics is not neutrality; it is displacement. Meaning is not r
 RK0 starts from a practical fact: in constrained real-time systems, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. For that reason, some semantics can and should be given upfront.
 
 
-## Service Map
+# Some terminology
+
+## Discrete Events
+
+The notion of time on a digital computer is a consequence of observable state changes.
+A state change is called an _event_. On a digital computer an event happens on a instant of rather than
+_over time_. So, given two two discrete time instants (_before_ and _now_), if the state observed _now_ 
+has changed, we can say at least one event has happened in this interval.
+
+As execution progress is governed by state changes, tasks communicate to coordinate their actions by sending and receiving
+information that falls into two logical categories _signal tokens_ and _messages_. 
+A signal token immediately signifies occurrence. 
+A _message_ conveys structured information the receiver itself needs to evaluate.
+A common scenario is a task that receives a sequence of messages, which evaluation results on signalling another task.
+
+
+# Service Map
 
 ### Core Services
 

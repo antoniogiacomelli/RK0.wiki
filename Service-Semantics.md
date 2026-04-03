@@ -18,44 +18,33 @@ The absence of semantics is not neutrality; it is displacement. Meaning is not r
 RK0 starts from a practical fact: in constrained real-time systems, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. For that reason, some semantics can and should be given upfront.
 
 ---
+## Discret Events
 
-## Architectural View
-
-### Events
-
-- An event signifies a change on a state variable. 
-- The state of a system, is a consequence of past _sensed_ events.
-
-Let's switch to an analogy:
-
-- In 1970 a phone rings while nobody is home. There is no answering machine. 
-The system state was unable to sense the signal (ring) and there was no mechanism to record the event 'phone rang at 3pm'. 
-Event happened anyway; signal was lost by the receiver.
-
-- Current days: your smartphone registers a 'missed call' along with meta-data.
-
+For a digital computer time flow is modelled as directed timeline ever increasing from past to future.
+A cut on this timeline is an _instant_. An _occurrence_ that _happens on an instant_ is an _Event_.
+Information that describes an event is called _event information_. 
 
 ### Signals and Messages
 
-Inter-task communication in RK0 falls into two logical categories:
+Event information falls into two logical categories in _RK0_:
 
-- **Signal tokens**
+- **Signal Tokens**
 - **Messages**
 
 #### Signal Tokens
 
-A signal token has implicit meaning, associated to the mechanism that conveys it. 
+A signal token has implicit meaning, defined by its presence. 
 
 For concurrent software, when implicit meaning in the form of registered 'tokens' is enough to allow coordination and progress,
 we rely on two types of signal tokens:
 
-- **non-cumulative**, when the number of occurrences does not change how we interpret and react to it. A bit is enough to store this token.
+- **non-cumulative**, when the number of occurrences does not change how we interpret and react to it. 
 - **cumulative**, when the number of occurrences change how we interpret and react to the event. We represent this token as an integer. 
 
 
 #### Messages
 
-Unlike tokens with implicit meaning, Messages are datagrams.
+Unlike tokens with implicit meaning, Messages are datagrams, they convey information for an event.
 
 A Message thus provides information that cannot be fully represented as 'absent' or 'present'. 
 

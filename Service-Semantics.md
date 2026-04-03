@@ -30,11 +30,11 @@ has changed, we can say at least one event has happened in this interval.
 On a digital computer an event is a logical construct of observed reality. Reality happens
 _over time_, a discrete event is a snapshot of reality - therefore we are always lagging behind. The mission is to deliver a computation result while it is still useful. So we must coordinate tasks effectively through inter-task communication.
 
-In _RK0_ information between tasks is delivered by two logical entities: _signals_ and _messages_. 
+In _RK0_ information between tasks is transmitted using two logical entities: _signals_ and _messages_. 
 
-A signal (or a signal token) signifies occurrence. When a task receives a signal, the act of receiving is enough to allow its progress. The operation of signalling another task does not affect the sender task, a signal is never a 'request'. 
+A signal (or a signal token) signifies occurrence. When a task checks for a signal it is enough for this signal to be present to allow a task to progress. The operation of signalling another task does not affect the sender task. A signal is never a 'request'. 
 
-A _message_ conveys structured, variable information. The progress emerges from the how the task interprets the information. A task that sends a message can have its progress impacted by the act of sending, as a message might be a request.
+A _message_ conveys structured, variable information. The progress emerges from the how the task sender and receiver are using that information. A task that sends a message can have its progress impacted by the act of sending, as a message might be a request. 
 
 
 # Service Map

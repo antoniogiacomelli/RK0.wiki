@@ -23,14 +23,15 @@ RK0 starts from a practical fact: in constrained real-time systems, the applicat
 
 ## Discrete events 
 
-The notion of time on a digital computer results from observable state changes. The most immediate state change that gives us the notion of time is the square signal of a the main clock switching over '1' and '0'.
+The notion of time on a digital computer results from observable state changes. The square signal of a the system clock switching over states 'HIGH' and 'LOW' is one of them.
 
-A state change is called an _event_. So, given two two discrete time instants (_before_ and _now_), if the observed state 'now' is different from 'before', we can say at least one event has happened in this interval. (Note that that 'no change' does not imply nothing happened.)
+A distinguished state transition in the machine’s model is called an event. Therefore, given two observation instants, if the observed state differs, at least one event must have occurred in that interval. Note that if there is no difference, we cannot state no event has happened.
 
-On a digital computer an event is a logical construct of observed reality. Reality happens
-_over time_, a discrete event is a snapshot of reality - therefore we are always lagging behind. The mission is to deliver a computation result while it is still useful. So we must coordinate tasks effectively through inter-task communication.
+An event on a digital computer is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with a more or less granularity. Computation therefore always lags behind. The goal of a real-time system is not to eliminate this lag, but make computation results available while they remain useful.
 
-In _RK0_ information between tasks is transmitted using two logical entities: _signals_ and _messages_. 
+As events are linked to time progressing, we treat them as a reference for execution progress. On a concurrent environment overall execution progress follows urgency, precedence and response time. This requires tasks to coordinate, or on its general form, to communicate.
+
+In RK0, inter-task information is transmitted using two logical entities: signals and messages.
 
 A signal (or a signal token) signifies occurrence. When a task checks for a signal it is enough for this signal to be present to allow a task to progress. The operation of signalling another task does not affect the sender task. A signal is never a 'request'. 
 

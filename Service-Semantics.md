@@ -23,9 +23,9 @@ RK0 starts from a practical fact: in constrained real-time systems, the applicat
 
 ## Discrete events 
 
-The notion of time on a digital computer is a consequence of observable state changes.
-A state change is called an _event_. So, given two two discrete time instants (_before_ and _now_), if a state 
-has changed, we can say at least one event has happened in this interval. 
+The notion of time on a digital computer results from observable state changes. The straight change on state that provides a notion of time is the square signal of a clock switching over '1' and '0'.
+
+A state change is called an _event_. So, given two two discrete time instants (_before_ and _now_), if the observed state 'now' is different from 'before', we can say at least one event has happened in this interval. 
 
 On a digital computer an event is a logical construct of observed reality. Reality happens
 _over time_, a discrete event is a snapshot of reality - therefore we are always lagging behind. The mission is to deliver a computation result while it is still useful. So we must coordinate tasks effectively through inter-task communication.

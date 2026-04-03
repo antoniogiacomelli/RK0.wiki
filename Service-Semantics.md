@@ -31,9 +31,9 @@ As events are linked to time progressing, we treat them as a reference for execu
 
 In RK0 communication relies in two logical entities: _signals_ and _messages_.
 
-A signal (or a signal token) signifies occurrence. When a task checks for a signal it is enough for this signal to be present to allow a task to progress. The operation of signalling another task does not affect the sender task. A signal is never a 'request'. 
+A signal (or a signal token) signifies occurrence. When a task checks for a signal it is enough for this signal to be present to allow a task to progress. The operation of signalling another task does not affect the sender task. A signal is a notification, never a 'request'. 
 
-A _message_ conveys structured, variable information. The progress _emerges_ from how sender and receiver handle the information. A task that sends a message can have its progress impacted by the act of sending, as a message might be a request that needs a reply. 
+A _message_ conveys structured, variable information. The progress _emerges_ from how sender and receiver handle the information. A task that sends a message can have its progress impacted by the act of sending, as a message might act either as a notification, or as a request that needs a reply. 
 
 
 # Service Map

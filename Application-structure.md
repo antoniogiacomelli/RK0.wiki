@@ -11,7 +11,7 @@ Knowing that we want to use the Application Logger Facility:
 
 3 solution Tasks + 1 Logger Task  = 4 tasks.
 
-We will use priorities 1 to 4.
+We will use priorities up to 4.
 
 
 ```C

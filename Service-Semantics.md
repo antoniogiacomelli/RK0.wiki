@@ -24,16 +24,18 @@ RK0 starts from a practical fact: in constrained real-time systems, the applicat
 ## Discrete Events
 
 The notion of time on a digital computer is a consequence of observable state changes.
-A state change is called an _event_. On a digital computer an event happens on a instant of rather than
-_over time_. So, given two two discrete time instants (_before_ and _now_), if the state observed _now_ 
-has changed, we can say at least one event has happened in this interval.
+A state change is called an _event_. On a digital computer an event is a logical construct of observed reality. Reality happens
+_over time_, a discrete event a snapshot of reality. 
+So, given two two discrete time instants (_before_ and _now_), if the state observed _now_ 
+has changed, we can say at least one event has happened in this interval. 
 
 As execution progress is governed by state changes, tasks communicate to coordinate their actions by sending and receiving
 information that falls into two logical categories _signal tokens_ and _messages_. 
-A signal token immediately signifies occurrence. 
-A _message_ conveys structured information the receiver itself needs to evaluate.
-A common scenario is a task that receives a sequence of messages, which evaluation results on signalling another task.
 
+A signal token immediately signifies occurrence. A signal itself is enough to either stop or allow a task to progress.
+A _message_ conveys structured, variable information. The progress emerges from the how the task interprets the information. 
+
+To make the difference clear, we can extrapolate: Signals are like a driver obeying traffic ligths while Messages are closer to a driver following a navigation device. 
 
 # Service Map
 

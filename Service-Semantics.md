@@ -17,35 +17,6 @@ The absence of semantics is not neutrality; it is displacement. Meaning is not r
 
 RK0 starts from a practical fact: in constrained real-time systems, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. For that reason, some semantics can and should be given upfront.
 
----
-## Discret Events
-
-For a digital computer time flow is modelled as directed timeline ever increasing from past to future.
-A cut on this timeline is an _instant_. An _occurrence_ that _happens on an instant_ is an _Event_.
-Information that describes an event is called _event information_. 
-
-### Signals and Messages
-
-Event information falls into two logical categories in _RK0_:
-
-- **Signal Tokens**
-- **Messages**
-
-#### Signal Tokens
-
-A _Signal_ conveys information by its _presence/absence_. Like the traffic light is green.
-
-For concurrent software, when 'presence or absence' is enough to characterise an occurrence, we manage coordination and progress using _Signals as Tokens_. 
-
-#### Messages
-
-Unlike tokens with implicit meaning, Messages are datagrams, they convey information for an event.
-
-A Message thus provides information that cannot be fully represented as 'absent' or 'present'. 
-
-This is clear if we compare two mechanisms: a binary semaphore that counts up to 1, and a mailbox with buffer capacity to store one message. Both can be said to be either `FULL` or `EMPTY`. 
-If inspecting the binary semaphore `FULL` or `EMPTY` is enough information for the receiver to proceed. 
-For the mailbox `FULL` or `EMPTY` does not tell the whole story.
 
 ## Service Map
 

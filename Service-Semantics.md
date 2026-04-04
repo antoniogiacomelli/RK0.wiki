@@ -1,7 +1,5 @@
 > _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
 
-
-
 # RK0 Services
 
 This page describes RK0 services by **primary semantics**, not by implementation details.
@@ -18,8 +16,7 @@ The absence of semantics is not neutrality; it is displacement. Meaning is not r
 
 RK0 starts from a practical fact: in constrained real-time systems, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. For that reason, some semantics can and should be given upfront.
 
-
-## A summary of our real-time model 
+## Events, Signals and Messages in RK0
 
 The notion of time on a digital computer results from observable state changes. The square wave of the system clock switching over states 'HIGH' and 'LOW' is one of them.
 
@@ -35,6 +32,8 @@ A signal (or a signal token) signifies occurrence. When a task checks for a sign
 
 A _message_ conveys structured, variable information. The progress _emerges_ from how sender and receiver handle the information. A task that sends a message can have its progress impacted by the act of sending, as a message might act either as a notification, or as a request that needs a reply. 
 
+
+***
 
 # Service Map
 

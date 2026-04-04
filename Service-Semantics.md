@@ -24,18 +24,13 @@ A distinguished state transition is called an event. Therefore, given two observ
 
 In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with more or less granularity. Computation therefore always lags behind. Aware of that, a real-time system goal is reacting to external stimuli so a result is delivered to the environment while it is still useful. 
 
-Back to events and timeliness. An event is a time-mark, direct or indirectly. Most important, an event is any occurrence that impacts execution progresss, but the representation of time as a periodic event, increasing the 'run time' state of the kernel – is always present. Every kernel service that might stop the progress of a task for logical predicate can have an upper bound in ticks. Add to that other design aspects, the system tick is taken into account on everything related to execution progress.
- 
-Nevertheless, a periodic release triggered which state observed is the tick itself, or a signal on a semaphore are both events, and  mediated by the scheduler and the notion of urgency (priority), will impact execution progress.
-
- For real-time, progress follows urgency and precedence conditions. Our concurrent units (Tasks) need to coordinate, or in general form, to communicate, so they complete within an acceptable response time.
+For real-time, progress follows urgency and precedence conditions. Our concurrent units (Tasks) need to coordinate, or in general form, to communicate, so they complete within an acceptable response time.
 
 In RK0 communication relies in two logical entities: _signals_ and _messages_.
 
 A signal (or a signal token) signifies occurrence. When a task checks for a signal it is enough for this signal to be present to allow a task to progress. The operation of signalling another task does not affect the sender task. A signal is a notification, never a 'request'. 
 
 A _message_ conveys structured, variable information. The progress _emerges_ from how sender and receiver handle the information. A task that sends a message can have its progress impacted by the act of sending, as a message might act either as a notification, or as a request that needs a reply. 
-
 
 ***
 

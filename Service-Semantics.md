@@ -22,9 +22,12 @@ The notion of time on a digital computer results from observable state changes. 
 
 A distinguished state transition is called an event. Therefore, given two observation instants, if the observed state differs, at least one event must have occurred in that interval. Note that if there is no difference, we cannot state no event has happened.
 
-In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with more or less granularity. Computation therefore always lags behind. Being aware of that, a real-time system needs to make computation results available while they remain useful.
+In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with more or less granularity. Computation therefore always lags behind. Aware of that, a real-time system goal is reacting to external stimuli so a result is delivered to the environment while it is still useful. 
 
-As events are linked to time progressing, we treat them as a reference for execution progress. For real-time, progress follows urgency and precedence conditions. Our concurrent units (Tasks) need to coordinate, or in general form, to communicate, so they complete within an acceptable response time.
+Back to events and timeliness. An event is a time-mark, direct or indirectly. Most important, an event is any occurrence that impacts execution progresss, but the notion of time as a always increasing periodic counter with fixed frequency – the system tick – is always present. Every kernel service that might block on a logical condition can be bounded in ticks. 
+Nevertheless, a periodic release triggered which state observed is the tick itself, or a signal on a semaphore are both events, and  mediated by the scheduler and the notion of urgency (priority), will impact execution progress.
+
+ For real-time, progress follows urgency and precedence conditions. Our concurrent units (Tasks) need to coordinate, or in general form, to communicate, so they complete within an acceptable response time.
 
 In RK0 communication relies in two logical entities: _signals_ and _messages_.
 

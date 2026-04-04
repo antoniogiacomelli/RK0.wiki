@@ -8,29 +8,29 @@ The purpose is not to restate the API. It is to answer:
 
 > **What does this service mean, and how does it differ from its siblings?**
 
-Predictability is paramount in real-time systems, and communication semantics affect predictability. This is established fact, not opinion.
+Predictability is paramount in real-time systems, and communication semantics affect predictability. This is an established fact, not an opinion.
 
-Still, many real-time kernels follow a general-purpose habit of over-generalisation: overloaded primitives whose meaning is derived from usage. In real-time systems, that causes more harm than good.
+Still, many real-time kernels follow a general-purpose habit of over-generalisation: overloaded primitives whose meaning is derived from usage. In real-time systems, this causes more harm than good.
 
 The absence of semantics is not neutrality; it is displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it degenerates easily.
 
-RK0 starts from a practical fact: in constrained real-time systems, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. For that reason, some semantics can and should be given upfront.
+RK0 starts from a practical fact: in constrained real-time systems, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. For that reason, some semantics can and should be provided up front.
 
 ## Events, Signals and Messages in RK0
 
-The notion of time on a digital computer results from observable state changes. The periodic hardware interrupt, the system tick, increasing the kernel runtime count and accounting for bounded operations, periodic task and other strictly tick-driven mechanisms is an example of state change, we regard as an event. 
+A system has state variables that define how it will behave. A change in a state variable is caused by an event.  The periodic hardware interrupt (SysTick) that increments the kernel runtime count is an example.
 
-Any distinguished state transition implies an event, tick related or not. Therefore, given two observation instants, if the observed state differs, at least one event must have occurred in that interval. Note that if there is no difference, we cannot state no event has happened. An event impacts execution progress.
+The notion of time on a digital computer arises from observable changes in state, whatever that state represents. Therefore, given two observation instants, if the observed state differs, at least one event must have occurred in that interval. Note that if there is no difference, we can’t state that no event has happened. An event impacts execution progress.
 
-In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with more or less granularity. Computation therefore always lags behind. Aware of that, a real-time system goal is reacting to external stimuli so a result is delivered to the environment while it is still useful. 
+In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with varying granularity. Computation, therefore, always lags behind. Aware of that, a real-time system’s goal is reacting to external stimuli so that a result is delivered to the environment while it is still useful. 
 
-On a real-time kernel, execution progress follows urgency of tasks, precedence conditions. Aware of these constraints, we design concurrent units (Tasks) and use kernel services to coordinate theirs execution to achieve predictable response times.
+On a real-time kernel, execution progress follows the urgency of tasks and precedence conditions. Aware of these constraints, we design concurrent units (Tasks) and use kernel services to coordinate their execution to achieve predictable response times.
 
 These mechanisms might send/receive information in the form of _signals_ or _messages_.
 
-A signal (or a signal token) signifies occurrence. When a task checks for a signal it is enough for this signal to be present to allow a task to progress. The operation of signalling another task does not affect the sender task. A signal is a notification, never a 'request'. 
+A signal (or a signal token) signifies an occurrence. When a task checks for a signal, it is sufficient for the signal to be present for the task to progress. The operation of signalling another task does not affect the sender task. A signal is a notification, never a 'request'. 
 
-A _message_ conveys structured, variable information. The progress _emerges_ from how sender and receiver handle information within messages, and also the by the mechanism itself. The mechanism impacts because message-passing can block either sender or receiver, what is not true for signal-based mechanisms, as already mentioned.
+A _message_ conveys structured, variable information. The progress _emerges_ from how the sender and receiver handle information in messages, as well as from the mechanism itself. An example of how the mechanism has an impact is that the sender of a message is prone to blocking, whereas the sender of a signal is not.
 
 ***
 

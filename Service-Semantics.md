@@ -18,15 +18,15 @@ RK0 starts from a practical fact: in constrained real-time systems, the applicat
 
 ## Events, Signals and Messages in RK0
 
-The notion of time on a digital computer results from observable state changes. The square wave of the system clock switching over states 'HIGH' and 'LOW' is one of them.
+The notion of time on a digital computer results from observable state changes. The periodic hardware interrupt, the system tick, increasing the kernel runtime count and accounting for bounded operations, periodic task and other strictly tick-driven mechanisms is an example of state change, we regard as an event. 
 
-A distinguished state transition is called an event. Therefore, given two observation instants, if the observed state differs, at least one event must have occurred in that interval. Note that if there is no difference, we cannot state no event has happened.
+Any distinguished state transition implies an event, tick related or not. Therefore, given two observation instants, if the observed state differs, at least one event must have occurred in that interval. Note that if there is no difference, we cannot state no event has happened. An event impacts execution progress.
 
 In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with more or less granularity. Computation therefore always lags behind. Aware of that, a real-time system goal is reacting to external stimuli so a result is delivered to the environment while it is still useful. 
 
-For real-time, progress follows urgency and precedence conditions. Our concurrent units (Tasks) need to coordinate, or in general form, to communicate, so they complete within an acceptable response time.
+On a real-time kernel, execution progress follows urgency of tasks, precedence conditions. Aware of these constraints, we design concurrent units (Tasks) and use kernel services to coordinate theirs execution to achieve predictable response times.
 
-In RK0 communication relies in two logical entities: _signals_ and _messages_.
+These mechanisms might send/receive information in the form of _signals_ or _messages_.
 
 A signal (or a signal token) signifies occurrence. When a task checks for a signal it is enough for this signal to be present to allow a task to progress. The operation of signalling another task does not affect the sender task. A signal is a notification, never a 'request'. 
 
@@ -237,5 +237,3 @@ Given its suitability for real-time control loops and non-trivial implementation
 (_This mechanism was originally coined as CABs (D. Clark, HIC, 1989)._)
 
 ---
-
-***

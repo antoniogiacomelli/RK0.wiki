@@ -31,10 +31,9 @@ On a real-time kernel, execution progress follows the urgency of tasks and prece
 
 In _RK0_ tasks send/receive information in the form of _Signals_ or _Messages_.
 
-A Signal (or a Signal token) signifies an occurrence. When a task checks for a signal, it is sufficient for the signal to be present for the task to progress. The operation of signalling another task does not affect the sender task. A signal is a notification, never a 'request'. 
+A Signal (or a Signal token) signifies an occurrence. When a task checks for a signal, it is sufficient for the signal to be present for the task to progress. The operation of signalling another task does not affect the sender task.  A signal is a notification, never a 'request'. 
 
-A _Message_ conveys structured, variable information. The progress _emerges_ from how the sender and receiver handle information in messages, as well as from the mechanism itself. An example of how the mechanism has an impact is that the sender of a message is prone to blocking, whereas the sender of a signal is not.
-
+A _Message_ conveys structured, variable information. The progress _emerges_ from how the sender and receiver handle information in messages, as well as from the mechanism itself as described in this page.
 
 ***
 

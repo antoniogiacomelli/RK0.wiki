@@ -20,7 +20,7 @@ RK0 starts from a practical fact: in constrained real-time systems, the applicat
 
 A system has state variables that define how it behaves. A change in a state variable is caused by an event. The periodic hardware interrupt (SysTick) that increments the kernel runtime count is an example.
 
-The notion of time progression on a digital compute can arise from observable changes in state, whatever that state represents. Therefore, given two observation instants, if the observed state differs, at least one event must have occurred in that interval. Note that if there is no difference, we can’t state that no event has happened.
+The notion of time progression on a digital computer arise from observable changes in state, whatever that state represents. Therefore, given two observation instants, if the observed state differs, at least one event must have occurred in that interval. Note that if there is no difference, we can’t state that no event has happened.
 
 In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with varying granularity. Computation, therefore, always lags behind. Aware of that, a real-time system’s goal is reacting to external stimuli so that a result is delivered to the environment while it is still useful. 
 

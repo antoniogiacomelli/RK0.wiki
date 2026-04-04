@@ -24,7 +24,8 @@ A distinguished state transition is called an event. Therefore, given two observ
 
 In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with more or less granularity. Computation therefore always lags behind. Aware of that, a real-time system goal is reacting to external stimuli so a result is delivered to the environment while it is still useful. 
 
-Back to events and timeliness. An event is a time-mark, direct or indirectly. Most important, an event is any occurrence that impacts execution progresss, but the notion of time as a always increasing periodic counter with fixed frequency – the system tick – is always present. Every kernel service that might block on a logical condition can be bounded in ticks. 
+Back to events and timeliness. An event is a time-mark, direct or indirectly. Most important, an event is any occurrence that impacts execution progresss, but the representation of time as a periodic event, increasing the 'run time' state of the kernel – is always present. Every kernel service that might stop the progress of a task for logical predicate can have an upper bound in ticks. Add to that other design aspects, the runtime count always has the final word when deciding it comes to execution progress. 
+ 
 Nevertheless, a periodic release triggered which state observed is the tick itself, or a signal on a semaphore are both events, and  mediated by the scheduler and the notion of urgency (priority), will impact execution progress.
 
  For real-time, progress follows urgency and precedence conditions. Our concurrent units (Tasks) need to coordinate, or in general form, to communicate, so they complete within an acceptable response time.

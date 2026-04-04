@@ -24,7 +24,9 @@ The notion of execution progress on a digital computer arise from observable cha
 
 In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with varying granularity. Computation, therefore, always lags behind. Aware of that, a real-time system’s goal is reacting to external stimuli so that a result is delivered to the environment while it is still useful. 
 
-On a real-time kernel, execution progress follows the urgency of tasks and precedence conditions. We design concurrent units (Tasks) and use kernel services to coordinate their execution with bounded worst response time.
+On a real-time kernel, execution progress follows the urgency of tasks and precedence conditions. We design concurrent units (Tasks) and use kernel services to coordinate their execution with bounded worst response time. This is no easy task at all. 
+
+If concurrency is already difficult, when you need to bound it to real-time responsiveness, eventually you will get asking yourself if we have the right tools for the job. Crude answer is _we don't_: response time _emerges_ from implementation. We need a simple mental model, what implies no ambiguity (or no surprises) on the semantics of our services.
 
 In _RK0_ tasks send/receive information in the form of _Signals_ or _Messages_.
 

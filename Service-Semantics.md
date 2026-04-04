@@ -24,13 +24,13 @@ The notion of time on a digital computer arises from observable changes in state
 
 In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with varying granularity. Computation, therefore, always lags behind. Aware of that, a real-time system’s goal is reacting to external stimuli so that a result is delivered to the environment while it is still useful. 
 
-On a real-time kernel, execution progress follows the urgency of tasks and precedence conditions. Aware of these constraints, we design concurrent units (Tasks) and use kernel services to coordinate their execution to achieve predictable response times.
+On a real-time kernel, execution progress follows the urgency of tasks and precedence conditions. We design concurrent units (Tasks) and use kernel services to coordinate their execution with bounded worst response time.
 
-These mechanisms might send/receive information in the form of _signals_ or _messages_.
+In _RK0_ tasks send/receive information in the form of _Signals_ or _Messages_.
 
-A signal (or a signal token) signifies an occurrence. When a task checks for a signal, it is sufficient for the signal to be present for the task to progress. The operation of signalling another task does not affect the sender task. A signal is a notification, never a 'request'. 
+A Signal (or a Signal token) signifies an occurrence. When a task checks for a signal, it is sufficient for the signal to be present for the task to progress. The operation of signalling another task does not affect the sender task. A signal is a notification, never a 'request'. 
 
-A _message_ conveys structured, variable information. The progress _emerges_ from how the sender and receiver handle information in messages, as well as from the mechanism itself. An example of how the mechanism has an impact is that the sender of a message is prone to blocking, whereas the sender of a signal is not.
+A _Message_ conveys structured, variable information. The progress _emerges_ from how the sender and receiver handle information in messages, as well as from the mechanism itself. An example of how the mechanism has an impact is that the sender of a message is prone to blocking, whereas the sender of a signal is not.
 
 
 ***

@@ -236,7 +236,7 @@ MRM is appropriate when:
 - backlog is not useful
 
 MRM therefore differs sharply from Message Queue semantics.
-It is particularly suitable for hierarchical servo-control loops.
+It is particularly suitable for (cascaded) servo-control loops.
 
 (_This mechanism was originally coined as CABs (D. Clark, HIC, 1989)._)
 

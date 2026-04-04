@@ -235,8 +235,8 @@ MRM is appropriate when:
 - readers should observe the most recent valid state
 - backlog is not useful
 
-MRM therefore differs sharply from Message Queue semantics. One may argue it is too high-level to be a mechanism. That is partly true. 
-Given its suitability for real-time control loops and non-trivial implementation it is a kernel mechanism.
+MRM therefore differs sharply from Message Queue semantics.
+It is particularly suitable for hierarchical servo-control loops.
 
 (_This mechanism was originally coined as CABs (D. Clark, HIC, 1989)._)
 

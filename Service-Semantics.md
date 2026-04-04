@@ -32,6 +32,7 @@ A signal (or a signal token) signifies an occurrence. When a task checks for a s
 
 A _message_ conveys structured, variable information. The progress _emerges_ from how the sender and receiver handle information in messages, as well as from the mechanism itself. An example of how the mechanism has an impact is that the sender of a message is prone to blocking, whereas the sender of a signal is not.
 
+
 ***
 
 # Service Map

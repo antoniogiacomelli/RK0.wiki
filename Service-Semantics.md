@@ -39,28 +39,23 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 
 # RK0 Services Map
 
-## Core Services
+| Service | Primary semantics | Secondary properties | Core/optional
+|---|---|---|---|
+| **Task Event** | non-cumulative private occurrence | bitwise, consumable, task-local | Core |
+| **Task Mail** | directed retained state transfer | one-slot, task-to-task, latest wins | Core |
+| **Sleep Delay** | relative temporal suspension | delay | Core |
+| **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
+| **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
+| **Semaphore (binary)** | non-cumulative occurrence or availability | one-bit availability / signalling | Opt. |
+| **Semaphore (counting)** | cumulative occurrence or availability | retained count | Opt. |
+| **Mutex Lock** | exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
+| **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence | Opt. |
+| **Message Queue** | preserved discrete message history | N:N capability, ring buffer, ordered, both blocking/non-blocking send/recv, ownership allowed | Opt. |
+| **Channel** | synchronous request/reply procedure call | request pointers only, N:1 server, many clients may wait | Opt | 
+| **MRM** | 1:N communication, asynch, last-data oriented | non-blocking send/recv, data integrity rule: N buffers = N receivers + 2 | Opt. |
+| **Application Timer** | deferred time-triggered callback | callback in system task context | Opt. |
 
-| Service | Primary semantics | Secondary properties |
-|---|---|---|
-| **Task Event** | non-cumulative private occurrence | bitwise, consumable, task-local |
-| **Semaphore (binary)** | non-cumulative occurrence or availability | one-bit availability / signalling |
-| **Semaphore (counting)** | cumulative occurrence or availability | retained count |
-| **Mutex Lock** | exclusive ownership of shared state | priority inheritance, explicit owner |
-| **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence |
-| **Task Mail** | directed retained state transfer | one-slot, task-to-task, latest wins |
-| **Sleep Delay** | relative temporal suspension | delay |
-| **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count |
-| **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count |
 
-## Optional Services
-
-| Service | Primary semantics | Secondary properties |
-|---|---|---|
-| **Message Queue** | preserved discrete message history | N:N capability, ring buffer, ordered, ownership allowed |
-| **Channel** | synchronous request/reply procedure call | request pointers only, N:1 server, many clients may wait |
-| **MRM** | 1:N communication, last-data oriented | lock-free, data integrity rule: number of buffers = number of receivers + 2 |
-| **Application Timer** | deferred time-triggered callback | callback in system task context |
 
 ---
 
@@ -101,6 +96,14 @@ The two mechanisms below recompute sleep time based on the interval between the 
 
 ---
 
+### Application Timer
+
+An Application Timer expresses **time-triggered deferred work**.
+
+It is intended for important but short periodic activities that run at high priority, such as soft keep-alive mechanisms: too important to miss, yet too short to justify a dedicated periodic task.
+
+---
+
 ### Task Event
 
 A Task Event is a **private, bitwise, consumable signal mechanism**.
@@ -115,33 +118,6 @@ It represents occurrence under strict semantics:
 In practice, it behaves like a **private array of binary semaphores**.
 
 Task Events are deliberately restricted so that the 32-bit private field is not treated as a general-purpose variable.
-
----
-
-### Task Mail
-
-Task Mail is a **directed, single-message transfer mechanism**.
-
-Its semantics are:
-
-- one task sends a 32-bit value to another task's mail slot
-- `send()` is always non-blocking and overwrites unread mail
-- after `send()`, the slot is `FULL`
-- the receiver consumes from its own slot
-- after `recv()`, the slot is `EMPTY`
-- `recv()` may block on an `EMPTY` slot
-
-It exists for latest-state handoff, not history-preserving traffic.
-
-Standard task mail is a generic pointer (`void *`), so by default messages are passed by reference. Messages that fit within 32 bits can, and should, be passed by copy.
-
----
-
-### Application Timer
-
-An Application Timer expresses **time-triggered deferred work**.
-
-It is intended for important but short periodic activities that run at high priority, such as soft keep-alive mechanisms: too important to miss, yet too short to justify a dedicated periodic task.
 
 ---
 
@@ -179,6 +155,25 @@ Condition Variables are not exposed as a single heavy primitive by default becau
 Exposing the crude Sleep Queue, leaving signalling discipline and the required atomicity — whether through scheduler lock or interrupt masking — under application control -- is consistent with RK0’s general approach: enough semantics are given upfront to make coordination meaningful.
 
 (There are helpers using `SchLock/SchUnlock()` and a _Mesa semantics_).
+
+---
+
+### Task Mail
+
+Task Mail is a **directed, single-message transfer mechanism**.
+
+Its semantics are:
+
+- one task sends a 32-bit value to another task's mail slot
+- `send()` is always non-blocking and overwrites unread mail
+- after `send()`, the slot is `FULL`
+- the receiver consumes from its own slot
+- after `recv()`, the slot is `EMPTY`
+- `recv()` may block on an `EMPTY` slot
+
+It exists for latest-state handoff, not history-preserving traffic.
+
+Standard task mail is a generic pointer (`void *`), so by default messages are passed by reference. Messages that fit within 32 bits can, and should, be passed by copy.
 
 ---
 

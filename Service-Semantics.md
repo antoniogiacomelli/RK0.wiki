@@ -42,7 +42,7 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | Service | Primary semantics | Secondary properties | Core/optional
 |---|---|---|---|
 | **Task Event** | non-cumulative private occurrence | bitwise, consumable, task-local | Core |
-| **Task Mail** | directed retained state transfer | one-slot, task-to-task, latest wins | Core |
+| **Task Mail** | directed retained state transfer | one-slot, task-to-task, latest wins, both blocking/non-blocking recv() | Core |
 | **Sleep Delay** | relative temporal suspension | delay | Core |
 | **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
 | **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
@@ -50,9 +50,9 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | **Semaphore (counting)** | cumulative occurrence or availability | retained count | Opt. |
 | **Mutex Lock** | exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
 | **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence | Opt. |
-| **Message Queue** | preserved discrete message history | N:N capability, ring buffer, ordered, both blocking/non-blocking send/recv, ownership allowed | Opt. |
-| **Channel** | synchronous request/reply procedure call | request pointers only, N:1 server, many clients may wait | Opt | 
-| **MRM** | 1:N communication, asynch, last-data oriented | non-blocking send/recv, data integrity rule: N buffers = N receivers + 2 | Opt. |
+| **Message Queue** | preserved discrete message history | N:N capability; ring buffered; blocking/non-blocking send()/recv(), ownership allowed | Opt. |
+| **Channel** | synchronous request/reply procedure call | request pointers only; N:1 server, many clients may wait | Opt | 
+| **MRM** | 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
 | **Application Timer** | deferred time-triggered callback | callback in system task context | Opt. |
 
 

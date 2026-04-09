@@ -2,13 +2,13 @@
 
 If concurrency is already difficult, when you need to bound it to real-time responsiveness, eventually you will get asking yourself if we have the right tools for the job. Crude answer is _we don't_: response time _emerges_ from implementation. To increase our chances of getting it right, we need a simple mental model.
 
-# RK0 Services
-
 This page describes RK0 services by **primary semantics**, not by implementation details.
 
 The purpose is not to restate the API. It is to answer:
 
 > **What does this service mean, and how does it differ from its siblings?**
+
+# Rationale
 
 Predictability is paramount in real-time systems, and communication semantics affect predictability. This is an established fact, not an opinion.
 
@@ -18,7 +18,7 @@ The absence of semantics is not neutrality; it is displacement. Meaning is not r
 
 RK0 starts from a practical fact: in constrained real-time systems, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. For that reason, some semantics can and should be provided up front.
 
-## Events, Signals and Messages in RK0
+## Defining Events, Signals and Messages 
 
 A system has state variables that define how it behaves. A change in a state variable is caused by an event. The periodic hardware interrupt (SysTick) that increments the kernel runtime count is an example.
 
@@ -37,9 +37,9 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 
 ***
 
-# Service Map
+# RK0 Services Map
 
-### Core Services
+## Core Services
 
 | Service | Primary semantics | Secondary properties |
 |---|---|---|
@@ -53,7 +53,7 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count |
 | **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count |
 
-### Optional Services
+## Optional Services
 
 | Service | Primary semantics | Secondary properties |
 |---|---|---|
@@ -63,8 +63,6 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | **Application Timer** | deferred time-triggered callback | callback in system task context |
 
 ---
-
-## Core Services
 
 ### Scheduler
 
@@ -138,8 +136,6 @@ It exists for latest-state handoff, not history-preserving traffic.
 Standard task mail is a generic pointer (`void *`), so by default messages are passed by reference. Messages that fit within 32 bits can, and should, be passed by copy.
 
 ---
-
-## Optional Services
 
 ### Application Timer
 

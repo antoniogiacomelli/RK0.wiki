@@ -18,7 +18,7 @@ The absence of semantics is not neutrality; it is displacement. Meaning is not r
 
 RK0 starts from a practical fact: in constrained real-time systems, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. For that reason, some semantics can and should be provided up front.
 
-## Defining Events, Signals and Messages 
+### Defining Events, Signals and Messages 
 
 A system has state variables that define how it behaves. A change in a state variable is caused by an event. The periodic hardware interrupt (SysTick) that increments the kernel runtime count is an example.
 

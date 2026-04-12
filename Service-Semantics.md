@@ -1,4 +1,3 @@
-# Up front semantics.
 
 > _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
 

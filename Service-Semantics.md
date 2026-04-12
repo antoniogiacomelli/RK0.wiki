@@ -1,4 +1,6 @@
-### > _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
+# _RK0_ Design Ethos
+
+> _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
 
 If concurrency is already difficult, when you need to bound it to real-time responsiveness, eventually you will get asking yourself if we have the right tools for the job. Crude answer is _we don't_: response time _emerges_ from implementation. To increase our chances of getting it right, we need a simple mental model.
 

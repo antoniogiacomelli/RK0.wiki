@@ -1,4 +1,4 @@
-# _RK0_ Design Ethos
+# Up front semantics.
 
 > _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
 
@@ -14,11 +14,17 @@ The purpose is not to restate the API. It is to answer:
 
 Predictability is paramount in real-time systems, and communication semantics affect predictability. This is an established fact, not an opinion.
 
+RK0 starts from an overlooked fact: real-time system software – or cyber-physical systems – are highly domain-specific and hardware-dependent; yet we keep pursuing commonality on the hardware-software interface. 
+
+The real commonality they share is the real-time concurrency model: the quality of service that deteriorates not only by the result of a computation but with the time it takes to be made available. While the degree of this deterioriation varies (from fire to flickering image), it holds for everything system that is labeled 'real-time'. 
+
+Thus, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. We should take advantage of this commonality: some semantics can and should be provided up front.
+
 Still, many real-time kernels follow a general-purpose habit of over-generalisation: overloaded primitives whose meaning is derived from usage. In real-time systems, this causes more harm than good.
 
 The absence of semantics is not neutrality; it is displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it degenerates easily.
 
-RK0 starts from a practical fact: in constrained real-time systems, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. For that reason, some semantics can and should be provided up front.
+
 
 ### Defining Events, Signals and Messages 
 

@@ -11,7 +11,7 @@ The purpose is not to restate the API. It is to answer:
 
 # Rationale
 
-Predictability is paramount in real-time systems, and communication semantics affect predictability. This is an established fact, not an opinion.
+Predictability is paramount in real-time systems, and service semantics affect predictability. This is an established fact, not an opinion.
 
 RK0 starts from an overlooked fact: real-time system software – or cyber-physical systems – are highly domain-specific and hardware-dependent; yet we keep pursuing commonality on the hardware-software interface. 
 

@@ -1,4 +1,4 @@
-> _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
+### > _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
 
 If concurrency is already difficult, when you need to bound it to real-time responsiveness, eventually you will get asking yourself if we have the right tools for the job. Crude answer is _we don't_: response time _emerges_ from implementation. To increase our chances of getting it right, we need a simple mental model.
 
@@ -91,7 +91,7 @@ We can outline the scheduler policy:
 
 - So, tasks with the same priority cooperate by either _yielding_ or _waiting_.
 
-- If a task never yields or waits, other tasks with the same or lower priority _will starve_. (This is a very simplistic way of saying that if a task was designed not considering its urgency, why and how long it should run a lower priority task will not have a chance.)
+- If a task never yields or waits, other tasks with the same or lower priority _will starve_. (This is a very simplistic way of saying that if a task was designed not considering its urgency, its duty, and the logical/temporal conditions that it should be available, a lower priority task will not have a chance.)
 
 - Finally, Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_.
 

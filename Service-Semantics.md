@@ -13,10 +13,9 @@ The purpose is not to restate the API. It is to answer:
 
 Predictability is paramount in real-time systems, and service semantics affect predictability. This is an established fact, not an opinion.
 
-RK0 starts from an overlooked fact: real-time system software – or cyber-physical systems – are highly domain-specific and hardware-dependent; yet we keep pursuing commonality on the hardware-software interface, despite the fact that an interface can only express syntax. The 'design-by-contract' is a pure-transformative idea, borrowed from the software engineering developed on the top of virtual machines. 'No hardware, only-data' is the most dangerous way of looking to a cyber-physical system. 
+RK0 starts from an overlooked fact: real-time system software – or cyber-physical systems – are highly domain-specific and hardware-dependent; yet we keep pursuing commonality on the hardware-software interface, despite the fact that an interface can only express syntax.  
 
-The real commonality they share is the real-time concurrency model: the quality of service that deteriorates not only by the result of a computation but with the time it takes to be made available. While the degree of this deterioriation varies (from fire to flickering image), it holds for every system that is labeled 'real-time'. 
-
+The single commonality in cyber-physical systems is their concurrency needs.
 Thus, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. We should take advantage of this commonality: some semantics can and should be provided up front.
 
 Still, many real-time kernels follow a general-purpose habit of over-generalisation: overloaded primitives whose meaning is derived from usage. In real-time systems, this causes more harm than good.

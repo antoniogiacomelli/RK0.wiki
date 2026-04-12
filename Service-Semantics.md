@@ -59,17 +59,43 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 
 ---
 
-### Scheduler
+### Scheduler and Tasks
 
-The scheduler is priority-based, preemptive, and has no built-in time slice.
 
-Its semantics are real-time friendly:
+A _Task_ is the Concurrency Unit. It follows the _Thread_ model.
 
-- _priority means urgency_
-- a higher priority task when switches to _READY_ will preempt a _RUNNING_ task with lower priority
-- a dispatched task keeps running until blocking, yielding or preempted by higher priority task 
-- tasks with the same priority work _cooperatively_, on a _FIFO_ policy (yielding is the non-blocking way of same-priority tasks to cooperate)
-- CPU fairness is not a scheduler concern
+A task assumes 3 states: _RUNNING_, _READY_ or _WAITING_.
+
+Knowing the that the _READY_ tasks are within a table of FIFO Queues, and each row is related to a priority:
+
+
+> _The *highest priority ready task* is at the head of highest priority non-empty ready queue._
+
+We can outline the scheduler policy:
+
+- A task must switch to the _READY_ state before being eligible for scheduling.
+
+- After a task is dispatched it will keep RUNNING until preempted by a higher priority task, blocked or yielding.
+
+- A yield will only switch tasks if there is another task with equal (or, very unlikely, higher) priority that is READY.
+
+- A task will switch from _RUNNING_ to _READY_ if yielding or if being preempted by a higher priority task. Otherwise it can only go to a _WAITING_ state, and eventually switch back to _READY_.
+
+- When a task is preempted by a higher priority task, it switches from _RUNNING_ to _READY_ and is placed back on the _head_ position of its Ready Queue. This means that it will be resumed as soon as it is the highest priority ready task again.
+
+- On the contrary, if a task _yields_, it tells the scheduler it has completed its cycle. Then, it will be enqueued on the ready queue tail - the last queue position.
+
+- When a task _waits_ it is suspended until a condition is satisfied.
+
+- When the condition is satisfied, it switches from _WAITING_ to _READY_, and is enqueued on the tail.
+
+- So, tasks with the same priority cooperate by either _yielding_ or _waiting_.
+
+- If a task never yields or waits, other tasks with the same or lower priority _will starve_.
+
+- Finally, Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_.
+
+
 
 ---
 

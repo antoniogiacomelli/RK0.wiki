@@ -15,7 +15,7 @@ Predictability is paramount in real-time systems, and communication semantics af
 
 RK0 starts from an overlooked fact: real-time system software – or cyber-physical systems – are highly domain-specific and hardware-dependent; yet we keep pursuing commonality on the hardware-software interface. 
 
-The real commonality they share is the real-time concurrency model: the quality of service that deteriorates not only by the result of a computation but with the time it takes to be made available. While the degree of this deterioriation varies (from fire to flickering image), it holds for everything system that is labeled 'real-time'. 
+The real commonality they share is the real-time concurrency model: the quality of service that deteriorates not only by the result of a computation but with the time it takes to be made available. While the degree of this deterioriation varies (from fire to flickering image), it holds for every system that is labeled 'real-time'. 
 
 Thus, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. We should take advantage of this commonality: some semantics can and should be provided up front.
 

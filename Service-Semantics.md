@@ -15,7 +15,7 @@ Predictability is paramount in real-time systems, and service semantics affect p
 
 RK0 starts from an overlooked fact: real-time system software – or cyber-physical systems – are highly domain-specific and hardware-dependent; yet we keep pursuing commonality on the hardware-software interface, despite the fact that an interface can only express syntax.  
 
-The single commonality in cyber-physical systems is their concurrency needs.
+The single commonality in cyber-physical systems is their concurrency model, characterised by urgency and precedence conditions. Responsiveness and predictability is pursued, throughput is secondary.
 Thus, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. We should take advantage of this commonality: some semantics can and should be provided up front.
 
 Still, many real-time kernels follow a general-purpose habit of over-generalisation: overloaded primitives whose meaning is derived from usage. In real-time systems, this causes more harm than good.

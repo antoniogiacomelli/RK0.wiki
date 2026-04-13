@@ -97,7 +97,7 @@ We can outline the scheduler policy:
 
 - So, tasks with the same priority cooperate by either _yielding_ or _waiting_.
 
-- If a task never yields or waits, other tasks with the same or lower priority _will starve_. (This is a very simplistic way of saying that if a task was designed not considering its urgency, its duty on the system, how it relates (depends on) other tasks it will not run; why it would?)
+- If a task never yields or waits, other tasks with the same or lower priority _will starve_. (This is a very simplistic way of saying that if a task was designed not considering its urgency, its duty on the system, how it relates to (depends on) other tasks, it will not run; but, why it would?)
 
 - Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_.
 

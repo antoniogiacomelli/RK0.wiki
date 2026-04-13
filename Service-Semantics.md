@@ -102,6 +102,10 @@ We can outline the scheduler policy:
 - Finally, Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_.
 
 
+From version V0.18.0 _dynamic tasks_, that is, tasks that can be created and terminated by other tasks were added as an optional service to easy some 3rd party middlewares integration.
+
+They are an optional feature targeting convenience. They are not aligned with RK0 design ethos.
+
 ---
 
 ### Partition Memory Allocator

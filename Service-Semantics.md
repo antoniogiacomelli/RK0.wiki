@@ -97,9 +97,9 @@ We can outline the scheduler policy:
 
 - So, tasks with the same priority cooperate by either _yielding_ or _waiting_.
 
-- If a task never yields or waits, other tasks with the same or lower priority _will starve_. (This is a very simplistic way of saying that if a task was designed not considering its urgency, its duty, and the logical/temporal conditions that it should be available, a lower priority task will not have a chance.)
+- If a task never yields or waits, other tasks with the same or lower priority _will starve_. (This is a very simplistic way of saying that if a task was designed not considering its urgency, its duty on the system, how it relates (depends on) other tasks it will not run; why it would?)
 
-- Finally, Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_.
+- Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_.
 
 
 From version V0.18.0 _dynamic tasks_, that is, tasks that can be created and terminated by other tasks were added as an optional service to easy some 3rd party middlewares integration.

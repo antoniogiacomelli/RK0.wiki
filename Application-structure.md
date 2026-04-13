@@ -18,16 +18,6 @@ Knowing that we want to use the Application Logger Facility:
 
 #define RK_CONF_N_USRTASKS_MAX                  (4)
 
-/***[• SYSTEM CORE CLOCK  *****************************************************/
-/* If using CMSIS-Core HAL you can set this value to 0, so it will fallback   */
-/* to the HAL value set at SystemCoreClock. (Not valid for QEMU buildings).   */
-/* Note CMSIS-Core is not bundled in RK0.                                     */
-#define RK_CONF_SYSCORECLK                  (5000000UL)
-
-/***[• KERNEL TICK ************************************************************/
-/* This will set the tick as 1/RK_SYSTICK_DIV millisec                        */
-/* 1000 -> 1 ms Tick, 500 -> 2 ms Tick, 100 -> 10ms Tick, and so forth        */
-#define RK_CONF_SYSTICK_DIV                 (100UL)
 ```
 
 We set the kernel to have a 10ms system tick, 4 user tasks and lowest priority of these tasks is 4.
@@ -58,24 +48,12 @@ Regarding kernel services, we need:
 
 ```C
 //@file core/inc/kconfig.h
-/******************************************************************************/
-/********* 3. INTER-TASK COMMUNICATION ****************************************/
-/******************************************************************************/
-
 #define RK_CONF_SLEEP_QUEUE                      (ON)
-
-#define RK_CONF_SEMAPHORE                        (OFF)
 
 #define RK_CONF_MUTEX                            (ON)
 
 #define RK_CONF_MESG_QUEUE                       (ON)
-#if (RK_CONF_MESG_QUEUE == ON)
-#define RK_CONF_MESG_QUEUE_NOTIFY                (OFF)
-#endif
-
-#define RK_CONF_MRM                              (OFF)
 ```
-
 ## Application code
 
 Depending on how you structure your application this can vary a little. Here, the  `main()` function is already within the application.c file. If not and both compilation units need to be exposed to the same dependencies you might want to append them in `application.h`. 

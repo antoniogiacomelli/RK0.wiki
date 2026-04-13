@@ -11,22 +11,12 @@ Knowing that we want to use the Application Logger Facility:
 
 3 solution Tasks + 1 Logger Task  = 4 tasks.
 
-We will use priorities up to level 4 (lowest effective).
-
 
 ```C
 //@file core/inc/kconfig.h
 
-/***[• USER-DEFINED TASKS (NUMBER) ********************************************/
-/* !Account for the logger task if using it.                                  */
-#define RK_CONF_N_USRTASKS                  (4)
 
-/***[• MINIMAL EFFECTIVE PRIORITY (HIGHEST PRIORITY NUMBER)  ******************/
-
-/* NOTE: if not willing to set the lowest priority in use, hardwire it to 31.
-you skip the common pitfall of forgeting to update it, for a little memory 
-overhead */
-#define RK_CONF_MIN_PRIO                    (4)
+#define RK_CONF_N_USRTASKS_MAX                  (4)
 
 /***[• SYSTEM CORE CLOCK  *****************************************************/
 /* If using CMSIS-Core HAL you can set this value to 0, so it will fallback   */

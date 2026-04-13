@@ -256,9 +256,9 @@ It preserves data integrity, relevance and execution rate of sender and the rece
 
 MRM is appropriate when:
 
-- stale data is nearly as bad as missing data
-- readers should observe the most recent valid state
-- backlog is not useful
+
+- readers should observe the most recent valid state 
+- stale data is actually harmful, as it will use information that no longer represents the environment stimuli we should react to
 
 MRM therefore differs sharply from Message Queue semantics.
 It is particularly suitable for (cascaded) servo-control loops.

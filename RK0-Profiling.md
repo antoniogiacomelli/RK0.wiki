@@ -272,10 +272,12 @@ VOID Task2(VOID *args)
          kYield();
      }
  }
+```
 The PendSV was instrumented this way using the CoreDebug/DWT infrastructure:
 
 (As NDEBUG is defined, FPU is disabled, and Stack Overflow checking is disabled - excerpts of the code dealing with checking, FPU extended frame and stack overflow checking mechanisms were removed for clarity):
 
+```
 .equ DWT_CYCCNT, 0xE0001004 /* Register Address for Data Watch Pointer - Cycle Counter*/
 .global ctxtSwtchCycles
 .global ctxtSwtchStart

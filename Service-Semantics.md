@@ -70,7 +70,7 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 
 A _Task_ is the Concurrency Unit. It follows the _Thread_ model.
 
-A task assumes 3 states: _RUNNING_, _READY_ or _WAITING_.
+A static task assumes 3 states: _RUNNING_, _READY_ or _WAITING_.
 
 Knowing the that the _READY_ tasks are within a table of FIFO Queues, and each row is related to a priority:
 
@@ -102,9 +102,12 @@ We can outline the scheduler policy:
 - Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_.
 
 
-From version V0.18.0 _dynamic tasks_, that is, tasks that can be created and terminated by other tasks were added as an optional service to easy some 3rd party middlewares integration.
+_Dynamic Tasks_ are created, after the scheduler has started, by other tasks.
+They can be _terminated_ by other tasks or by themselves. 
 
-They are an optional feature targeting convenience. They are not aligned with RK0 design ethos.
+It is an optional service targeting convenience, as some 3rd party middleware might need to create temporary tasks on the fly.
+
+Dynamic Tasks _are not aligned_ with RK0 design ethos.
 
 ---
 

@@ -24,8 +24,6 @@ _RK0_ supports both paradigms. You can stick to one or use both, as demonstrated
 
 * Memory is mapped to the physical memory - we are talking about CPUs on the range of 8-256 KiB of RAM. 
 
-* Tasks are strictly allocated on compile time.  Cannot be created on runtime, fork, or join. 
-
 * Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an allocator that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
 
 

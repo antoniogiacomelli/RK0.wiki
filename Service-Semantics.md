@@ -48,7 +48,7 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | Service | Primary semantics | Secondary properties | Core/optional
 |---|---|---|---|
 | **Task Event** | non-cumulative private occurrence | bitwise, consumable, task-local | Core |
-| **Task Mail** | directed retained state transfer | one-slot, task-to-task, latest wins, both blocking/non-blocking recv() | Core |
+| **Task Mail** | directed state transfer; can be retained or not | one-slot, task-to-task, latest wins, both blocking/non-blocking recv() | Core |
 | **Sleep Delay** | relative temporal suspension | delay | Core |
 | **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
 | **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
@@ -139,7 +139,7 @@ It is intended for important but short periodic activities that run at high prio
 
 ---
 
-### Task Event
+### Task Event (Event Flags)
 
 A Task Event is a **private, bitwise, consumable signal mechanism**.
 
@@ -153,6 +153,30 @@ It represents occurrence under strict semantics:
 In practice, it behaves like a **private array of binary semaphores**.
 
 Task Events are deliberately restricted so that the 32-bit private field is not treated as a general-purpose variable.
+
+
+
+---
+
+### Task Mail
+
+In RKO we define a mail as a 1-word message. It is often a pointer but not necessarily.
+
+Task Mail can be seen as the message counterpart of Task Events. 
+
+It is a **directed, single-message transfer mechanism**.
+
+Its semantics are:
+
+- one task posts a 32-bit value to another task's mail slot
+- `post()` is always non-blocking and overwrites unread mail
+- after `post()`, the slot is `FULL`
+- the receiver reads from its own slot
+- This read can be destructive (blocking or non-blocking) using a `pend()` operation. After a successful `pend()` the slot is `EMPTY`
+- A non-destructive read uses a `peek()`. Reading while keeping the slot `FULL` can be useful in some contracts between sender and receiver.
+
+Standard task mail is a generic pointer (`void *`), so by default messages are passed by reference. Messages that fit within 32 bits can, and should, be passed by copy.
+
 
 ---
 
@@ -190,25 +214,6 @@ Condition Variables are not exposed as a single heavy primitive by default becau
 Exposing the crude Sleep Queue, leaving signalling discipline and the required atomicity — whether through scheduler lock or interrupt masking — under application control -- is consistent with RK0’s general approach: enough semantics are given upfront to make coordination meaningful.
 
 (There are helpers using `SchLock/SchUnlock()` and a _Mesa semantics_).
-
----
-
-### Task Mail
-
-Task Mail is a **directed, single-message transfer mechanism**.
-
-Its semantics are:
-
-- one task sends a 32-bit value to another task's mail slot
-- `send()` is always non-blocking and overwrites unread mail
-- after `send()`, the slot is `FULL`
-- the receiver consumes from its own slot
-- after `recv()`, the slot is `EMPTY`
-- `recv()` may block on an `EMPTY` slot
-
-It exists for latest-state handoff, not history-preserving traffic.
-
-Standard task mail is a generic pointer (`void *`), so by default messages are passed by reference. Messages that fit within 32 bits can, and should, be passed by copy.
 
 ---
 

@@ -174,8 +174,9 @@ Its semantics are:
 - the receiver reads from its own slot
 - This read can be destructive (blocking or non-blocking) using a `pend()` operation. After a successful `pend()` the slot is `EMPTY`
 - A non-destructive read uses a `peek()`. Reading while keeping the slot `FULL` can be useful in some contracts between sender and receiver.
+- The state of a mail slot of a task is informed using the `query()` operation.
 
-Standard task mail is a generic pointer (`void *`), so by default messages are passed by reference. Messages that fit within 32 bits can, and should, be passed by copy.
+Standard task mail is a generic pointer (`VOID *`), so by default messages are passed by reference. Messages that fit within 32 bits can, and should, be passed by copy. 
 
 
 ---

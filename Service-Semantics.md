@@ -18,9 +18,9 @@ Real-time system software – or cyber-physical systems – are highly domain-sp
 _RK0_ starts from something that has been overlooked: the commonality in cyber-physical system is their concurrency model, which is characterised by urgency and precedence conditions. 
 Because of that, regardless the domain or hardware, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. They can be expressed as services. 
 
-Still, many real-time kernels follow a general-purpose habit of over-generalisation: overloaded primitives whose meaning is derived from usage. In real-time systems, this causes more harm than good.
+Still, many real-time kernels follow a general-purpose habit of over-generalisation: overloaded primitives whose meaning is derived from usage.
 
-The absence of semantics is not neutrality; it is displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it degenerates easily.
+The absence of semantics can be desired neutrality, but often turns out to be displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it degenerates easily.
 
 
 

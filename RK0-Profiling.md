@@ -329,8 +329,6 @@ PendSV_Handler:
 
  /* assign PSP */
 
-
-    MSR PSP, R2
     DSB
  /* ---- CYCCNT end/delta ---- */
    LDR  R0, =DWT_CYCCNT
@@ -348,7 +346,7 @@ assuming it straight returning to the chosen task as in the example */
 /* the ctxtSwtchCycles then must be ctxtSwtchCycles + 13 cycles (CPSI+BX LR) - 20 cycles (DWT math overhead) */
 /*  total = ctxtSwtchCycles - 7 */
 ```
-A context switch takes around 132 cycles of CPU clock, in the simplest case. For a 80MHz clock it means less than 2 microseconds (~1.7us).
+A context switch takes around cycles `132-7=125` cycles of CPU clock, in the simplest case. For a 80MHz clock it means less than 2 microseconds (~1.6us).
 
 <img width="1184" height="157" alt="image" src="https://github.com/user-attachments/assets/4137b98e-49ab-4682-81f6-22e08782da40" />
 

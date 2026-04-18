@@ -48,7 +48,6 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | Service | Primary semantics | Secondary properties | Core/optional
 |---|---|---|---|
 | **Task Event** | non-cumulative private occurrence | bitwise, consumable, task-local | Core |
-| **Task Mail** | directed state transfer; can be retained or not | one-slot, task-to-task, latest wins, both blocking/non-blocking recv() | Core |
 | **Sleep Delay** | relative temporal suspension | delay | Core |
 | **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
 | **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
@@ -156,31 +155,6 @@ It represents occurrence under strict semantics:
 In practice, it behaves like a **private array of binary semaphores**.
 
 Task Events are deliberately restricted so that the 32-bit private field is not treated as a general-purpose variable.
-
-
-
----
-
-### Task Mail
-
-In RKO we define a mail as a 1-word message. It is often a pointer but not necessarily.
-
-Task Mail can be seen as the message counterpart of Task Events. 
-
-It is a **directed, single-message transfer mechanism**.
-
-Its semantics are:
-
-- one task posts a 32-bit value to another task's mail slot
-- `post()` is always non-blocking and overwrites unread mail
-- after `post()`, the slot is `FULL`
-- the receiver reads from its own slot
-- This read can be destructive (blocking or non-blocking) using a `pend()` operation. After a successful `pend()` the slot is `EMPTY`
-- A non-destructive read uses a `peek()`. Reading while keeping the slot `FULL` can be useful in some contracts between sender and receiver.
-- The state of a mail slot of a task is informed using the `query()` operation.
-
-Standard task mail is a generic pointer (`VOID *`), so by default messages are passed by reference. Messages that fit within 32 bits can, and should, be passed by copy. 
-
 
 ---
 

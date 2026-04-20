@@ -141,9 +141,18 @@ It is intended for important but short periodic activities that run at high prio
 
 ---
 
-### Task Event (Event Flags)
+### Semaphore
 
-A Task Event is a **private, bitwise, consumable signal mechanism**.
+A Semaphore expresses **availability**.
+
+In binary form, it may represent non-cumulative occurrence or one-bit availability. In counting form, it expresses cumulative availability.
+
+Its semantics remain signal-like: what matters is occurrence/count, not transferred content.
+
+---
+### Task Event Register 
+
+A Task Event Register is a 32-bit **private, bitwise, consumable set of 32 signal tokens** (or 'event flags').
 
 It represents occurrence under strict semantics:
 
@@ -152,19 +161,9 @@ It represents occurrence under strict semantics:
 - consumable on reception
 - bitwise composition of occurrences
 
-In practice, it behaves like a **private array of binary semaphores**.
+In practice, it behaves like a **private array of 32 binary semaphores**.
 
 Task Events are deliberately restricted so that the 32-bit private field is not treated as a general-purpose variable.
-
----
-
-### Semaphore
-
-A Semaphore expresses **availability**.
-
-In binary form, it may represent non-cumulative occurrence or one-bit availability. In counting form, it expresses cumulative availability.
-
-Its semantics remain signal-like: what matters is occurrence/count, not transferred content.
 
 ---
 

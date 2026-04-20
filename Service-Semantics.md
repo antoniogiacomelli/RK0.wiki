@@ -165,13 +165,6 @@ In practice, it behaves like a **private array of 32 binary semaphores**.
 
 Task Events are deliberately restricted so that the 32-bit private field is not treated as a general-purpose variable.
 
----
-
-### Mutex Lock
-
-A Mutex expresses **exclusive ownership** of shared state. A mutex is not a signalling primitive.
-
-A Mutex has an owner, and that ownership relation matters structurally. Mutexes in RK0 implement fully transitive priority inheritance.
 
 ---
 
@@ -191,6 +184,14 @@ Condition Variables are not exposed as a single heavy primitive by default becau
 Exposing the crude Sleep Queue, leaving signalling discipline and the required atomicity — whether through scheduler lock or interrupt masking — under application control -- is consistent with RK0’s general approach: enough semantics are given upfront to make coordination meaningful.
 
 (There are helpers using `SchLock/SchUnlock()` and a _Mesa semantics_).
+
+---
+
+### Mutex Lock
+
+A Mutex expresses **exclusive ownership** of shared state. A mutex is not a signalling primitive.
+
+A Mutex has an owner, and that ownership relation matters structurally. Mutexes in RK0 implement fully transitive priority inheritance.
 
 ---
 

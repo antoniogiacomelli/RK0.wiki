@@ -218,7 +218,7 @@ Its semantics are:
 Binding a Message Queue to a unique task, makes it a `PORT`. The semantics changes a bit:
 
 - Only the owner task can _receive_ from that queue
-- Mutex-like priority inheritance applies -- as a task cannot own more than on PORT transitiveness is not a concern
+- Mutex-like priority inheritance applies -- a task cannot own more than a single PORT, so, the protocol is heavily simplified (no transitive cass).
 
 In this sense Ports are aligned to resource access protocol, or gatekeeper/monitor as tasks. This is the idiomatic 
 resource management on _pure_ message-passing systems.

@@ -136,7 +136,7 @@ The two mechanisms below recompute sleep time based on the interval between the 
 
 An Application Timer expresses **time-triggered deferred work**.
 
-It is intended for important but short periodic activities that run at high priority, such as soft keep-alive mechanisms: too important to miss, yet too short to justify a dedicated periodic task.
+It is intended for important but _very short periodic or single-shot activities_ that run at high priority, such as soft keep-alive mechanisms: too important to miss, yet too short to justify a dedicated periodic task. _Do not create periodic tasks by signalling tasks triggered by callouts_. 
 
 ---
 

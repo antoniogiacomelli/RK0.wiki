@@ -13,29 +13,29 @@ The purpose is not to restate the API. It is to answer:
 
 Real-time system software – or cyber-physical systems – are highly domain-specific and hardware-dependent. Yet we keep pursuing commonality at the hardware-software interface, even though an interface can express syntax and _some_ semantics. We have seen enough [cases](https://kernel0.org/wp-content/uploads/2026/04/1763655359127.pdf) to conclude that correctness-by-interface-as-a-contract is dangerously limited.
 
-_RK0_ starts from something that has been overlooked: the commonality in cyber-physical system is their concurrency model, characterised by urgency and precedence conditions. 
-Because of that, regardless the domain or hardware, the application layer repeatedly deals with coordination problems that are neither exhaustive nor unknown. They can be expressed as services. 
+_RK0_ starts from something that has been overlooked: the commonality in cyber-physical systems is their concurrency model, characterised by urgency and precedence conditions. 
+As a result, regardless of the domain or hardware, the application layer repeatedly faces coordination problems that are neither exhaustive nor unknown. In this sense, services can be more expressive.
 
 Still, many real-time kernels follow a general-purpose habit of over-generalisation: overloaded primitives whose meaning is derived from usage.
 
-The absence of semantics can be desired neutrality, but often turns out to be displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it degenerates easily.
+The absence of semantics can be desired neutrality, but often turns out to be displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it tends to degrade easily.
 
 
 
 ### Defining Events, Signals and Messages 
 
-A system has state variables that define how it behaves. A change in a state variable is caused by an event. The periodic hardware interrupt (SysTick) that increments the kernel runtime count is an example.
+A system has state variables that determine its behaviour. A change in a state variable is caused by an event. The periodic hardware interrupt (SysTick) that increments the kernel runtime count is an example.
 
-The notion of execution progress on a digital computer arise from observable changes in state, whatever that state represents. Therefore, given two observation logical instants, if the observed state differs, at least one event must have occurred in (real) time. Note that if there is no difference, we can’t state that no event has happened. 
+The notion of execution progress on a digital computer arises from observable changes in state, whatever those states represent. Therefore, given two observation logical instants, if the observed state differs, at least one event must have occurred in (real) time. Note that if there is no difference, we can’t state that no event has happened. 
 
-In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with varying granularity. Computation, therefore, always lags behind. Aware of that, a real-time system’s goal is reacting to external stimuli so that a result is delivered to the environment while it is still useful. 
+In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with varying granularity. Computation, therefore, always lags. Aware of that, a real-time system’s goal is to react to external stimuli so that a result is delivered to the environment while it is still useful. 
 
-On a real-time kernel, execution progress follows the urgency of tasks and precedence conditions. We design concurrent units (Tasks) and use kernel services to coordinate their execution to be ordered, producing a final reponse that is bounded on time.  
+On a real-time kernel, execution progress follows the urgency of tasks and precedence conditions. We design concurrent units (Tasks) and use kernel services to coordinate their execution, ensuring they are ordered and that they produce a time-bounded final response.  
 
 
-This coordination is achieved by _Inter-task Communication_. In _RK0_ tasks send/receive information in the form of _Signals_ or _Messages_.
+_ Inter-task Communication _ achieves this coordination. In _RK0_ tasks send/receive information in the form of _Signals_ or _Messages_.
 
-A Signal (or a Signal token) signifies an occurrence. When a task checks for a signal, it is sufficient for the signal to be present for the task to progress. The operation of signalling another task does not affect the sender task.  A signal is a notification, never a 'request'. 
+A Signal (or a Signal token) signifies an occurrence. When a task checks for a signal, it is sufficient that the signal be present for the task to proceed. The operation of signalling another task does not affect the sender task.  A signal is a notification, never a 'request'. 
 
 A _Message_ conveys structured, variable information. The progress _emerges_ from how the sender and receiver handle information in messages, as well as from the mechanism itself as described in this page.
 
@@ -49,7 +49,7 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
 | **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
 | **Task Event** |  single private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
-| **Semaphore** |  unsigned count of occurrences. max value can be bounded. | public signalling/waiting mechanism.  | Opt. |
+| **Semaphore** |  unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism.  | Opt. |
 | **Mutex Lock** | exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
 | **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence | Opt. |
 | **Message Queue** | preserved discrete message history | N:N capability; ring buffered; blocking/non-blocking send()/recv(), ownership allowed | Opt. |
@@ -66,24 +66,24 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 
 A _Task_ is the Concurrency Unit. It follows the _Thread_ model.
 
-A static task assumes 3 states: _RUNNING_, _READY_ or _WAITING_.
+A static task can assume 3 states: _RUNNING_, _READY_, or _WAITING_.
 
-Knowing the that the _READY_ tasks are within a table of FIFO Queues, and each row is related to a priority:
+Knowing that the _READY_ tasks are within a table of FIFO Queues, and each row is related to a priority:
 
 
-> _The *highest priority ready task* is at the head of highest priority non-empty ready queue._
+> _The *highest priority ready task* is at the head of the highest priority non-empty ready queue._
 
 We can outline the scheduler policy:
 
 - A task must switch to the _READY_ state before being eligible for scheduling.
 
-- After a task is dispatched it will keep RUNNING until preempted by a higher priority task, blocked or yielding.
+- After a task is dispatched, it will keep RUNNING until preempted by a higher priority task, blocked or yielding.
 
 - A yield will only switch tasks if there is another task with equal (or, very unlikely, higher) priority that is READY.
 
-- A task will switch from _RUNNING_ to _READY_ if yielding or if being preempted by a higher priority task. Otherwise it can only go to a _WAITING_ state, and eventually switch back to _READY_.
+- A task will switch from _RUNNING_ to _READY_ if yielding or if being preempted by a higher priority task. Otherwise, it can only go to a _WAITING_ state, and eventually switch back to _READY_.
 
-- When a task is preempted by a higher priority task, it switches from _RUNNING_ to _READY_ and is placed back on the _head_ position of its Ready Queue. This means that it will be resumed as soon as it is the highest priority ready task again.
+- When a higher priority task preempts a task, it switches from _RUNNING_ to _READY_ and is placed back on the _head_ position of its Ready Queue. This means it will be resumed as soon as it becomes the highest-priority ready task again.
 
 - On the contrary, if a task _yields_, it tells the scheduler it has completed its cycle. Then, it will be enqueued on the ready queue tail - the last queue position.
 
@@ -93,7 +93,7 @@ We can outline the scheduler policy:
 
 - So, tasks with the same priority cooperate by either _yielding_ or _waiting_.
 
-- If a task is dispatched and never yields or waits, the scheduler will keep it running while no higher-priority task becomes READY. This is not incidental starvation, but the normal continuation of sequential execution: application expressed no event, dependency, or release condition to progress differently.
+- If a task is dispatched and never yields or waits, the scheduler will keep it running while no higher-priority task becomes READY. This is not incidental starvation, but the normal continuation of sequential execution: the application expressed no event, dependency, or release condition to cause it to progress differently.
 
 - Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_.
 
@@ -101,9 +101,9 @@ We can outline the scheduler policy:
 _Dynamic Tasks_ are created, after the scheduler has started, by other tasks.
 They can be _terminated_ by other tasks or by themselves. 
 
-It is an optional service targeting convenience, as some 3rd party middleware might need to create temporary tasks on the fly.
+It is an optional service designed for convenience, as some 3rd-party middleware might need to create temporary tasks on the fly.
 
-Dynamic Tasks _are not aligned_ with RK0 design ethos.
+Dynamic Tasks are not aligned with the RK0 design ethos.
 
 ---
 
@@ -123,7 +123,7 @@ RK0 keeps temporal semantics distinct.
 
 - `Sleep(delay)` expresses **relative delay**: every call suspends the task for the same amount.
 
-The two mechanisms below recompute sleep time based on the interval between the current call and the previous call, compensating drift. They serve different purposes.
+The two mechanisms below recompute sleep time based on the interval between the current and previous calls, compensating for drift. They serve different purposes.
 
 - `SleepUntil(anchor, period)`: `anchor` is a task-local reference. The delta between calls uses the last saved anchor to recompute the remaining time for the period. If no time remains (the task is late), the call returns immediately and execution continues. It prioritises run count over phase difference.
 - `SleepRelease(period)` expresses **phase-aligned periodic execution**. The reference is global across tasks and defined when the scheduler starts. If compensation cannot meet the periodic rate, that run is skipped and scheduled for the next multiple of `period`.
@@ -142,7 +142,7 @@ It is intended for important but _very short periodic or single-shot activities_
 
 A Semaphore expresses **availability**.
 
-In binary form, it may represent non-cumulative occurrence or one-bit availability. In counting form, it expresses cumulative availability.
+In binary form, it may represent a non-cumulative occurrence or one-bit availability. In counting form, it expresses cumulative availability.
 
 Its semantics remain signal-like: what matters is occurrence/count, not transferred content.
 
@@ -151,7 +151,7 @@ Its semantics remain signal-like: what matters is occurrence/count, not transfer
 
 A Task Event Register is a word-sized **private, bitwise, consumable set of signal tokens** (or 'event flags').
 
-It represents occurrence under strict semantics:
+It represents an occurrence under strict semantics:
 
 - private to the receiving task
 - no payload
@@ -160,7 +160,7 @@ It represents occurrence under strict semantics:
 
 In practice, it behaves like a **private array of binary semaphores**.
 
-Task Events are deliberately restricted so that it is not treated as a general-purpose variable.
+Task Events are deliberately restricted to prevent them from being treated as general-purpose variables.
 
 
 ---
@@ -168,17 +168,19 @@ Task Events are deliberately restricted so that it is not treated as a general-p
 ### Sleep Queue
 
 
-A Sleep Queue is used when a task transitions directly into  waiting relation associated with that queue, that by its turn is associated to an _event_ on its broad sense. A suitable name for this primitive would be _Condition Queue_ (not used to not be confused with a full Condition Variable primitive).
-Another task is responsible for signalling or broadcasting to it. Because a Sleep Queue does not retain occurrence, a signal sent to an empty queue is lost.
+A Sleep Queue is used when a task transitions directly into a waiting relation associated with that queue, which in turn is associated with an _event_ in its broad sense. A suitable name for this primitive would be _Condition Queue_ (so it is not confused with a full Condition Variable primitive).
+Another task is responsible for signalling or broadcasting to it. Because a Sleep Queue does not retain occurrences, a signal sent to an empty queue is lost.
 
 Unlike a semaphore, the semantics are not “check whether an event has happened.” They are:
 
 >from now on, wait until this queue is signalled.
 
-Because it carries no predicate, it finds real use when composed with Mutexes so that predicates over shared state can be protected, evaluated, and waited upon correctly. This yields the _Condition-Variable Model_, that is, a Monitor-like coordination mechanism.
+Because it carries no predicate, using it alone is limited, unless lost signals are not a problem or guaranteed not to happen. 
+
+It's powerful when composed with Mutexes so that predicates over shared state can be protected, evaluated, and waited upon correctly. This yields the _Condition-Variable Model_, that is, a Monitor-like coordination mechanism.
 
 Condition Variables are not exposed as a single heavy primitive by default because the associated policy is better if left application-specific. 
-Exposing the crude Sleep Queue, leaving signalling discipline and the required atomicity — whether through scheduler lock or interrupt masking — under application control -- is consistent with RK0’s general approach: enough semantics are given upfront to make coordination meaningful.
+Exposing the crude Sleep Queue, leaving signalling discipline and required atomicity under application control, is consistent with RK0’s general approach: enough semantics are given upfront to make coordination meaningful.
 
 (There are helpers using `SchLock/SchUnlock()` and a _Mesa semantics_).
 
@@ -198,7 +200,7 @@ A Message Queue expresses **preserved discrete message history** up to queue cap
 
 If the producer occasionally outruns the consumer, a message queue amortises bursts or consumer lateness without missing data. A faster consumer, on the other hand, will eventually block on an empty queue; it does not drop messages. Drops occur when the producer outruns the consumer and uses non-blocking sends.
 
-In practice, buffering gives time-data correlation only within queue capacity. Over long runs, effective throughput is bounded by the slowest stage, so either the producer blocks on a full queue or the system accepts that _some_ data will be missed.
+In practice, buffering gives time-data correlation only within the queue capacity. Over long runs, effective throughput is bounded by the slowest stage, so either the producer blocks on a full queue or the system accepts that _some_ data will be missed.
 
 Rule of thumb: long-term throughput equals the slowest stage; buffers only absorb short-term mismatch and jitter.
 
@@ -207,18 +209,18 @@ Its semantics are:
 - individual messages are preserved
 - ordering matters
 - the receiver consumes discrete transferred units
-- it is public and can be used as an N:N buffered communication object (hardly needed; more often than not a bad idea)
+- it is public and can be used as an N:N buffered communication object (hardly needed; more often than not, a bad idea)
 
 ---
 
 ### Port
 
-Binding a Message Queue to a unique task, makes it a `PORT`. The semantics changes a bit:
+Binding a Message Queue to a unique task makes it a `PORT`. The semantics change a bit:
 
 - Only the owner task can _receive_ from that queue
-- Mutex-like priority inheritance applies -- a task cannot own more than a single PORT, so, the protocol is heavily simplified (no transitive cass).
+- Mutex-like priority inheritance applies -- a task cannot own more than a single PORT, so the protocol is heavily simplified (no transitive closure).
 
-In this sense Ports are aligned to resource access protocol, or gatekeeper/monitor as tasks. This is the idiomatic 
+In this sense, Tasks run as a resource access protocol. This is the idiomatic 
 resource management on _pure_ message-passing systems.
 
 Despite of that, the overall reason for assigning an owner to a Message Queue is guaranteeing a single receiver.

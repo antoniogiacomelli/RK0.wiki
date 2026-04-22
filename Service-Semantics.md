@@ -1,7 +1,7 @@
 
 > _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
 
-If concurrency is already difficult, when you need to bound it to real-time responsiveness, eventually you will get asking yourself if we have the right tools for the job. Crude answer is _we don't_: response time _emerges_ from implementation. To increase our chances of getting it right, we need a simple mental model.
+If concurrency is already difficult, when you need to bind it to real-time responsiveness, you will eventually start asking yourself whether we have the right tools for the job. The crude answer is: _we don't_. Response time _emerges_ from implementation. To increase our chances of getting it right, we need a simple mental model.
 
 This page describes RK0 services by **primary semantics**, not by implementation details.
 
@@ -55,8 +55,7 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | **Mutex Lock** | exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
 | **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence | Opt. |
 | **Message Queue** | preserved discrete message history | N:N capability; ring buffered; blocking/non-blocking send()/recv(), ownership allowed | Opt. |
-| **Call Channel** | N:1 synchronous request/reply procedure call | server adopts caller priority; each channel is associated with a pool of request envelopes for
-meta-data; | Opt | 
+| **Call Channel** | N:1 synchronous request/reply procedure call | server adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
 | **MRM** | 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
 | **Application Timer** | deferred time-triggered callback | callback in system task context | Opt. |
 

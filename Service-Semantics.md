@@ -213,15 +213,20 @@ Its semantics are:
 
 ---
 
-## Port
+### Port
 
-When a queue binds to a unique task it is called a `PORT`, N:1 communication.
-A Port keeps the asynchronous message queue semantics, except that ownership allows for priority inheritance when a
-higher priority task tries to deposit on a full queue owned by a lower priority task. This priority handling is aligned with
-resource management protocols.
+Binding a Message Queue to a unique task, makes it a `PORT`. The semantics changes a bit:
 
-Ports are different from Channels (below) as they are for `invocations` -- or procedure calls, where a task executes
-work `on behalf` of the caller -- further explained below.
+- Only the owner task can _receive_ from that queue
+- Mutex-like priority inheritance applies -- as a task cannot own more than on PORT transitiveness is not a concern
+
+In this sense Ports are aligned to resource access protocol, or gatekeeper/monitor as tasks. This is the idiomatic 
+resource management on _pure_ message-passing systems.
+
+Despite of that, the overall reason for assigning an owner to a Message Queue is guaranteeing a single receiver.
+
+Ports are different from Channels (below), which have `invocation` semantics: a server executes 
+`on behalf` of the caller's stackframe -- further explained below.
 
 ---
 

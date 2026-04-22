@@ -33,7 +33,7 @@ In this sense, an event is a logical construct derived from observed reality. Ti
 On a real-time kernel, execution progress follows the urgency of tasks and precedence conditions. We design concurrent units (Tasks) and use kernel services to coordinate their execution, ensuring they are ordered and that they produce a time-bounded final response.  
 
 
-_ Inter-task Communication _ achieves this coordination. In _RK0_ tasks send/receive information in the form of _Signals_ or _Messages_.
+_Inter-task Communication_ mechanisms are in charge of this coordination. In _RK0_ tasks send/receive information in the form of _Signals_ or _Messages_.
 
 A Signal (or a Signal token) signifies an occurrence. When a task checks for a signal, it is sufficient that the signal be present for the task to proceed. The operation of signalling another task does not affect the sender task.  A signal is a notification, never a 'request'. 
 

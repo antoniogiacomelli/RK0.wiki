@@ -47,12 +47,11 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 
 | Service | Primary semantics | Secondary properties | Core/optional
 |---|---|---|---|
-| **Task Event** | non-cumulative private occurrence | bitwise, consumable, task-local | Core |
 | **Sleep Delay** | relative temporal suspension | delay | Core |
 | **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
 | **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
-| **Semaphore (binary)** | non-cumulative occurrence or availability | one-bit availability / signalling | Opt. |
-| **Semaphore (counting)** | cumulative occurrence or availability | retained count | Opt. |
+| **Task Event** |  single private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
+| **Semaphore** |  unsigned count of occurrences. max value can be bounded. | public signalling/waiting mechanism.  | Opt. |
 | **Mutex Lock** | exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
 | **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence | Opt. |
 | **Message Queue** | preserved discrete message history | N:N capability; ring buffered; blocking/non-blocking send()/recv(), ownership allowed | Opt. |
@@ -211,7 +210,18 @@ Its semantics are:
 - ordering matters
 - the receiver consumes discrete transferred units
 - it is public and can be used as an N:N buffered communication object (hardly needed; more often than not a bad idea)
-- ownership can be assigned, so a single task owns the queue and only that task can receive from it (the most common case)
+
+---
+
+## Port
+
+When a queue binds to a unique task it is called a `PORT`, N:1 communication.
+A Port keeps the asynchronous message queue semantics, except that ownership allows for priority inheritance when a
+higher priority task tries to deposit on a full queue owned by a lower priority task. This priority handling is aligned with
+resource management protocols.
+
+Ports are different from Channels (below) as they are for `invocations` -- or procedure calls, where a task executes
+work `on behalf` of the caller -- further explained below.
 
 ---
 

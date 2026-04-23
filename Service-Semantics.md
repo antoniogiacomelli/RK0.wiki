@@ -52,8 +52,8 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | **Semaphore** |  unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism.  | Opt. |
 | **Mutex Lock** | exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
 | **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence | Opt. |
-| **Message Queue** | preserved discrete message history | N:N capability; ring buffered; blocking/non-blocking send()/recv(), ownership allowed | Opt. |
-| **Call Channel** | N:1 synchronous request/reply procedure call | server adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
+| **Message Queue** | preserved discrete message history | N:N capability; ring buffered; blocking/non-blocking send()/recv(). `PORTS:` single-receiver queues (N:1, priority inheritance support) | Opt. |
+| **Call Channel** | N:1 synchronous request/reply, procedure invocation | server adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
 | **MRM** | 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
 | **Callouts** | deferred time-triggered callback | callback in system task context | Opt. |
 

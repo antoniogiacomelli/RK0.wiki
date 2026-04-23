@@ -20,7 +20,7 @@ Still, many real-time kernels follow a general-purpose habit of over-generalisat
 
 The absence of semantics can be desired neutrality, but often turns out to be displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it tends to degrade easily.
 
-> This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones, meant to be composable, not overloaded. The claim is we've been overlooking a sweet spot: Coordination semantics is agnostic to the domain and to the hardware. Once expressed, cognitive burden is diminished (mental model is simpler); maintanability is improved.  
+> This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones, meant to be composable. The claim is there is a sweet spot we fail to regard as a kernel concern: coordination semantics.
 
 ### Defining Events, Signals and Messages 
 

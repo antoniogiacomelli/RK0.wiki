@@ -24,7 +24,7 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 
 Expressive semantics is achieved with less ambiguous, narrowed but meaningful possibilities (or less overloading), and no implicit rules. But now we have an issue: the constrained environment often pushes us to overload a service as a means to deliver more using less RAM/ROM.
 
-In this case, _RK0_ choice was to deliver the application what is composable and what handles the worst-cases.
+In this case, _RK0_ choice was handle worst-cases. Leave for composability what is an application concern.
 
 * Some concrete cases:
   * The message queue constrains message sizes to be word-aligned, as means for predictability, low-over head and type-safety. If the user needs to pass messages with variable payload, that can be achieved by composing a message queue with a memory pool and the sender-allocates, receiver frees contract that is well-documented.
@@ -33,6 +33,9 @@ In this case, _RK0_ choice was to deliver the application what is composable and
   * If the application needs a synchronisation mechanism over flexible predicates, the user can compose it with the very crude `Sleep Queue` and `Mutexes`, also extensively documented.
 
 This is a reasonable compromise: generic enough when it is composable, and is application-dependent. Strict enough when it needs to optimise for the worst-case to help on meeting responsiveness, precedence conditions and predictability.
+
+The reader is invited to compare this approach with the design choices found on well-established kernels. 
+
 
 ### Defining Events, Signals and Messages 
 

@@ -20,7 +20,18 @@ Still, many real-time kernels follow a general-purpose habit of over-generalisat
 
 The absence of semantics can be desired neutrality, but often turns out to be displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it tends to degrade easily.
 
-> This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics. Less ambiguity, less overloading, no implicit rules, optimising for the worst-case, not the common. To avoid API churning, the choice is to deliver what really makes a difference (e.g, integrity for last-message and multiple receivers; priority inheritance for queue back pressure with a single receiver); if it is doable without touching the kernel (variable message sizes on a message queue, synchronisation over flexible predicates), provide the building blocks and the documentation: the user can compose it, and probably knows better. 
+> This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics. 
+
+Expressive semantics is achieved with less ambiguous, narrowed but meaningful possibilities (or less overloading), and no implicit rules. So we are faced with an apparent lack of convenience or flexibility for the user.
+
+In this case, the design choices are straightforward:
+
+- _The kernel delivers the hardest parts, for the worst-cases_. What is not trivial to implement and can't live outside the kernel itself is delivered as a service.
+Integrity for last-message and multiple receivers; priority inheritance for queue back pressure with a single receiver are examples.
+
+- On the other hand, what does not need to touch the kernel and is easier to get right, such as variable message sizes on message queues, or synchronisation over flexible predicates, the kernel provides building blocks and documentation.  
+
+This is a reasonable, and I would say a win-win compromise. If it can be done at application level, the user probably knows better. 
 
 ### Defining Events, Signals and Messages 
 

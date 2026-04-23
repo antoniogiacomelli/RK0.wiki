@@ -22,16 +22,17 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 
 > This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics. 
 
-Expressive semantics is achieved with less ambiguous, narrowed but meaningful possibilities (or less overloading), and no implicit rules. So we are faced with an apparent lack of convenience or flexibility for the user.
+Expressive semantics is achieved with less ambiguous, narrowed but meaningful possibilities (or less overloading), and no implicit rules. But now we have an issue: the constrained environment often pushes us to overload a service as a means to deliver more using less RAM/ROM.
 
-In this case, the design choices are straightforward:
+In this case, _RK0_ choice was to deliver the application what is composable and what handles the worst-cases.
 
-- _The kernel delivers the hardest parts, for the worst-cases_. What is not trivial to implement and can't live outside the kernel itself is delivered as a service.
-Integrity for last-message and multiple receivers; priority inheritance for queue back pressure with a single receiver are examples.
+* Some concrete cases:
+  * The message queue constrains message sizes to be word-aligned, as means for predictability, low-over head and type-safety. If the user needs to pass messages with variable payload, that can be achieved by composing a message queue with a memory pool and the sender-allocates, receiver frees contract that is well-documented.
+  * On the other hand, we do not refrain from handling priority inversion when a single receiver, has a high-priority sender blocked on its full queue. This is a kernel concern, and expressed by a `PORT` service.
+  * The common need of last-message semantics for 1:N receivers is not trivial as integrity of messages would be easily corrupted if left for the application to handle. Thus the kernel offers the MRM protocol as a service.
+  * If the application needs a synchronisation mechanism over flexible predicates, the user can compose it with the very crude `Sleep Queue` and `Mutexes`, also extensively documented.
 
-- On the other hand, what does not need to touch the kernel and is easier to get right, such as variable message sizes on message queues, or synchronisation over flexible predicates, the kernel provides building blocks and documentation.  
-
-This is a reasonable, and I would say a win-win compromise. If it can be done at application level, the user probably knows better. 
+This is a reasonable compromise: generic enough when it is composable, and is application-dependent. Strict enough when it needs to optimise for the worst-case to help on meeting responsiveness, precedence conditions and predictability.
 
 ### Defining Events, Signals and Messages 
 

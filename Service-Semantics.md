@@ -28,11 +28,11 @@ In this case, _RK0_ choice was to handle worst-cases that hinders real-time resp
 
 * Some concrete examples:
   * The message queue constrains message sizes to be word-aligned, as means for predictability, low-over head and type-safety. If the user needs to pass messages with variable payload, that can be achieved by composing a message queue with a memory pool and the sender-allocates, receiver frees contract that is well-documented.
-  * On the other hand, we do not refrain from handling priority inversion when a single receiver, has a high-priority sender blocked on its full queue. This is a kernel concern, and expressed by a `PORT` service.
+  * On the other hand, we do not refrain from handling priority inversion when a single receiver, has a high-priority sender blocked on its full queue. This is a kernel concern, and expressed by a `PORT`, that is a owner-bounded message queue.
   * The common need of last-message semantics for 1:N receivers is not trivial as integrity of messages would be easily corrupted if left for the application to handle. Thus the kernel offers the MRM protocol as a service.
-  * If the application needs a synchronisation mechanism over flexible predicates, the user can compose it with the very crude `Sleep Queue` and `Mutexes`, also extensively documented.
+  * If the application needs a synchronisation mechanism over flexible predicates (Condition-Variable Model), the user can compose it with the very crude `Sleep Queue` and `Mutexes`, also extensively documented.
 
-This is a reasonable compromise: generic enough when it is composable, and is application-dependent. Strict enough when it needs to optimise for the worst-case to help on meeting responsiveness, precedence conditions and predictability.
+These are a few examples of the compromise: generic enough when it is composable, and is application-dependent. Strict enough when it needs to optimise for the worst-case to help on meeting responsiveness, precedence conditions and predictability.
 
 The reader is invited to compare this approach with the design choices found on well-established kernels. 
 

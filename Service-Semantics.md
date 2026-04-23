@@ -11,7 +11,7 @@ The purpose is not to restate the API. It is to answer:
 
 # Rationale 
 
-Real-time system software – or cyber-physical systems – are highly domain-specific and hardware-dependent. Yet we keep pursuing commonality at the hardware-software interface, An interface can express syntax and _some_ semantics. We have seen enough [cases](https://kernel0.org/wp-content/uploads/2026/04/1763655359127.pdf) to conclude it is useful; and acknowledge that at this level, it is dangerously limited.
+Real-time system software – or cyber-physical systems – are highly domain-specific and hardware-dependent. Yet we keep pursuing commonality at the hardware-software interface, An interface can express syntax and _some_ semantics. We have seen enough [cases](https://kernel0.org/wp-content/uploads/2026/04/1763655359127.pdf) to acknowledge that at this level, it is useful, but dangerously limited.
 
 _RK0_ starts from something that has been overlooked: the commonality in cyber-physical systems is their concurrency model, characterised by urgency and precedence conditions. 
 As a result, regardless of the domain or hardware, the application layer repeatedly faces coordination problems that are neither exhaustive nor unknown. In this sense, services can be more expressive.

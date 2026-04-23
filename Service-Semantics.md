@@ -228,11 +228,10 @@ Its semantics are:
 - the receiver consumes discrete transferred units
 - it is public and can be used as an N:N buffered communication object (hardly needed; more often than not, a bad idea)
 
----
 
-### Port
+#### Port
 
-Binding a Message Queue to a unique task makes it a `PORT`. The semantics change a bit:
+Binding a message queue to owner is a special case we call a PORT. It is not another kernel object, message queue API will enforce:
 
 - Only the owner task can _receive_ from that queue
 - Mutex-like priority inheritance applies -- a task cannot own more than a single PORT, so the protocol is heavily simplified (no transitive closure).
@@ -242,14 +241,12 @@ resource management on _pure_ message-passing systems.
 
 Despite of that, the overall reason for assigning an owner to a Message Queue is guaranteeing a single receiver.
 
-Ports are different from Channels (below), which have `invocation` semantics: a server executes 
-`on behalf` of the caller's stackframe -- further explained below.
-
 ---
 
 ### Call Channel
 
-A Call Channel expresses **synchronous procedure calls** with a single server task.
+A Call Channel expresses **synchronous procedure calls** with a single server task. It is another kernel object, apart from message queues. 
+
 
 Its semantics are:
 

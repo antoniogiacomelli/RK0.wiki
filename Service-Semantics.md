@@ -55,7 +55,7 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | **Message Queue** | preserved discrete message history | N:N capability; ring buffered; blocking/non-blocking send()/recv(), ownership allowed | Opt. |
 | **Call Channel** | N:1 synchronous request/reply procedure call | server adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
 | **MRM** | 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
-| **Application Timer** | deferred time-triggered callback | callback in system task context | Opt. |
+| **Callouts** | deferred time-triggered callback | callback in system task context | Opt. |
 
 
 
@@ -130,11 +130,13 @@ The two mechanisms below recompute sleep time based on the interval between the 
 
 ---
 
-### Application Timer
+### Callouts 
 
-An Application Timer expresses **time-triggered deferred work**.
+Callouts are soft-timers intended for _very lightweight_ callbacks. They are not _general-purpose application timers_. 
 
-It is intended for important but _very short periodic or single-shot activities_ that run at high priority, such as soft keep-alive mechanisms: too important to miss, yet too short to justify a dedicated periodic task. _Do not create periodic tasks by signalling tasks triggered by callouts_. 
+
+It is intended for important but _very short periodic or single-shot activities_. They will be dispatched at a high priority system task, so they should never create contention. An usage example for callouts would be a soft keep-alive mechanisms: too important to miss, yet too short to justify a dedicated periodic task. A wrong usage would be a periodic service that handles data.
+
 
 ---
 

@@ -28,7 +28,6 @@ In this case, _RK0_ choice was to handle worst-cases that hinders real-time resp
 
 * Some concrete examples:
   * The message queue constrains message sizes to be word-aligned, as means for predictability, low-over head and type-safety. If the user needs to pass messages with variable payload, that can be achieved by composing a message queue with a memory pool and the sender-allocates, receiver frees contract that is well-documented.
-  * On the other hand, we do not refrain from handling priority inversion when a queue has an owner (single-receiver) and a higher priority task blocks because queue is full.
   * The common need of last-message semantics for 1:N receivers is not trivial as integrity of messages would be easily corrupted if left for the application to handle. Thus the kernel offers the MRM protocol as a service.
   * If the application needs a synchronisation mechanism over flexible predicates (Condition-Variable Model), the user can compose it with the very crude `Sleep Queue` and `Mutexes`, also extensively documented.
 

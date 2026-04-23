@@ -20,7 +20,7 @@ Still, many real-time kernels follow a general-purpose habit of over-generalisat
 
 The absence of semantics can be desired neutrality, but often turns out to be displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it tends to degrade easily.
 
-> It should be clear that _RK0_ is not anti-generic primitives. Indeed it has some **very** generic ones, meant to be composable. The whole point is about there is a one commonality that brings value. And it sits exactly on the sweet spot for an interface: it is recurrent, regardless of domain or hardware.
+> It should be clear that _RK0_ is not anti-generic primitives. Indeed it has some **very** generic ones, meant to be composable. The whole point is about there is a one commonality that brings value. Coordination semantics sits exactly on the sweet spot since it is recurrent, regardless of domain or hardware; and once it is established, the way we handle concurrency for real-time can be better expressed: the gains are those that expressive code gives: less cognitive burden; improved maintainability. 
 
 ### Defining Events, Signals and Messages 
 

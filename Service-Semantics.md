@@ -24,9 +24,9 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 
 Expressive semantics is achieved with less ambiguous, narrowed but meaningful possibilities (or less overloading), and no implicit rules. But now we have an issue: the constrained environment often pushes us to overload a service as a means to deliver more using less RAM/ROM.
 
-In this case, _RK0_ choice was handle worst-cases. Leave for composability what is an application concern.
+In this case, _RK0_ choice was to handle worst-cases that hinders real-time responsiveness. Otherwise, provide documented composable primitives (and suggested patterns) for specific application needs. 
 
-* Some concrete cases:
+* Some concrete examples:
   * The message queue constrains message sizes to be word-aligned, as means for predictability, low-over head and type-safety. If the user needs to pass messages with variable payload, that can be achieved by composing a message queue with a memory pool and the sender-allocates, receiver frees contract that is well-documented.
   * On the other hand, we do not refrain from handling priority inversion when a single receiver, has a high-priority sender blocked on its full queue. This is a kernel concern, and expressed by a `PORT` service.
   * The common need of last-message semantics for 1:N receivers is not trivial as integrity of messages would be easily corrupted if left for the application to handle. Thus the kernel offers the MRM protocol as a service.

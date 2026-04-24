@@ -25,9 +25,12 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 ## Design Choices
 
 
-Expressive semantics means less overloading and little to no viariability on pos/pre-conditions and side-effects on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable. Every service is self-contained. 
+Expressive semantics means less overloading and little to no viariability on pos/pre-conditions and side-effects on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable. 
 
-We classify services either as Complex or Simple:
+Optional Services can be switched on/off before compiling and have a high degree cohesion, but might depend on core services. 
+Core Services cannot be disabled. 
+
+Besides Core/Optional, we classify services either as Complex or Simple. 
 
 1. It is eligible as a complex service, if it solves a concurrency/coordination issue that does not depend on the hardware/domain or environment. The application layer itself can't provide a feasible solution using simple services.
 
@@ -72,9 +75,9 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | Service | Primary semantics | Secondary properties | Core/optional
 |---|---|---|---|
 | **Sleep Delay** | Simple. relative temporal suspension | delay | Core |
-| **Sleep Until** | Complex. Compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
+| **Sleep Until** | Simple. Compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
 | **Sleep and Release** | Complex. Compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
-| **Task Event** |  Simple. Cingle private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
+| **Task Event** |  Simple. Single private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
 | **Semaphore** |  Simple. Unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism.  | Opt. |
 | **Mutex Lock** | Simple. Exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
 | **Sleep Queue** | Simple. Pure waiting relation | non-latching, no retained occurrence | Opt. |

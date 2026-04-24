@@ -45,7 +45,7 @@ A few concrete services that clarify this choice:
 - It is common the need to pass messages with variable payload size. This can be achieved by combining message queues with a memory pool.
 - On the other hand, we do not refrain from specialising a queue so it has ownership and handle priority inversion. 
 - The common need of last-message semantics for 1:N communication is not trivial as integrity of data must be guaranteed with non-blocking semantics. Thus the kernel offers the MRM protocol as a service.
-- If the application needs a synchronisation mechanism over flexible predicates, the user can compose it with the very crude - Sleep Queue+Mutexes, also 
+- If the application needs a synchronisation mechanism over flexible predicates, the user can compose it with the very crude Sleep Queue plus Mutexed. Extensively documented.
 
 The reader is invited to compare this approach with the design choices found on well-established kernels. 
 

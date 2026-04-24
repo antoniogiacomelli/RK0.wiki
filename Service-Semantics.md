@@ -22,7 +22,7 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 
 > This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics. Importantly, this is not about application patterns as services. 
 
-## Design Choices
+### Design Choices
 
 
 Expressive semantics means less overloading and little to no viariability on pos/pre-conditions and side-effects on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable. 
@@ -45,13 +45,11 @@ A few concrete services that clarify this choice:
 - It is common the need to pass messages with variable payload size. This can be achieved by combining message queues with a memory pool.
 - On the other hand, we do not refrain from specialising a queue so it has ownership and handle priority inversion. 
 - The common need of last-message semantics for 1:N communication is not trivial as integrity of data must be guaranteed with non-blocking semantics. Thus the kernel offers the MRM protocol as a service.
-- If the application needs a synchronisation mechanism over flexible predicates, the user can compose it with the very crude - Sleep Queue+Mutexes, also extensively documented.
-
-These are a few examples of the compromise: generic enough when it is composable, and is application-dependent. Strict enough when it needs to optimise for the worst-case to help on meeting responsiveness, precedence conditions and predictability.
+- If the application needs a synchronisation mechanism over flexible predicates, the user can compose it with the very crude - Sleep Queue+Mutexes, also 
 
 The reader is invited to compare this approach with the design choices found on well-established kernels. 
 
-### Defining Events, Signals and Messages 
+## Real-Time Model: Events, Signals and Messages 
 
 A system has state variables that determine its behaviour. A change in a state variable is caused by an event. The periodic hardware interrupt (SysTick) that increments the kernel runtime count is an example.
 

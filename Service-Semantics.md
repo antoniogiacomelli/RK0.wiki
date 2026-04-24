@@ -25,11 +25,11 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 ## Design Choices
 
 
-Expressive semantics means less overloading and little to no viariability on pos/pre-conditions and side-effects on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable.
+Expressive semantics means less overloading and little to no viariability on pos/pre-conditions and side-effects on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable. Every service is self-contained. 
 
 We classify services either as Complex or Simple:
 
-1. It is eligible as a complex service, if it solves a concurrency issue whose dependency if any, is the scheduler. The application layer itself can't provide a feasible solution with simple services.
+1. It is eligible as a complex service, if it solves a concurrency/coordination issue that does not depend on the hardware/domain or environment. The application layer itself can't provide a feasible solution using simple services.
 
 2. Complex services are optimised - we trade-off space/complexity - for the worst-case, not for the common case.
 

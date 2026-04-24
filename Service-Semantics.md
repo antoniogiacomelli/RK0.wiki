@@ -78,7 +78,7 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | **Sleep Until** | Simple. Compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
 | **Sleep and Release** | Complex. Compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
 | **Task Event** |  Simple. Single private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
-| **Semaphore** |  Simple. Unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism.  | Opt. |
+| **Semaphore** |  Simple. Unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism. Limited mutual-exclusion when binary.  | Opt. |
 | **Mutex Lock** | Simple. Exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
 | **Sleep Queue** | Simple. Pure waiting relation | non-latching, no retained occurrence | Opt. |
 | **Message Queue** | Complex. Preserved discrete message history. Ownership is supported. | ring buffered; blocking/non-blocking send()/recv(). If owned, priority inheritance applies. | Opt. |

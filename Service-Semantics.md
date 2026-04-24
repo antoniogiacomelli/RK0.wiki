@@ -27,10 +27,11 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 
 Expressive semantics means less overloading and little to no viariability on pos/pre-conditions and side-effects on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable. 
 
-Optional Services can be switched on/off before compiling and have a high degree cohesion, but might depend on core services. 
+Optional Services can be switched on/off before compiling.
+
 Core Services cannot be disabled. 
 
-Besides Core/Optional, we classify services either as Complex or Simple. 
+We also classify services as Complex or Simple.
 
 1. Simple services are meant to be composable at the application layer. Suitability and combination patterns are documented in detail.
 

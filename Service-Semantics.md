@@ -20,26 +20,8 @@ Still, many real-time kernels follow a general-purpose habit of over-generalisat
 
 The absence of semantics can be desired neutrality, but often turns out to be displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it tends to degrade easily.
 
-> This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics. Importantly, this is not about application patterns as services. 
+> This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics, for critical coordination issues that are not an application concern. 
 
-### Design Choices
-
-
-Expressive semantics means less overloading and little to no viariability on pos/pre-conditions and side-effects on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable. 
-
-
-#### Core and Optional Services
-Core Services are part of the kernel. Optional Services can be switched on/off before compiling. 
-
-#### Simple and Complex Services
-
-1. Simple services are meant to be composable at the application layer. Suitability and combination patterns are documented in detail.
-
-2. A complex service targets concurrency/coordination issues that application layer itself can't provide a feasible solution using simple services, or without touching the kernel code.
-
-3. Services are cohesive. They might depend on other core services, but an optional service does not depend on another.
-
-4. Services are optimised for the worst case. This leads to either a specialisation (e.g., Message Queues with optional ownership) or a new service (e.g., two distinct Periodic Sleep calls).
 
 ## Real-Time Model: Events, Signals and Messages 
 
@@ -64,17 +46,17 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 
 | Service | Primary semantics | Secondary properties | Core/optional
 |---|---|---|---|
-| **Sleep Delay** | Simple. relative temporal suspension | delay | Core |
-| **Sleep Until** | Simple. Compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
-| **Sleep and Release** | Complex. Compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
-| **Task Event** |  Simple. Single private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
-| **Semaphore** |  Simple. Unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism. Limited mutual-exclusion when binary.  | Opt. |
-| **Mutex Lock** | Simple. Exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
-| **Sleep Queue** | Simple. Pure waiting relation | non-latching, no retained occurrence | Opt. |
-| **Message Queue** | Complex. Preserved discrete message history. Ownership is supported. | ring buffered; blocking/non-blocking send()/recv(). If owned, priority inheritance applies. | Opt. |
-| **Call Channel** | Complex. N:1 synchronous request/reply, procedure invocation | server runs on behalf of caller; adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
-| **MRM** | Complex. 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
-| **Callouts** | Simple. Deferred time-triggered callback | callback in system task context | Opt. |
+| **Sleep Delay** | Relative temporal suspension | delay | Core |
+| **Sleep Until** | Compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
+| **Sleep and Release** | Compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
+| **Task Event** |  Single private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
+| **Semaphore** |   Unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism. Limited mutual-exclusion when binary.  | Opt. |
+| **Mutex Lock** | Exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
+| **Sleep Queue** | Pure waiting relation | non-latching, no retained occurrence | Opt. |
+| **Message Queue** | Preserved discrete message history. Ownership is supported. | ring buffered; blocking/non-blocking send()/recv(). If owned, priority inheritance applies. | Opt. |
+| **Call Channel** |  N:1 synchronous request/reply, procedure invocation | server runs on behalf of caller; adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
+| **MRM** | 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
+| **Callouts** | Deferred time-triggered callback | callback in system task context | Opt. |
 
 
 

@@ -22,14 +22,23 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 
 > This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics. 
 
-Expressive semantics is achieved with less ambiguous, narrowed but meaningful possibilities (or less overloading), and no implicit rules. But now we have an issue: the constrained environment often pushes us to overload a service as a means to deliver more using less RAM/ROM.
+Expressive semantics means less overloading and implicit rules on the exposed API. Importantly, this is not about application patterns as services. Also, we want an API surface that is expressive but not bloated so it is maintanable.
 
-In this case, _RK0_ choice was to handle worst-cases that hinders real-time responsiveness. Otherwise, provide documented composable primitives (and suggested patterns) for specific application needs. 
+_RK0_ follows this guideline, classifying services either as complex or simple:
 
-* Some concrete examples:
-  * The message queue constrains message sizes to be word-aligned, as means for predictability, low-over head and type-safety. If the user needs to pass messages with variable payload, that can be achieved by composing a message queue with a memory pool and the sender-allocates, receiver frees contract that is well-documented.
-  * The common need of last-message semantics for 1:N receivers is not trivial as integrity of messages would be easily corrupted if left for the application to handle. Thus the kernel offers the MRM protocol as a service.
-  * If the application needs a synchronisation mechanism over flexible predicates (Condition-Variable Model), the user can compose it with the very crude `Sleep Queue` and `Mutexes`, also extensively documented.
+. It is eligible as a complex service, if it solves a concurrency issue whose dependency if any, is the scheduler. The application layer itself can't provide a feasible solution with simple services.
+
+. Complex services are optimised - we trade-off space/complexity - for the worst-case, not for the common case.
+
+. Simple services are meant to be composable. Simple services can have a specialisation. Suggested combination patterns are documented in detail.
+
+A few concrete services that clarify this choice:
+
+- The  message queue is a simple service that constrains message sizes to be word-aligned with a cap (1, 2, 4 or 8 words), as means of predictability, low overhead and type-safety.
+- It is common the need to pass messages with variable payload size. This can be achieved by combining message queues with a memory pool.
+- On the other hand, we do not refrain specialising a queue so it has ownership and handle priority inversion. 
+- The common need of last-message semantics for 1:N communication is not trivial as integrity of data must be guaranteed with non-blocking semantics. Thus the kernel offers the MRM protocol as a service.
+- If the application needs a synchronisation mechanism over flexible predicates, the user can compose it with the very crude - Sleep Queue+Mutexes, also extensively documented.
 
 These are a few examples of the compromise: generic enough when it is composable, and is application-dependent. Strict enough when it needs to optimise for the worst-case to help on meeting responsiveness, precedence conditions and predictability.
 

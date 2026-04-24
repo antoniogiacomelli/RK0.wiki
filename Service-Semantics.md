@@ -36,12 +36,12 @@ Besides Core/Optional, we classify services either as Complex or Simple.
 
 2. Complex services are optimised - we trade-off space/complexity - for the worst-case, not for the common case.
 
-3. Simple services are meant to be composable. Simple services can have a specialisation. Suggested combination patterns are documented in detail.
+3. Simple services are meant to be composable. Suggested combination patterns are documented in detail.
 
 
 A few concrete services that clarify this choice:
 
-- The  message queue is a simple service that constrains message sizes to be word-aligned with a cap (1, 2, 4 or 8 words), as means of predictability, low overhead and type-safety.
+- The message queue constrains message sizes to be word-aligned with a cap (1, 2, 4 or 8 words), as means of predictability, low overhead and type-safety.
 - It is common the need to pass messages with variable payload size. This can be achieved by combining message queues with a memory pool.
 - On the other hand, we do not refrain from specialising a queue so it has ownership and handle priority inversion. 
 - The common need of last-message semantics for 1:N communication is not trivial as integrity of data must be guaranteed with non-blocking semantics. Thus the kernel offers the MRM protocol as a service.
@@ -81,7 +81,7 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | **Semaphore** |  Simple. Unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism.  | Opt. |
 | **Mutex Lock** | Simple. Exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
 | **Sleep Queue** | Simple. Pure waiting relation | non-latching, no retained occurrence | Opt. |
-| **Message Queue** | Simple, with specialisation. Preserved discrete message history. Ownership is supported. | ring buffered; blocking/non-blocking send()/recv(). If owned, priority inheritance applies. | Opt. |
+| **Message Queue** | Complex. Preserved discrete message history. Ownership is supported. | ring buffered; blocking/non-blocking send()/recv(). If owned, priority inheritance applies. | Opt. |
 | **Call Channel** | Complex. N:1 synchronous request/reply, procedure invocation | server runs on behalf of caller; adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
 | **MRM** | Complex. 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
 | **Callouts** | Simple. Deferred time-triggered callback | callback in system task context | Opt. |

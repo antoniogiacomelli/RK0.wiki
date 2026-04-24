@@ -32,12 +32,13 @@ Core Services cannot be disabled.
 
 Besides Core/Optional, we classify services either as Complex or Simple. 
 
-1. It is eligible as a complex service, if it solves a concurrency/coordination issue that does not depend on the hardware/domain or environment. The application layer itself can't provide a feasible solution using simple services.
+1. Simple services are meant to be composable at the application layer. Suitability and combination patterns are documented in detail.
 
-2. Complex services are optimised - we trade-off space/complexity - for the worst-case, not for the common case.
+2. A complex service targets concurrency/coordination issues that application layer itself can't provide a feasible solution using simple services, or without touching the kernel code.
 
-3. Simple services are meant to be composable. Suggested combination patterns are documented in detail.
+3. Complex services are optimised - we trade-off space/complexity - for the worst-case, not for the common case.
 
+4. Services are cohesive. They moght depend on other core services, but an optional service does not depend on another.
 
 A few concrete services that clarify this choice:
 

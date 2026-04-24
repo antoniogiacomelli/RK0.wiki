@@ -22,15 +22,18 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 
 > This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics. Importantly, this is not about application patterns as services. 
 
+## Design Choices
+
+
 Expressive semantics means less overloading and little to no viariability on pos/pre conditions on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable.
 
-_RK0_ follows this guideline, classifying services either as complex or simple:
+We classify services either as Complex or Simple:
 
-. It is eligible as a complex service, if it solves a concurrency issue whose dependency if any, is the scheduler. The application layer itself can't provide a feasible solution with simple services.
+1. It is eligible as a complex service, if it solves a concurrency issue whose dependency if any, is the scheduler. The application layer itself can't provide a feasible solution with simple services.
 
-. Complex services are optimised - we trade-off space/complexity - for the worst-case, not for the common case.
+2. Complex services are optimised - we trade-off space/complexity - for the worst-case, not for the common case.
 
-. Simple services are meant to be composable. Simple services can have a specialisation. Suggested combination patterns are documented in detail.
+3. Simple services are meant to be composable. Simple services can have a specialisation. Suggested combination patterns are documented in detail.
 
 A few concrete services that clarify this choice:
 

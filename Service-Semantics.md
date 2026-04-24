@@ -27,21 +27,21 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 
 Expressive semantics means less overloading and little to no viariability on pos/pre-conditions and side-effects on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable. 
 
-Optional Services can be switched on/off before compiling.
 
-Core Services cannot be disabled. 
+#### Core and Optional Services
+Core Services are part of the kernel. Optional Services can be switched on/off before compiling. 
 
-We also classify services as Complex or Simple.
+#### Simple and Complex Services
 
 1. Simple services are meant to be composable at the application layer. Suitability and combination patterns are documented in detail.
 
 2. A complex service targets concurrency/coordination issues that application layer itself can't provide a feasible solution using simple services, or without touching the kernel code.
 
-3. Complex services are optimised - we trade-off space/complexity - for the worst-case, not for the common case.
+3. Services are cohesive. They moght depend on other core services, but an optional service does not depend on another.
 
-4. Services are cohesive. They moght depend on other core services, but an optional service does not depend on another.
+4. Services are optimised for the worst case. This leads to either a specialisation (e.g., Message Queues with optional ownership) or a new service (e.g., two distinct Periodic Sleep calls).
 
-A few concrete services that clarify this choice:
+A few concrete services to clarify the design choices:
 
 - The message queue constrains message sizes to be word-aligned with a cap (1, 2, 4 or 8 words), as means of predictability, low overhead and type-safety.
 - It is common the need to pass messages with variable payload size. This can be achieved by combining message queues with a memory pool.

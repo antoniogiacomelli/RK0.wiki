@@ -25,7 +25,7 @@ The absence of semantics can be desired neutrality, but often turns out to be di
 ## Design Choices
 
 
-Expressive semantics means less overloading and little to no viariability on pos/pre conditions on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable.
+Expressive semantics means less overloading and little to no viariability on pos/pre-conditions and side-effects on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable.
 
 We classify services either as Complex or Simple:
 
@@ -34,6 +34,7 @@ We classify services either as Complex or Simple:
 2. Complex services are optimised - we trade-off space/complexity - for the worst-case, not for the common case.
 
 3. Simple services are meant to be composable. Simple services can have a specialisation. Suggested combination patterns are documented in detail.
+
 
 A few concrete services that clarify this choice:
 
@@ -70,17 +71,17 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 
 | Service | Primary semantics | Secondary properties | Core/optional
 |---|---|---|---|
-| **Sleep Delay** | relative temporal suspension | delay | Core |
-| **Sleep Until** | compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
-| **Sleep and Release** | compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
-| **Task Event** |  single private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
-| **Semaphore** |  unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism.  | Opt. |
-| **Mutex Lock** | exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
-| **Sleep Queue** | pure waiting relation | non-latching, no retained occurrence | Opt. |
-| **Message Queue** | preserved discrete message history. Ownership is supported. | ring buffered; blocking/non-blocking send()/recv(). If owned, priority inheritance applies. | Opt. |
-| **Call Channel** | N:1 synchronous request/reply, procedure invocation | server runs on behalf of caller; adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
-| **MRM** | 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
-| **Callouts** | deferred time-triggered callback | callback in system task context | Opt. |
+| **Sleep Delay** | Simple. relative temporal suspension | delay | Core |
+| **Sleep Until** | Complex. Compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
+| **Sleep and Release** | Complex. Compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
+| **Task Event** |  Simple. Cingle private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
+| **Semaphore** |  Simple. Unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism.  | Opt. |
+| **Mutex Lock** | Simple. Exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
+| **Sleep Queue** | Simple. Pure waiting relation | non-latching, no retained occurrence | Opt. |
+| **Message Queue** | Simple, with specialisation. Preserved discrete message history. Ownership is supported. | ring buffered; blocking/non-blocking send()/recv(). If owned, priority inheritance applies. | Opt. |
+| **Call Channel** | Complex. N:1 synchronous request/reply, procedure invocation | server runs on behalf of caller; adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
+| **MRM** | Complex. 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
+| **Callouts** | Simple. Deferred time-triggered callback | callback in system task context | Opt. |
 
 
 

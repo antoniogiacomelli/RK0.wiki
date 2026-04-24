@@ -20,8 +20,7 @@ Still, many real-time kernels follow a general-purpose habit of over-generalisat
 
 The absence of semantics can be desired neutrality, but often turns out to be displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it tends to degrade easily.
 
-> This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics at the concurrency level.
-
+This is not a manifesto against generic primitives; RK0 does provide them. The claim is we’ve been failing to recognise a sweet spot in real-time kernel design: expressive coordination semantics. They sit on right level of abstraction of reuse and they are recurrent enough to expressed as services.
 
 ## Real-Time Model: Events, Signals and Messages 
 

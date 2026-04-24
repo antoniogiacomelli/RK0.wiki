@@ -20,9 +20,9 @@ Still, many real-time kernels follow a general-purpose habit of over-generalisat
 
 The absence of semantics can be desired neutrality, but often turns out to be displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it tends to degrade easily.
 
-> This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics. 
+> This is not a 'manifesto' against generic primitives. Indeed RK0 provides some **very** generic ones. The claim is there is a sweet spot we fail to regard as a kernel concern: expressive coordination semantics. Importantly, this is not about application patterns as services. 
 
-Expressive semantics means less overloading and implicit rules on the exposed API. Importantly, this is not about application patterns as services. Also, we want an API surface that is expressive but not bloated so it is maintanable.
+Expressive semantics means less overloading and little to no viariability on pos/pre conditions on user API. Also, we want an API surface that is expressive but not bloated so it is maintanable.
 
 _RK0_ follows this guideline, classifying services either as complex or simple:
 
@@ -43,7 +43,6 @@ A few concrete services that clarify this choice:
 These are a few examples of the compromise: generic enough when it is composable, and is application-dependent. Strict enough when it needs to optimise for the worst-case to help on meeting responsiveness, precedence conditions and predictability.
 
 The reader is invited to compare this approach with the design choices found on well-established kernels. 
-
 
 ### Defining Events, Signals and Messages 
 

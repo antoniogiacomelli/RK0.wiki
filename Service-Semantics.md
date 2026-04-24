@@ -37,19 +37,9 @@ Core Services are part of the kernel. Optional Services can be switched on/off b
 
 2. A complex service targets concurrency/coordination issues that application layer itself can't provide a feasible solution using simple services, or without touching the kernel code.
 
-3. Services are cohesive. They moght depend on other core services, but an optional service does not depend on another.
+3. Services are cohesive. They might depend on other core services, but an optional service does not depend on another.
 
 4. Services are optimised for the worst case. This leads to either a specialisation (e.g., Message Queues with optional ownership) or a new service (e.g., two distinct Periodic Sleep calls).
-
-A few concrete services to clarify the design choices:
-
-- The message queue constrains message sizes to be word-aligned with a cap (1, 2, 4 or 8 words), as means of predictability, low overhead and type-safety.
-- It is common the need to pass messages with variable payload size. This can be achieved by combining message queues with a memory pool.
-- On the other hand, we do not refrain from specialising a queue so it has ownership and handle priority inversion. 
-- The common need of last-message semantics for 1:N communication is not trivial as integrity of data must be guaranteed with non-blocking semantics. Thus the kernel offers the MRM protocol as a service.
-- If the application needs a synchronisation mechanism over flexible predicates, the user can compose it with the very crude Sleep Queue plus Mutexed. Extensively documented.
-
-The reader is invited to compare this approach with the design choices found on well-established kernels. 
 
 ## Real-Time Model: Events, Signals and Messages 
 

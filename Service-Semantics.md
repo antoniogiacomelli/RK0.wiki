@@ -191,7 +191,7 @@ Exposing the crude Sleep Queue, leaving signalling discipline and required atomi
 
 A Mutex expresses **exclusive ownership** of shared state. A mutex is not a signalling primitive.
 
-A Mutex has an owner, and that ownership relation matters structurally. Mutexes in RK0 implement fully transitive priority inheritance.
+A Mutex has an owner, and that ownership relation matters structurally. Mutexes in RK0 implement fully transitive priority inversion protocol. [Here a demonstration of edge cases](https://kernel0.org/2026/01/12/transitive-priority-inheritance-on-mutexes/). This is a remarkable feature, as mainstream kernels often fall short on this.
 
 ---
 

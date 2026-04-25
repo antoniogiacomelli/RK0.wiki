@@ -223,7 +223,7 @@ Binding a message queue to an owner Task, makes a Message Queue a Port. It is no
 This is the idiomatic 
 resource management on _pure_ message-passing systems.
 
-If just willing to guarantee a single receiver to a task, with priority inversion handling as a side effect, a simple wrapper on the application is enough.
+If just willing to guarantee a single receiver to a task, no priority inversion handling as a side effect, a simple wrapper on the application is enough.
 
 
 ---

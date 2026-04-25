@@ -215,12 +215,11 @@ Its semantics are:
 
 #### Port
 
-Binding a message queue to an owner Task, makes a Message Queue a Port. It is not another kernel object, message queue API will enforce:
+Binding a message queue to an owner Task, makes a Message Queue a Port. It is not another kernel object. Aware of an ownership, the message queue API will enforce:
 
-- Only the owner task can _receive_ from that queue
+- Only the owner task can _receive_ from that queue 
 - Mutex-like priority inheritance applies -- a task cannot own more than a single PORT, so the protocol is heavily simplified (no transitive closure).
 
-In this sense we assigned a resource access protocol to a task. 
 This is the idiomatic 
 resource management on _pure_ message-passing systems.
 

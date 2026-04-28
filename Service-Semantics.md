@@ -9,36 +9,10 @@ The purpose is not to restate the API. It is to answer:
 
 > **What does this service mean, and how does it differ from its siblings?**
 
-# Rationale 
+# Design Approach, Real-Time Model and Architecture 
 
-Real-time system software – or cyber-physical systems – are highly domain-specific and hardware-dependent. Yet we keep pursuing commonality at the hardware-software interface. An interface can express syntax and _some_ semantics. We have seen enough [cases](https://kernel0.org/wp-content/uploads/2026/04/1763655359127.pdf) to acknowledge that at this level, it is useful, but dangerously limited.
-
-_RK0_ starts from something that has been overlooked: the commonality in cyber-physical systems is their concurrency model, characterised by urgency and precedence conditions. 
-As a result, regardless of the domain or hardware, the application layer repeatedly faces coordination problems that are neither exhaustive nor unknown. In this sense, services can be more expressive.
-
-Still, many real-time kernels follow a general-purpose habit of over-generalisation: overloaded primitives whose meaning is derived from usage.
-
-The absence of semantics can be desired neutrality, but often turns out to be displacement. Meaning is not removed. It is pushed into the application, usually without framing, where it tends to degrade easily.
-
-
-## Real-Time Model: Events, Signals and Messages 
-
-A system has state variables that determine its behaviour. A change in a state variable is caused by an event. The periodic hardware interrupt (SysTick) that increments the kernel runtime count is an example.
-
-The notion of execution progress on a digital computer arises from observable changes in state, whatever those states represent. Therefore, given two observation logical instants, if the observed state differs, at least one event must have occurred in (real) time. Note that if there is no difference, we can’t state that no event has happened. 
-
-In this sense, an event is a logical construct derived from observed reality. Time runs on a continuum; the computer samples reality with varying granularity. Computation, therefore, always lags. Aware of that, a real-time system’s goal is to react to external stimuli so that a result is delivered to the environment while it is still useful. 
-
-On a real-time kernel, execution progress follows the urgency of tasks and precedence conditions. We design concurrent units (Tasks) and use kernel services to coordinate their execution, ensuring they are ordered and that they produce a time-bounded final response.  
-
-
-_Inter-task Communication_ mechanisms are in charge of this coordination. In _RK0_ tasks send/receive information in the form of _Signals_ or _Messages_.
-
-A Signal (or a Signal token) signifies an occurrence. When a task checks for a signal, it is sufficient that the signal be present for the task to proceed. The operation of signalling another task does not affect the sender task.  A signal is a notification, never a 'request'. 
-
-A _Message_ conveys structured, variable information. The progress _emerges_ from how the sender and receiver handle information in messages, as well as from the mechanism itself as described in this page.
-
-***
+[Link to the Docbook](https://antoniogiacomelli.github.io/RK0/#design_approach)
+ 
 
 # RK0 Services Map
 
@@ -54,55 +28,10 @@ A _Message_ conveys structured, variable information. The progress _emerges_ fro
 | **Message Queue** | Preserved discrete message history. Ownership is supported. | ring buffered; blocking/non-blocking send()/recv(). If owned, priority inheritance applies. | Opt. |
 | **Call Channel** |  N:1 synchronous request/reply, procedure invocation | server runs on behalf of caller; adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
 | **MRM** | 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
-| **Callouts** | Deferred time-triggered callback | callback in system task context | Opt. |
+| **Callouts** | Deferred time-triggered callback | callback in system task context; not a general application timer, meant for _very short_ but time-critical operations | Opt. |
 
 
 
----
-
-### Scheduler and Tasks
-
-
-A _Task_ is the Concurrency Unit. It follows the _Thread_ model.
-
-A static task can assume 3 states: _RUNNING_, _READY_, or _WAITING_.
-
-Knowing that the _READY_ tasks are within a table of FIFO Queues, and each row is related to a priority:
-
-
-> _The *highest priority ready task* is at the head of the highest priority non-empty ready queue._
-
-We can outline the scheduler policy:
-
-- A task must switch to the _READY_ state before being eligible for scheduling.
-
-- After a task is dispatched, it will keep RUNNING until preempted by a higher priority task, blocked or yielding.
-
-- A yield will only switch tasks if there is another task with equal (or, very unlikely, higher) priority that is READY.
-
-- A task will switch from _RUNNING_ to _READY_ if yielding or if being preempted by a higher priority task. Otherwise, it can only go to a _WAITING_ state, and eventually switch back to _READY_.
-
-- When a higher priority task preempts a task, it switches from _RUNNING_ to _READY_ and is placed back on the _head_ position of its Ready Queue. This means it will be resumed as soon as it becomes the highest-priority ready task again.
-
-- On the contrary, if a task _yields_, it tells the scheduler it has completed its cycle. Then, it will be enqueued on the ready queue tail - the last queue position.
-
-- When a task _waits_ it is suspended until a condition is satisfied.
-
-- When the condition is satisfied, it switches from _WAITING_ to _READY_, and is enqueued on the tail.
-
-- So, tasks with the same priority cooperate by either _yielding_ or _waiting_.
-
-- If a task is dispatched and never yields or waits, the scheduler will keep it running while no higher-priority task becomes READY. This is not incidental starvation, but the normal continuation of sequential execution: the application expressed no event, dependency, or release condition to cause it to progress differently.
-
-- Tasks with the same priority are _initially_ placed on the _Ready Queue_ associated with that priority in the order they are _created_.
-
-
-_Dynamic Tasks_ are created, after the scheduler has started, by other tasks.
-They can be _terminated_ by other tasks or by themselves. 
-
-It is an optional service designed for convenience, as some 3rd-party middleware might need to create temporary tasks on the fly.
-
-Dynamic Tasks are not aligned with the RK0 design ethos.
 
 ---
 

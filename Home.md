@@ -7,7 +7,7 @@ The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internal
 ---
 ## Programming with RK0
 
-### Shared-memory vs Message-Passing paradigms: your choice
+### Shared-state vs Message-Passing paradigms: your choice
 
 _RK0_ supports both paradigms. You can stick to one or use both, as demonstrated on the [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
 

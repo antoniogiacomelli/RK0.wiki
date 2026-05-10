@@ -22,6 +22,7 @@ The purpose is not to restate the API. It is to answer:
 | **Sleep Until** | Compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
 | **Sleep and Release** | Compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
 | **Task Event** |  Single private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
+| **Partition Memory** |  Dynamic allocator of homogenous fixed-size blocks. | Each control block is associated with a static pool. | Core |
 | **Semaphore** |   Unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism. Limited mutual-exclusion when binary.  | Opt. |
 | **Mutex Lock** | Exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
 | **Sleep Queue** | Pure waiting relation | non-latching, no retained occurrence | Opt. |

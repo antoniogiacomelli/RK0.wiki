@@ -56,7 +56,9 @@ Regarding kernel services, we need:
 ```
 ## Application code
 
-Depending on how you structure your application this can vary a little. Here, the  `main()` function is already within the application.c file. If not and both compilation units need to be exposed to the same dependencies you might want to append them in `application.h`. 
+Depending on how you structure your application, this can vary a little. Here, the  `main()` function is already within the application.c file. If not, and both compilation units need to be exposed to the same dependencies, you might want to append them in `application.h`. 
+
+> The application.c in this repository contains a Barrier example using time-outs to demonstrate time guarantees. Furthermore, shared-state and message-passing versions are implemented to illustrate the duality.
 
 ```C
 //@file application.c

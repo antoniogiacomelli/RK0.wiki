@@ -1,7 +1,7 @@
 
 <h1 align="left"><em>RK0: The Real-Time Kernel '0'</em></h1>
 
-The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, design choice rationale, some theory and rich usage examples. 
+The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples. 
 
 
 ---
@@ -15,23 +15,23 @@ _RK0_ supports both paradigms. You can stick to one or use both, as demonstrated
 
 ### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**
 
-* The Execution Image is a _single-process_. Roughly, we enable concurrency over a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, we chose to call a _Task_:
-   * User Tasks and System Tasks have the same privilege, while running on separate stack pointers.
-   * Rationale for both decisions are on the Docbook.   
+* The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, we chose to call a _Task_:
+   * User Tasks and System Tasks have the same privilege while running on separate stack pointers.
+   * Rationale for both decisions is in the Docbook.   
 
 
 ### Memory Model
 
-* Memory is mapped to the physical memory - we are talking about CPUs on the range of 8-256 KiB of RAM. 
+* Memory is mapped to the physical memory - we are talking about CPUs in the range of 8-256 KiB of RAM. 
 
 * Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an allocator that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
 
 
 ### Where RK0 fits and where it doesn't
 
-* RK0 is suitable systems which quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed-model which most real-time critical applications fit. 
+* RK0 is a suitable system whose quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed model that most real-time critical applications fit. 
  
-* It doesn't target any solution that until recently was handled by MMU equipped, moderately powerful devices, runnning tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that face it on the web, exposing to high attack surface.
+* It doesn't target any solution that until recently was handled by MMU-equipped, moderately powerful devices, running tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that faces it on the web, exposing to a high attack surface.
 
 ***
 
@@ -39,7 +39,7 @@ _RK0_ supports both paradigms. You can stick to one or use both, as demonstrated
 
 ## Answers
 
-*Q: Why there is no release yet?*
+*Q: Why is there no release yet?*
 
 _A: A release is serious stuff. v1.0.0 will come when I can push:_
 

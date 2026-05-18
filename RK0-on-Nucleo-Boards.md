@@ -11,7 +11,7 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 - Arduino DUE (Cortex-M3)
 
 
-> Though these versions are outdated, the overall organisation is similar across versions.
+> Though these versions are outdated, the overall file organisation is similar across versions.
 
 ## RK0 v0.9.8 / Nucleo-F103RB (CM3) 
 

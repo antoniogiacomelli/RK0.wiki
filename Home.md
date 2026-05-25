@@ -1,8 +1,9 @@
 
 <h1 align="left"><em>RK0: The Real-Time Kernel '0'</em></h1>
 
-The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples. 
+Understand the [Real-Time Model and Service Map](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics).
 
+The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples. 
 
 ---
 ## Programming with RK0

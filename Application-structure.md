@@ -9,7 +9,7 @@ Suppose three tasks are cooperating - each one executes part of a job. A round m
 
 Knowing that we want to use the Application Logger Facility:
 
-3 solution Tasks + 1 Logger Task  = 4 tasks.
+**_3 solution Tasks + 1 Logger Task  = 4 user tasks._**
 
 We set the kernel to have a 10ms system tick, 4 user tasks and lowest priority of these tasks is `4`.
 

@@ -11,18 +11,9 @@ Knowing that we want to use the Application Logger Facility:
 
 3 solution Tasks + 1 Logger Task  = 4 tasks.
 
+We set the kernel to have a 10ms system tick, 4 user tasks and lowest priority of these tasks is `4`.
 
-```C
-//@file core/inc/kconfig.h
-
-
-#define RK_CONF_N_USRTASKS_MAX                  (4)
-
-```
-
-We set the kernel to have a 10ms system tick, 4 user tasks and lowest priority of these tasks is 4.
-
-The fourth user task is the `LoggerTask`, configured as follows:
+`LoggerTask` is configured as follows:
 ```C
 //@file app/inc/logger.h
 

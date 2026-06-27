@@ -1,6 +1,6 @@
 This page describes the general structure of an application using RK0.
 
-## Barrier
+## Application example: Barrier (as a Monitor)
 
 Suppose three tasks are cooperating - each one executes part of a job. A round means that every task has finished its cycle - and we need to ensure no tasks runs more than once per round. This is called mutual coincidence - as opposed to mutual exclusion in concurrent programming. A barrier is a mechanism to implement mutual coincidence.
 

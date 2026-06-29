@@ -1,12 +1,4 @@
 
-> _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
-
-“Real-time” has become a catch-all term, often used to describe online interactive or simply fast systems. However, this isn’t a correct definition; also, it is not a matter of 'opinion'. With so many loose terms, at least this one is solid:
-
->**A system is real-time if any of its responses must be completed within a guaranteed time frame, regardless of execution time, considering interference from other tasks, if it is concurrent.** 
-
-So, if concurrency is already difficult, when you need to bind it to real-time responsiveness, you will eventually start asking yourself whether we have the right tools for the job. The crude answer is: _we don't_. Response time _emerges_ from implementation. To increase our chances of getting it right, we need a simple mental model.
-
 This page describes RK0 services by **primary semantics**, not by implementation details.
 
 The purpose is not to restate the API. It is to answer:

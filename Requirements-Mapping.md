@@ -4,7 +4,7 @@ This page records requirements currently exercised by the Unity and QEMU test ha
 
 The active QEMU unit-test runner is `tests/qemu/scripts/qemu/run_unit_tests.sh`, invoked through `Makefile.ut`. Its active module list is: `kversion`, `kmem`, `kmrm`, `ksema`, `kmutex`, `kscheduler`, `kmesgq`, `kport`, `ktaskevents`, `ksleepq`, and `ktimer`.
 
-## Sections
+## Functional Module 
 
 - [Kernel Version](#kernel-version)
 - [Memory Partition](#memory-partition)

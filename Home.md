@@ -24,10 +24,11 @@ The Execution Image is a _single-process_. Roughly speaking, we enable concurren
 (A version that splits the user space from the kernel space is under development.
 
 
-#### 2. [The Design Ethos](https://antoniogiacomelli.github.io/RK0/#design_approach) and the [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model)
+#### 2. [The Design Ethos](https://antoniogiacomelli.github.io/RK0/#design_approach) and the [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
 
+RK0 design begins with a crisp real-time model.  This is more significant than it might seem. It underpins every design decision and shapes the kernel implementation.   
 
-#### 3. Memory Model: Memory is mapped to the physical memory 
+#### 3. Memory Model: Memory is mapped to the physical memory:
 
 We are talking about CPUs in the range of 8-256 KiB of RAM. Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an [allocator](https://antoniogiacomelli.github.io/RK0/#memory_allocator) that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
 
@@ -38,7 +39,7 @@ Shared-state and message-passing are supported. You can stick to one or use both
 ***
 
 
-### Where RK0 fits and where it doesn't
+### Target applications (and non-target):
 
 * RK0 is a suitable system whose quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed model that most real-time critical applications fit. 
  

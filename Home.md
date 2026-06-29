@@ -12,7 +12,7 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 
 #### Understand the [Real-Time Model and Service Map](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics).
 
-#### The [Requirements](https://github.com/antoniogiacomelli/RK0/wiki/Requirements) map QEMU and Unity harness cases to requirement IDs.
+#### The [Requirements](https://github.com/antoniogiacomelli/RK0/wiki/Requirements-Mapping) map test cases to functional requirement IDs.
 
 #### The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples.
 

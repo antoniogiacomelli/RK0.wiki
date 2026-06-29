@@ -6,37 +6,40 @@
 
 “Real-time” has become a catch-all term, often used to describe online interactive or simply fast systems. However, this isn’t a correct definition. With so many loose terms, at least this one is solid:
 
->**A system is real-time if any of its responses must be completed within a guaranteed time frame, regardless of execution time, considering interference from other tasks, if it is concurrent.** 
+>**_A system is real-time if any of its responses must be completed within a guaranteed time frame, regardless of execution time, considering interference from other tasks, if it is concurrent._** 
 
 So, if concurrency is already difficult, when you need to bind it to real-time responsiveness, you will eventually start asking yourself whether we have the right tools for the job. The crude answer is: _we don't_. Response time _emerges_ from implementation. To increase our chances of getting it right, we need a simple mental model.
 
-#### Understand the [Real-Time Model and Service Map](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics).
-
-#### The [Requirements](https://github.com/antoniogiacomelli/RK0/wiki/Requirements-Mapping) map test cases to functional requirement IDs.
-
-#### The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples.
+> **The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples.**
 
 ---
-## Programming with RK0
 
-### Shared-state vs Message-Passing paradigms: your choice
+### Getting Acquainted
 
-_RK0_ supports both paradigms. You can stick to one or use both, as demonstrated on the [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
-
-
-
-### **[Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)**
+#### 1. The [Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)
 
 * The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, we chose to call a _Task_:
    * User Tasks and System Tasks have the same privilege while running on separate stack pointers.
-   * Rationale for both decisions is in the Docbook.   
+   * Rationale for both decisions is in the
 
 
-### Memory Model
+#### 2. Understand the [Real-Time Model and Service Map](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics).
+
+
+#### 3. The [Requirements](https://github.com/antoniogiacomelli/RK0/wiki/Requirements-Mapping) map test cases to functional requirement IDs.
+
+#### 4. Memory Model
 
 * Memory is mapped to the physical memory - we are talking about CPUs in the range of 8-256 KiB of RAM. 
 
 * Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an allocator that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
+
+
+#### 5. Programming with RK0 
+
+* Shared-state vs Message-Passing paradigms: _RK0_ supports both paradigms. You can stick to one or use both, as demonstrated on the [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
+
+***
 
 
 ### Where RK0 fits and where it doesn't
@@ -47,9 +50,7 @@ _RK0_ supports both paradigms. You can stick to one or use both, as demonstrated
 
 ***
 
----
-
-## Answers
+### Q&A
 
 *Q: Why is there no release yet?*
 

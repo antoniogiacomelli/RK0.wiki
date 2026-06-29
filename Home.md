@@ -10,9 +10,9 @@
 
 So, if concurrency is already difficult, when you need to bind it to real-time responsiveness, you will eventually start asking yourself whether we have the right tools for the job. The crude answer is: _we don't_. Response time _emerges_ from implementation. To increase our chances of getting it right, we need a simple mental model.
 
-Understand the [Real-Time Model and Service Map](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics).
+#### Understand the [Real-Time Model and Service Map](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics).
 
-The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples. 
+#### The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples.
 
 ---
 ## Programming with RK0

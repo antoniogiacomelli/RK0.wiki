@@ -18,9 +18,7 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 
 #### 1. The [Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/)
 
-* The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, we chose to call a _Task_:
-   * User Tasks and System Tasks have the same privilege while running on separate stack pointers.
-   * Rationale for both decisions is in the
+* The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run privileged. The rationale for this choice is in the Docbook; roughly, it falls down to not compromising analysability and responsiveness, given the target systems The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
 
 
 #### 2. Understand the [Real-Time Model and Service Map](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics).

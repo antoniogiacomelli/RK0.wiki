@@ -1,6 +1,15 @@
 
 <h1 align="left"><em>RK0: The Real-Time Kernel '0'</em></h1>
 
+
+> _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
+
+“Real-time” has become a catch-all term, often used to describe online interactive or simply fast systems. However, this isn’t a correct definition; also, it is not a matter of 'opinion'. With so many loose terms, at least this one is solid:
+
+>**A system is real-time if any of its responses must be completed within a guaranteed time frame, regardless of execution time, considering interference from other tasks, if it is concurrent.** 
+
+So, if concurrency is already difficult, when you need to bind it to real-time responsiveness, you will eventually start asking yourself whether we have the right tools for the job. The crude answer is: _we don't_. Response time _emerges_ from implementation. To increase our chances of getting it right, we need a simple mental model.
+
 Understand the [Real-Time Model and Service Map](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics).
 
 The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples. 

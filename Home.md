@@ -12,6 +12,8 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 
 #### Understand the [Real-Time Model and Service Map](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics).
 
+#### The [Tested Feature Requirements](https://github.com/antoniogiacomelli/RK0/wiki/Tested-Feature-Requirements) map QEMU and Unity harness cases to requirement IDs.
+
 #### The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples.
 
 ---
@@ -58,4 +60,3 @@ _A: A release is serious stuff. v1.0.0 will come when I can push:_
 * _can provide meaningful and honest system characterisation (it is ongoing)_
 
 * _the test harness in a way it works for any potential contributors (it [works](https://github.com/antoniogiacomelli/RK0/actions/workflows/ci.yml) on my computer)_
-

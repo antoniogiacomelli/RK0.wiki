@@ -16,16 +16,22 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 
 ### Getting Acquainted
 
-#### 1. The [Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/): the Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run privileged. The rationale for this choice is in the Docbook; to summarise, it is a choice of non-compromising analysability and responsiveness for the given target systems. The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
+#### 1. The [Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/): 
+
+The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run privileged. The rationale for this choice is in the Docbook; to summarise, it is a choice of non-compromising analysability and responsiveness for the given target systems. The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
 (A version that splits the user space from the kernel space is under development.
 
 
 #### 2. [The Design Ethos](https://antoniogiacomelli.github.io/RK0/#design_approach) and the [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model)
 
 
-#### 3. Memory Model: Memory is mapped to the physical memory - we are talking about CPUs in the range of 8-256 KiB of RAM. Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an [allocator](https://antoniogiacomelli.github.io/RK0/#memory_allocator) that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
+#### 3. Memory Model: Memory is mapped to the physical memory 
 
-#### 4. Programming with RK0: the kernel supports both paradigms. You can stick to one or use both, as demonstrated on the [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
+We are talking about CPUs in the range of 8-256 KiB of RAM. Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an [allocator](https://antoniogiacomelli.github.io/RK0/#memory_allocator) that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
+
+#### 4. Programming with RK0: 
+
+Shared-state and message-passing are supported. You can stick to one or use both, as demonstrated on the [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
 
 ***
 

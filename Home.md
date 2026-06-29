@@ -4,7 +4,7 @@
 
 > _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
 
-“Real-time” has become a catch-all term, often used to describe online interactive or simply fast systems. However, this isn’t a correct definition; also, it is not a matter of 'opinion'. With so many loose terms, at least this one is solid:
+“Real-time” has become a catch-all term, often used to describe online interactive or simply fast systems. However, this isn’t a correct definition. With so many loose terms, at least this one is solid:
 
 >**A system is real-time if any of its responses must be completed within a guaranteed time frame, regardless of execution time, considering interference from other tasks, if it is concurrent.** 
 

@@ -47,7 +47,7 @@ Shared-state and message-passing are supported. You can stick to one or use both
 
 ***
 
-#### Functional [Requirements mapping to test cases](https://github.com/antoniogiacomelli/RK0/wiki/Requirements-Mapping) 
+### Functional [Requirements mapping to test cases](https://github.com/antoniogiacomelli/RK0/wiki/Requirements-Mapping) 
 
 Every modular mechanism has a list of requirements identified by a unique ID, along with a unit test case.
 

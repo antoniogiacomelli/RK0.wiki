@@ -23,10 +23,10 @@ The active QEMU unit-test runner is `tests/qemu/scripts/qemu/run_unit_tests.sh`,
 ## Harness Notes
 
 - QEMU cases use `ut_framework.h`, `UT_CHECK`, `UT_CASE`, and module-level pass/fail markers.
-- `utRunCases_` sanitizes scheduler-facing globals, fault state, forced ISR state, timeout lists, and deferred post-processing state between cases.
+- `utRunCases_` sanitises scheduler-facing globals, fault state, forced ISR state, timeout lists, and deferred post-processing state between cases.
 - QEMU cases use synthetic task contexts for branch-level kernel API testing unless a case explicitly creates tasks and relies on real dispatch.
 - `tests/qemu/apps/qemu_sched_preempt_unlock.c` is a separate scheduler conformance app run through `run_scheduler_tests.sh`; it is captured in Scheduler and Task Lifecycle.
-- `kport` in the active QEMU runner currently maps to `tests/qemu/apps/ut_kport_new.c`, which tests the channel request path. The older `tests/qemu/apps/ut_kport.c` port tests remain documented separately.
+- `kport` in the active QEMU runner currently maps to `tests/qemu/apps/ut_kchannel.c`, which tests the channel request path. The older `tests/qemu/apps/ut_kport.c` port tests remain documented separately.
 - `tests/qemu/apps/ut_kipc.c` only states that IPC-style ports were removed, so it does not define active requirements.
 
 ## Kernel Version
@@ -43,7 +43,7 @@ Sources: `tests/qemu/apps/ut_kversion.c`, `tests/Unity/test_kversion.c`.
 
 ### Trace Notes
 
-The QEMU harness marks these cases as `N/A`; stable document IDs are assigned here so version behavior can be referenced consistently.
+The QEMU harness marks these cases as `N/A`; stable document IDs are assigned here so version behaviour can be referenced consistently.
 
 
 ## Memory Partition
@@ -55,13 +55,13 @@ Sources: `tests/qemu/apps/ut_kmem.c`, `tests/Unity/test_kmem.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| MEM_RQ_01 | `kMemPartitionInit` shall align partition blocks and initialize partition metadata for a valid pool. | `test_kMemPartitionInit_aligns_and_initialises_metadata` |
+| MEM_RQ_01 | `kMemPartitionInit` shall align partition blocks and initialise partition metadata for a valid pool. | `test_kMemPartitionInit_aligns_and_initialises_metadata` |
 | MEM_RQ_02 | `kMemPartitionInit` shall reject a null partition object and record the invalid-object fault. | `test_kMemPartitionInit_rejects_null_object_and_records_fault` |
-| MEM_RQ_03 | `kMemPartitionInit` shall reject double initialization of an already initialized partition. | `test_kMemPartitionInit_prevents_double_initialisation` |
+| MEM_RQ_03 | `kMemPartitionInit` shall reject double initialisation of an already initialised partition. | `test_kMemPartitionInit_prevents_double_initialisation` |
 | MEM_RQ_04 | `kMemPartitionAlloc` shall remove allocated blocks from the partition free list. | `test_kMemPartitionAlloc_and_free_manage_free_list_correctly` |
 | MEM_RQ_05 | `kMemPartitionFree` shall return freed blocks to the partition free list. | `test_kMemPartitionAlloc_and_free_manage_free_list_correctly` |
 | MEM_RQ_06 | `kMemPartitionFree` shall make the most recently freed block the next block reused by allocation. | `test_kMemPartitionFree_reuses_most_recently_freed_block_first` |
-| MEM_RQ_07 | `kMemPartitionAlloc` shall reject invalid or uninitialized partition objects without corrupting allocator state. | `test_kMemPartitionAlloc_detects_invalid_object` |
+| MEM_RQ_07 | `kMemPartitionAlloc` shall reject invalid or uninitialised partition objects without corrupting allocator state. | `test_kMemPartitionAlloc_detects_invalid_object` |
 | MEM_RQ_08 | `kMemPartitionFree` shall reject pointers outside the partition range and preserve allocator state. | `test_kMemPartitionFree_rejects_pointer_outside_partition_range` |
 
 
@@ -74,12 +74,12 @@ Source: `tests/qemu/apps/ut_kmrm.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| MRM_RQ_01 | `kMRMInit` shall initialize the control block and reject double initialization. | `test_kMRMInit_initialises_control_block_and_prevents_double_init` |
+| MRM_RQ_01 | `kMRMInit` shall initialise the control block and reject double initialisation. | `test_kMRMInit_initialises_control_block_and_prevents_double_init` |
 | MRM_RQ_02 | Reserve, publish, get, and unget operations shall preserve the most recently published message. | `test_kMRMReserve_publish_get_unget_roundtrip_preserves_most_recent_message` |
 | MRM_RQ_03 | `kMRMReserve` shall reuse the current buffer when there are no active readers. | `test_kMRMReserve_reuses_current_buffer_when_no_active_readers` |
 | MRM_RQ_04 | `kMRMReserve` shall allocate a new buffer when the current buffer is still in use by readers. | `test_kMRMReserve_allocates_new_buffer_when_current_is_in_use` |
 | MRM_RQ_05 | `kMRMUnget` shall release stale buffers back to the backing memory pool. | `test_kMRMUnget_releases_stale_buffer_to_pool` |
-| MRM_RQ_06 | MRM APIs shall reject null, uninitialized, and invalid objects with the expected error paths. | `test_kMRM_api_rejects_null_uninitialised_and_invalid_objects` |
+| MRM_RQ_06 | MRM APIs shall reject null, uninitialised, and invalid objects with the expected error paths. | `test_kMRM_api_rejects_null_uninitialised_and_invalid_objects` |
 
 
 ## Semaphore
@@ -91,7 +91,7 @@ Sources: `tests/qemu/apps/ut_ksema.c`, `tests/Unity/test_ksema.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| SEMA_RQ_01 | `kSemaphoreInit` shall initialize semaphore fields for valid binary and counting semaphore inputs. | `test_kSemaphoreInit_sets_expected_fields` |
+| SEMA_RQ_01 | `kSemaphoreInit` shall initialise semaphore fields for valid binary and counting semaphore inputs. | `test_kSemaphoreInit_sets_expected_fields` |
 | SEMA_RQ_02 | `kSemaphoreInit` shall validate object, type, initial count, and maximum count inputs and set the matching fault IDs. | `test_kSemaphoreInit_validates_inputs_and_sets_faults` |
 | SEMA_RQ_03 | `kSemaphorePend` shall consume an available count without blocking. | `test_kSemaphorePend_consumes_available_count` |
 | SEMA_RQ_04 | `kSemaphorePend` with `RK_NO_WAIT` shall return immediately when no count is available. | `test_kSemaphorePend_respects_no_wait_and_isr_rules` |
@@ -115,7 +115,7 @@ Sources: `tests/qemu/apps/ut_kmutex.c`, `tests/Unity/test_kmutex.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| MUTX_RQ_01 | `kMutexInit` shall accept supported protocol flags, initialize mutex fields, and reject invalid protocol combinations. | `test_kMutexInit_accepts_valid_protocol_and_initialises_fields`, `test_kMutexInit_rejects_invalid_protocol_flags` |
+| MUTX_RQ_01 | `kMutexInit` shall accept supported protocol flags, initialise mutex fields, and reject invalid protocol combinations. | `test_kMutexInit_accepts_valid_protocol_and_initialises_fields`, `test_kMutexInit_rejects_invalid_protocol_flags` |
 | MUTX_RQ_02 | `kMutexLock` with `RK_NO_WAIT` shall report the mutex locked when another task owns it. | `test_kMutexLock_nowait_reports_mutex_locked` |
 | MUTX_RQ_03 | `kMutexLock` shall reject recursive locking by the current owner. | `test_kMutexLock_rejects_recursive_lock` |
 | MUTX_RQ_04 | `kMutexUnlock` shall reject unlock requests when the mutex is not locked. | `test_kMutexUnlock_rejects_unlock_when_mutex_not_locked` |
@@ -148,13 +148,13 @@ Sources: `tests/qemu/apps/ut_kscheduler.c`, `tests/Unity/test_kscheduler.c`, `te
 | SCH_RQ_10 | `kSwtch` shall route a selected task with pending signals through the signal-handler task. | `test_kSwtch_signal_queue_intercepts_selected_task_with_sighandler` |
 | SCH_RQ_11 | `kSwtch` shall run a selected signal-capable task normally when it has no pending signals. | `test_kSwtch_signal_queue_task_without_pending_signals_runs_normally` |
 | SCH_RQ_12 | `kTaskTerminate` shall reject static tasks and preserve their handles. | `test_kTaskTerminate_rejects_static_task_and_preserves_handle` |
-| SCH_RQ_13 | `kCreateTask` shall map to the `kTaskInit` task-creation behavior. | `test_kCreateTask_alias_maps_to_kTaskInit_symbol`, `test_kTaskInit_alias_kCreateTask_creates_non_runtime_spawned_task` |
+| SCH_RQ_13 | `kCreateTask` shall map to the `kTaskInit` task-creation behaviour. | `test_kCreateTask_alias_maps_to_kTaskInit_symbol`, `test_kTaskInit_alias_kCreateTask_creates_non_runtime_spawned_task` |
 | SCH_RQ_14 | `kTaskSpawn` shall allocate a dynamic stack block and release it when the spawned task terminates. | `test_kTaskSpawn_allocates_and_releases_dynamic_stack_block`, `test_kTaskSpawn_allocates_stack_block_and_terminate_releases_it` |
 | SCH_RQ_15 | `kTaskSpawn` shall report pool exhaustion when the dynamic stack partition has no free block. | `test_kTaskSpawn_returns_pool_empty_when_dynamic_pool_is_exhausted`, `test_kTaskSpawn_returns_pool_empty_when_stack_partition_is_exhausted` |
 | SCH_RQ_16 | `kPendCtxSwtch` shall switch immediately for a non-running task and preserve scheduler lock ownership/depth for the dispatched task. | `test_kPendCtxSwtch_switches_non_running_task_and_preserves_lock_depth`, `test_kPendCtxSwtch_switches_immediately_for_non_running_task_and_preserves_lock_ownership` |
 | SCH_RQ_17 | `kSleepDelay` shall block the current task and dispatch the highest-priority ready task. | `test_kSleepDelay_switches_to_highest_ready_task` |
 | SCH_RQ_18 | When scheduler unlock readies multiple higher-priority tasks, dispatch shall select the highest-priority task before lower-priority ready tasks. | `qemu_sched_preempt_unlock.c` |
-| SCH_RQ_19 | `kTaskSpawn` shall reject an uninitialized dynamic stack partition. | `test_kTaskSpawn_rejects_uninitialised_stack_partition` |
+| SCH_RQ_19 | `kTaskSpawn` shall reject an uninitialised dynamic stack partition. | `test_kTaskSpawn_rejects_uninitialised_stack_partition` |
 
 
 ## Message Queue
@@ -175,7 +175,7 @@ Sources: `tests/qemu/apps/ut_kmesgq.c`, `tests/Unity/test_kmesgq.c`.
 | MSGQ_RQ_07 | The configured notify callback shall run on successful send. | `test_kMesgQueue_notify_callback_runs_on_successful_send` |
 | MSGQ_RQ_08 | `kMesgQueueReset` shall clear queued messages and wake a waiting task. | `test_kMesgQueueReset_clears_queue_and_wakes_waiter` |
 | MSGQ_RQ_09 | `kMesgQueueReset` from ISR context shall defer processing when waiters exist. | `test_kMesgQueueReset_in_isr_defers_when_waiters_exist` |
-| MSGQ_RQ_10 | Single-slot message queue initialization shall configure an empty mailbox-like queue. | `test_kMesgQueueSingleSlotInit_configures_queue_and_empty_state` |
+| MSGQ_RQ_10 | Single-slot message queue initialisation shall configure an empty mailbox-like queue. | `test_kMesgQueueSingleSlotInit_configures_queue_and_empty_state` |
 | MSGQ_RQ_11 | Single-slot send/receive shall preserve copy semantics and empty the slot after receive. | `test_kMesgQueueSingleSlotSendRecv_roundtrip_is_by_copy` |
 | MSGQ_RQ_12 | `kMesgQueuePeek` shall read a single-slot message without consuming it. | `test_kMesgQueueSingleSlotPeek_is_non_destructive` |
 | MSGQ_RQ_13 | Single-slot overwrite post shall replace the currently queued message. | `test_kMesgQueueSingleSlotPostOvw_overwrites_existing_message` |
@@ -223,7 +223,7 @@ The active QEMU runner maps `kport` to the newer channel test app. This file cap
 | PORT_RQ_06 | `kPortServerDone` and reply-done paths shall restore server priority to nominal when request handling ends. | `test_kPortRecv_and_server_done_move_ready_server_between_priority_queues`, `test_kPortSend_and_recv_adopts_sender_priority`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion` |
 | PORT_RQ_07 | Port priority adoption shall prevent unrelated tasks from running ahead of the boosted server. | `test_kPortRecv_priority_adoption_prevents_unrelated_task_inversion`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion` |
 | PORT_RQ_08 | Multiple queued clients shall preserve priority adoption invariants across the supported priority range. | `test_kPort_multiple_clients_priority_range_preserves_invariants` |
-| PORT_RQ_09 | `kPortSendRecv` shall initialize the reply box and set call metadata for the server. | `test_kPortSendRecv_initialises_reply_box_and_sets_call_metadata` |
+| PORT_RQ_09 | `kPortSendRecv` shall initialise the reply box and set call metadata for the server. | `test_kPortSendRecv_initialises_reply_box_and_sets_call_metadata` |
 | PORT_RQ_10 | `kPortSendRecv` shall reject a reply box owned by another task and shall leave the request unsent. | `test_kPortSendRecv_rejects_reply_box_owned_by_other_task` |
 | PORT_RQ_11 | Port reply APIs shall require a reply box in received message metadata. | `test_kPortReply_requires_reply_box_in_message_metadata` |
 | PORT_RQ_12 | `kPortReplyDone` shall demote the server even when posting the reply fails. | `test_kPortReplyDone_demotes_server_even_when_reply_fails` |
@@ -263,7 +263,7 @@ Source: `tests/qemu/apps/ut_ksleepq.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| SLPQ_RQ_01 | `kSleepQueueInit` shall initialize sleep queue fields for a valid queue object. | `test_kSleepQueueInit_sets_expected_fields` |
+| SLPQ_RQ_01 | `kSleepQueueInit` shall initialise sleep queue fields for a valid queue object. | `test_kSleepQueueInit_sets_expected_fields` |
 | SLPQ_RQ_02 | `kSleepQueueWait` with `RK_NO_WAIT` shall return without enqueueing the current task. | `test_kSleepQueueWait_nowait_is_noop_and_does_not_enqueue` |
 | SLPQ_RQ_03 | `kSleepQueueWait` shall validate timeout values and ISR usage rules. | `test_kSleepQueueWait_validates_timeout_and_isr_rules` |
 | SLPQ_RQ_04 | `kSleepQueueSignal` shall wake the highest-priority waiter. | `test_kSleepQueueSignal_wakes_highest_priority_waiter` |
@@ -297,7 +297,7 @@ Source: `tests/qemu/apps/ut_ktimer.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| ATMR_RQ_01 | `kTimerInit` shall validate timer inputs and reject double initialization. | `test_kTimerInit_validates_inputs_and_double_init` |
+| ATMR_RQ_01 | `kTimerInit` shall validate timer inputs and reject double initialisation. | `test_kTimerInit_validates_inputs_and_double_init` |
 | ATMR_RQ_02 | A one-shot timer shall run its callback exactly once. | `test_kTimer_oneshot_callback_runs_once` |
 | ATMR_RQ_03 | A reload timer shall run its callback repeatedly at the configured period. | `test_kTimer_reload_callback_runs_repeatedly` |
 | ATMR_RQ_04 | A phased timer shall delay its first callback by the configured phase. | `test_kTimer_phase_delays_first_callback` |
@@ -305,29 +305,7 @@ Source: `tests/qemu/apps/ut_ktimer.c`.
 | ATMR_RQ_06 | `kTimerCancel` shall reject a null timer object. | `test_kTimerCancel_rejects_null_object` |
 
 
-## Task Exchange
+## Task Exchange **_[DEPRECATED]_**
 
 
-Sources: `tests/qemu/apps/ut_kexchange.c`, `tests/qemu/apps/ut_kexchange_new.c`.
-
-The active QEMU runner does not currently include `kexchange`; `ut_kexchange_new.c` contains only a placeholder case. The older `ut_kexchange.c` still captures the historical task-exchange behavior below.
-
-### Requirements
-
-| ID | Requirement | Covered by |
-| --- | --- | --- |
-| EXCHG_RQ_00 | The restored exchange harness shall provide at least one placeholder pass case while the task-exchange API is unavailable. | `test_kExchange_placeholder` |
-| EXCHG_RQ_01 | Task message send/receive shall support basic pointer transfer and last-message semantics. | `test_kExchange_sendMesg_recvMesg_basic`, `test_kExchange_sendMesg_is_last_message_semantics` |
-| EXCHG_RQ_02 | Sending to a full destination with `RK_NO_WAIT` shall return full; nonblocking send semantics shall ignore timeout waits. | `test_kExchange_sendMesg_full_no_wait_returns_full`, `test_kExchange_sendMesg_ignores_timeout_because_nonblocking` |
-| EXCHG_RQ_03 | Exchange peek shall not consume the message; receive shall consume it. | `test_kExchange_peek_does_not_consume`, `test_kExchange_recvMesg_consumes_message` |
-| EXCHG_RQ_04 | Send/receive helpers shall set sender metadata on the destination where required and `kExchangeSendMesg` shall match send semantics. | `test_kExchange_sendRecv_sets_sender_handle_on_destination`, `test_kExchange_sendMesg_is_same_as_send` |
-| EXCHG_RQ_05 | Send shall block only when sender-handle metadata marks the destination occupied, and receive shall block until a message arrives when permitted. | `test_kExchange_sendMesg_blocks_only_with_sender_handle`, `test_kExchange_recvMesg_blocks_until_a_message_arrives` |
-| EXCHG_RQ_06 | Receive shall wake the highest-priority waiting writer and bounded receive waits shall time out on an empty exchange. | `test_kExchange_recv_wakes_highest_priority_writer`, `test_kExchange_recvMesg_times_out_when_empty` |
-| EXCHG_RQ_07 | Send shall reject invalid timeout values when it would block, and send/receive round trips shall support request/reply messaging. | `test_kExchange_sendMesg_invalid_timeout_rejected_when_blocked`, `test_kExchange_sendRecvMesg_is_roundtrip_on_request_reply_pattern` |
-| EXCHG_RQ_08 | Receive shall reject invalid timeout values before blocking. | `test_kExchange_recvMesg_invalid_timeout_rejected_on_empty`, `test_kExchange_recvMesg_rejects_invalid_timeout` |
-| EXCHG_RQ_09 | Send/receive shall return full when the destination is full and no wait is allowed; exchange APIs shall reject null pointers. | `test_kExchange_sendRecv_mesg_returns_full_when_dest_full`, `case_test_kExchange_arguments_reject_null_pointers` |
-| EXCHG_RQ_10 | Receive APIs shall reject null endpoint arguments and send/receive shall reject attempts when sender ID is already set. | `test_kExchange_recv_rejects_null_args`, `case_test_kExchange_sendRecv_rejects_when_sender_id_is_set` |
-| EXCHG_RQ_11 | `kExchangePeek` shall preserve sender-handle metadata. | `test_kExchange_peek_preserves_sender_handle` |
-| EXCHG_RQ_12 | Receiver-driven real task wakeup shall honor priority order among waiting writers. | `test_kExchange_send_recv_rt_writer_preempts_and_respects_priority_waiting_queue` |
-| EXCHG_RQ_13 | `kTaskMesgSend` shall not unblock a waiting writer until receive-side progress occurs. | `test_kExchange_sendMesg_does_not_unblock_waiting_writer` |
-| EXCHG_RQ_14 | `kTaskMesgSend` shall honor sender-handle occupancy even while a writer times out in the wait queue. | `test_kExchange_sendMesg_honors_sender_handle_through_timed_out_writer` |
+The active QEMU runner does not currently include `kexchange`; `ut_kexchange_new.c` contains only a placeholder case. The older `ut_kexchange.c` is kept for evolution traceability.

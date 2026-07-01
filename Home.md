@@ -26,7 +26,7 @@ The Execution Image is a _single-process_. Roughly speaking, we enable concurren
 
 #### 2. [The Design Ethos](https://antoniogiacomelli.github.io/RK0/#design_approach) and the [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
 
-RK0 design begins with a crisp real-time model.  This is more significant than it might seem. It underpins every design decision and shapes the kernel implementation. The diagram below has its concepts explained in the Docbook and in the Service Semantics.   
+RK0 design begins with a crisp real-time model.  This is more significant than it might seem. It underpins every design decision and shapes the kernel implementation. The diagram below has its concepts explained in the Docbook and in the [Service Semantics](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics).   
 
 ![RK0 Real-Time Model](https://kernel0org.wordpress.com/wp-content/uploads/2026/06/rk0_rt_model.png) 
 

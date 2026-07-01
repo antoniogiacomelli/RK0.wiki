@@ -24,7 +24,7 @@ The Execution Image is a _single-process_. Roughly speaking, we enable concurren
 (A version that splits the user space from the kernel space is under development.
 
 
-#### 2. [The Design Ethos](https://antoniogiacomelli.github.io/RK0/#design_approach) and the Real-Time Model (https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
+#### 2. [The Design Ethos](https://antoniogiacomelli.github.io/RK0/#design_approach) and the [Real-Time Model] (https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
 
 RK0 design has a clear real-time model, summarised in the diagram below. Further details are available in the links above and the [Service Semantics](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics) wiki.
 The main characteristic of the real-time model in RK0 can be summarised as: _there is always a known reason for execution progress_. This is the _“0 surprises”_ guideline. This model is not a minor detail; it underpins every design decision.

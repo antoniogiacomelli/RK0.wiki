@@ -14,6 +14,8 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 >
 > **The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples.**
 >
+> [**Whitepaper**](https://kernel0.org/wp-content/uploads/2026/07/rk0wp.pdf) RK0 Design Rationale. Although written by an LLM after several iterations on the RK0 Documentation, it is concise and accurate enough.
+>
 ---
 
 ### Getting Acquainted

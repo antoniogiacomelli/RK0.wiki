@@ -1,82 +1,105 @@
-
-This page describes RK0 services by **primary semantics**, not by implementation details.
+This page describes RK0 services by **primary semantics**, not by
+implementation details.
 
 The purpose is not to restate the API. It is to answer:
 
 > **What does this service mean, and how does it differ from its siblings?**
 
-# Design Approach, Real-Time Model and Architecture 
+# Design Approach, Real-Time Model and Architecture
 
 [Link to the Docbook](https://antoniogiacomelli.github.io/RK0/#design_approach)
- 
 
 # RK0 Services Map
 
-| Service | Primary semantics | Secondary properties | Core/optional
-|---|---|---|---|
-| **Sleep Delay** | Relative temporal suspension | delay | Core |
-| **Sleep Until** | Compensated periodic sleep | local reference timing; returns immediately when overrun, prioritises execution count | Core |
-| **Sleep and Release** | Compensated phase-aligned periodic sleep | global phase grid reference; skips release if overrun, prioritises phase over execution count | Core |
-| **Task Event** |  Single private occurrence count per-bit. | 32-bit, consumable, task-local | Core |
-| **Partition Memory** |  Dynamic allocator of homogenous fixed-size blocks. | Each control block is associated with a static pool. | Core |
-| **Semaphore** |   Unsigned count of occurrences. A max value can be defined. | public signalling/waiting mechanism. Limited mutual-exclusion when binary.  | Opt. |
-| **Mutex Lock** | Exclusive ownership of shared state | priority inheritance, explicit owner | Opt. |
-| **Sleep Queue** | Pure waiting relation | non-latching, no retained occurrence | Opt. |
-| **Message Queue** | Preserved discrete message history. Ownership is supported. | ring buffered; blocking/non-blocking send()/recv(). If owned, priority inheritance applies. | Opt. |
-| **Call Channel** |  N:1 synchronous request/reply, procedure invocation | server runs on behalf of caller; adopts caller priority; each channel is associated with a pool of request envelopes for metadata; | Opt | 
-| **MRM** | 1:N communication, asynch, last-data oriented | non-blocking send()/recv(); data integrity rule: N buffers = N receivers + 2 | Opt. |
-| **Callouts** | Deferred time-triggered callback | callback in system task context; not a general application timer, meant for _very short_ but time-critical operations | Opt. |
+| Service | Primary semantics | Secondary properties | Core/optional |
+| --- | --- | --- | --- |
+| **Busy Delay** | Spins the task for a number of ticks in RUNNING state. Behaves as a workload. | Not a waiting call. If preempted, the countdown stops. Use it to model CPU work, not periodic timing. | Core |
+| **Sleep Delay** | Relative delay from the point where the call is made. | Non-compensated. `kSleep`/`kSleepDelay` is not suitable for periodic tasks because lateness accumulates as drift. | Core |
+| **Sleep Until** | Compensated periodic sleep using a task-local anchor. | Returns immediately when the task is late. Prioritises execution count over phase alignment. | Core |
+| **Sleep Release** | Compensated phase-aligned periodic sleep. | Uses the scheduler-start phase grid. If overrun prevents the next release, the missed release is skipped and the next phase is targeted. | Core |
+| **Task Event Register** | Private consumable bitwise occurrence set for one task. | 32-bit, no payload, task-local. Similar to a private array of binary signal tokens. | Core |
+| **Partition Memory** | Deterministic allocator for homogeneous fixed-size blocks. | Each control block is associated with one static pool. No heap fragmentation semantics. | Core |
+| **Semaphore** | Unsigned count of availability or occurrences. | Public signalling/waiting mechanism. In binary form it can model limited mutual exclusion, but it has no ownership. | Optional |
+| **Mutex Lock** | Exclusive ownership of shared state. | Explicit owner, recursive ownership bookkeeping, priority inheritance. Not a signalling primitive. | Optional |
+| **Sleep Queue** | Pure waiting relation. | Non-latching and predicate-free. A signal to an empty sleep queue is lost. Useful as a condition-queue building block. | Optional |
+| **Message Queue** | Preserved discrete message history up to queue capacity. | Ring buffered. Blocking/non-blocking send and receive. Can be owned by one task to form a Port. | Optional |
+| **Port** | Task-owned buffered message endpoint. | A Port is an owned Message Queue, not a separate kernel object. Only the owner receives. Sender-side blocking can apply simplified priority inheritance toward the owner. | Optional |
+| **Channel** | N:1 synchronous request/reply procedure call. | Server runs on behalf of the caller and adopts caller priority while a request is active. Request descriptors come from a bounded partition; payload layout is user-defined. | Optional |
+| **Rendezvous** | Unbuffered named message passing: send and wait until received. | Passes one non-NULL pointer by reference. No buffering and no reply path. Success means the receiver took the pointer, not that it processed it or answered. Sender timeout invalidates the message for the receiver. | Optional |
+| **MRM** | 1:N most-recent-state publication. | Asynchronous, non-blocking, latest-data oriented. Data integrity rule: N buffers = N receivers + 2. | Optional |
+| **Callouts** | Deferred time-triggered callback. | Runs in system task context. Intended for very short time-critical callbacks, not general application timers. | Optional |
 
+# Coordination Authority Rule
 
+A resource should have **one ownership and coordination authority**.
 
+Do not expose the same resource through both direct mutex-protected access and
+a Port, Channel, or Rendezvous server path. Mixing those authorities can create
+dependency cycles that priority inheritance cannot safely resolve.
 
----
+RK0 enforces this by rejecting ownership-transfer communication paths while the
+running task owns any mutex:
 
-### Partition Memory Allocator
+- Port send, receive, jam, overwrite-post, and reset return `RK_ERR_TASK_INVALID_ST`.
+- Channel call, accept, and done return `RK_ERR_TASK_INVALID_ST`.
+- Rendezvous send and receive return `RK_ERR_TASK_INVALID_ST`.
+
+This rule is stricter than a style guideline. It keeps ownership graphs
+unambiguous: a resource is either accessed directly under a mutex, or indirectly
+through a task-owned communication endpoint.
+
+# Partition Memory Allocator
 
 The partition allocator provides deterministic allocation of fixed-size blocks.
 
-Its semantics are not those of a general-purpose heap, but of a **bounded pool of homogeneous objects**.
+Its semantics are not those of a general-purpose heap, but of a **bounded pool
+of homogeneous objects**. It exists because, in constrained real-time systems,
+allocation cost and fragmentation behaviour matter.
 
-It exists because, in constrained real-time systems, allocation cost and fragmentation behaviour matter.
-
----
-
-### Sleep Timers
+# Sleep Timers
 
 RK0 keeps temporal semantics distinct.
 
-- `Sleep(delay)` expresses **relative delay**: every call suspends the task for the same amount.
+`kSleep`/`kSleepDelay(delay)` expresses **relative delay**: every call suspends
+the task for the requested amount from the current time. It does not compensate
+for work time, preemption, or previous lateness. It is therefore not suitable
+for periodic tasks.
 
-The two mechanisms below recompute sleep time based on the interval between the current and previous calls, compensating for drift. They serve different purposes.
+Two other mechanisms recompute sleep time from a reference and compensate for
+drift, but they serve different purposes:
 
-- `SleepUntil(anchor, period)`: `anchor` is a task-local reference. The delta between calls uses the last saved anchor to recompute the remaining time for the period. If no time remains (the task is late), the call returns immediately and execution continues. It prioritises run count over phase difference.
-- `SleepRelease(period)` expresses **phase-aligned periodic execution**. The reference is global across tasks and defined when the scheduler starts. If compensation cannot meet the periodic rate, that run is skipped and scheduled for the next multiple of `period`.
+- `kSleepUntil(anchor, period)`: the anchor is task-local. If no time remains
+  because the task is late, the call returns immediately and advances the
+  anchor. This prioritises execution count over absolute phase alignment.
+- `kSleepRelease(period)`: the reference is global and defined when the
+  scheduler starts. If compensation cannot meet the periodic rate, that release
+  is skipped and the next multiple of `period` is targeted. This prioritises
+  phase alignment over execution count.
 
----
+# Callouts
 
-### Callouts 
+Callouts are soft timers for **very lightweight** callbacks. They are not
+general-purpose application timers.
 
-Callouts are soft-timers intended for _very lightweight_ callbacks. They are not _general-purpose application timers_. 
+They run in a high-priority system task context, so they should not perform
+work that can create contention or long execution time. A good use is a short
+keep-alive or deadline-critical tickle. A bad use is a periodic service that
+handles data processing.
 
-
-It is intended for important but _very short periodic or single-shot activities_. They will be dispatched at a high priority system task, so they should never create contention. An usage example for callouts would be a soft keep-alive mechanisms: too important to miss, yet too short to justify a dedicated periodic task. A wrong usage would be a periodic service that handles data.
-
-
----
-
-### Semaphore
+# Semaphore
 
 A Semaphore expresses **availability**.
 
-In binary form, it may represent a non-cumulative occurrence or one-bit availability. In counting form, it expresses cumulative availability.
+In binary form, it may represent a non-cumulative occurrence or one-bit
+availability. In counting form, it expresses cumulative availability.
 
-Its semantics remain signal-like: what matters is occurrence/count, not transferred content.
+Its semantics remain signal-like: what matters is occurrence/count, not
+transferred content and not ownership.
 
----
-### Task Event Register 
+# Task Event Register
 
-A Task Event Register is a word-sized **private, bitwise, consumable set of signal tokens** (or 'event flags').
+A Task Event Register is a word-sized **private, bitwise, consumable set of
+signal tokens**.
 
 It represents an occurrence under strict semantics:
 
@@ -85,107 +108,142 @@ It represents an occurrence under strict semantics:
 - consumable on reception
 - bitwise composition of occurrences
 
-In practice, it behaves like a **private array of binary semaphores**.
+In practice, it behaves like a **private array of binary semaphores**. Task
+Events are deliberately restricted so they are not treated as general-purpose
+shared variables.
 
-Task Events are deliberately restricted to prevent them from being treated as general-purpose variables.
+# Sleep Queue
 
+A Sleep Queue is used when a task transitions directly into a waiting relation
+associated with that queue. Another task is responsible for signalling or
+broadcasting to it. Because a Sleep Queue does not retain occurrences, a signal
+sent to an empty queue is lost.
 
----
+Unlike a semaphore, the semantics are not "check whether an event has
+happened." They are:
 
-### Sleep Queue
+> from now on, wait until this queue is signalled.
 
+Because it carries no predicate, using it alone is limited unless lost signals
+are acceptable or structurally impossible.
 
-A Sleep Queue is used when a task transitions directly into a waiting relation associated with that queue, which in turn is associated with an _event_ in its broad sense. A suitable name for this primitive would be _Condition Queue_ (so it is not confused with a full Condition Variable primitive).
-Another task is responsible for signalling or broadcasting to it. Because a Sleep Queue does not retain occurrences, a signal sent to an empty queue is lost.
+It becomes useful when composed with Mutexes so predicates over shared state can
+be protected, evaluated, and waited on correctly. That composition yields the
+condition-variable/monitor model. RK0 exposes the smaller Sleep Queue primitive
+so signalling discipline and required atomicity can remain application-specific.
 
-Unlike a semaphore, the semantics are not “check whether an event has happened.” They are:
+# Mutex Lock
 
->from now on, wait until this queue is signalled.
+A Mutex expresses **exclusive ownership** of shared state. A mutex is not a
+signalling primitive.
 
-Because it carries no predicate, using it alone is limited, unless lost signals are not a problem or guaranteed not to happen. 
+A Mutex has an owner, and that ownership relation matters structurally. Mutexes
+in RK0 implement priority inheritance, including transitive propagation across
+blocked owner chains when the priority-inheritance protocol is enabled.
 
-It's powerful when composed with Mutexes so that predicates over shared state can be protected, evaluated, and waited upon correctly. This yields the _Condition-Variable Model_, that is, a Monitor-like coordination mechanism.
+# Message Queue
 
-Condition Variables are not exposed as a single heavy primitive by default because the associated policy is better if left application-specific. 
-Exposing the crude Sleep Queue, leaving signalling discipline and required atomicity under application control, is consistent with RK0’s general approach: enough semantics are given upfront to make coordination meaningful.
+A Message Queue expresses **preserved discrete message history** up to queue
+capacity.
 
-(There are helpers using `SchLock/SchUnlock()` and a _Mesa semantics_).
-
----
-
-### Mutex Lock
-
-A Mutex expresses **exclusive ownership** of shared state. A mutex is not a signalling primitive.
-
-A Mutex has an owner, and that ownership relation matters structurally. Mutexes in RK0 implement fully transitive priority inversion protocol. [Here a demonstration of edge cases](https://kernel0.org/2026/01/12/transitive-priority-inheritance-on-mutexes/). This is a remarkable feature, as mainstream kernels often fall short on this.
-
----
-
-### Message Queue
-
-A Message Queue expresses **preserved discrete message history** up to queue capacity when the producer uses blocking semantics.
-
-If the producer occasionally outruns the consumer, a message queue amortises bursts or consumer lateness without missing data. A faster consumer, on the other hand, will eventually block on an empty queue; it does not drop messages. Drops occur when the producer outruns the consumer and uses non-blocking sends.
-
-In practice, buffering gives time-data correlation only within the queue capacity. Over long runs, effective throughput is bounded by the slowest stage, so either the producer blocks on a full queue or the system accepts that _some_ data will be missed.
-
-Rule of thumb: long-term throughput equals the slowest stage; buffers only absorb short-term mismatch and jitter.
+If a producer occasionally outruns a consumer, a message queue amortises short
+bursts or consumer lateness without losing data when the producer uses blocking
+send semantics. A faster consumer eventually blocks on an empty queue. Drops
+only occur when the producer outruns the consumer and uses non-blocking sends or
+overwrite-style posting.
 
 Its semantics are:
 
 - individual messages are preserved
 - ordering matters
 - the receiver consumes discrete transferred units
-- it is public and can be used as an N:N buffered communication object (hardly needed; more often than not, a bad idea)
+- long-term throughput is bounded by the slowest stage
 
+Buffering gives short-term tolerance to mismatch and jitter. It does not create
+long-term throughput above the slowest stage.
 
-#### Port
+## Port
 
-Binding a message queue to an owner Task, makes a Message Queue a Port. It is not another kernel object. Aware of an ownership, the message queue API will enforce:
+Binding a Message Queue to an owner task makes it a **Port**. It is not another
+kernel object.
 
-- Only the owner task can _receive_ from that queue 
-- Mutex-like priority inheritance applies -- a task cannot own more than a single PORT, so the protocol is heavily simplified (no transitive closure).
+The owned Message Queue API enforces:
 
-This is the idiomatic 
-resource management on _pure_ message-passing systems.
+- only the owner task can receive from that queue
+- Port operations are rejected while the running task owns any mutex
+- blocking send-side dependency can apply simplified priority inheritance
+  toward the owner
 
-If just willing to guarantee a single receiver to a task, no priority inversion handling as a side effect, a simple wrapper on the application is enough.
+This is the idiomatic resource-management shape in pure message-passing
+systems: the server task owns the resource, and clients interact through the
+task-owned endpoint.
 
+If the only requirement is to guarantee a single receiver without ownership
+semantics or priority-inversion handling, an application-level wrapper around a
+plain Message Queue is often enough.
 
----
+# Channel
 
-### Call Channel
+A Channel expresses **synchronous procedure calls** with a single server task.
 
-A Call Channel expresses **synchronous procedure calls** with a single server task. It is another kernel object, apart from message queues. 
-
+It is a separate kernel object from Message Queues and Ports. A client allocates
+a request descriptor from a bounded partition, points it at application-defined
+request/response payload, queues the descriptor to the Channel, and blocks until
+the server completes it with `kChannelDone()`.
 
 Its semantics are:
 
-- requests are sent by **pointer** to a request envelope (from a bounded pool)
+- request descriptors are queued by pointer
 - many clients may be pending on the same server
-- a client blocks until the server completes and calls `kChannelDone()`
-- while the server executes on behalf of a client, server priority is adjusted accordingly to the client's priority
+- one request can be active on the server at a time
+- the client blocks until `kChannelDone()` or timeout
+- while the server executes on behalf of a client, server priority is adjusted
+  to the client's effective priority
+- descriptor reclamation occurs before the caller is made READY on completion
 
-Channels carry request pointers only; payload layout is user-defined.
+Channels are the correct RK0 primitive when the caller needs request/reply
+semantics. They are not the same as Rendezvous.
 
----
+# Rendezvous
 
-### MRM (Most-Recent Message)
+A Rendezvous expresses **unbuffered named message passing**.
 
-MRM expresses **latest-state publication** on a 1:N, never-blocking communication channel.
+The sender passes one non-NULL pointer by reference and blocks until the
+receiver takes that pointer. There is no queue of messages and no reply path.
+Success means only that the receiver has received the pointer; it does not mean
+the receiver has parsed the request, completed work, or produced an answer.
 
-It preserves data integrity, relevance and execution rate of sender and the receivers. 
+Its semantics are:
 
+- one receiving task owns the Rendezvous endpoint
+- send means send-and-wait-until-received
+- receive means take the currently offered pointer or wait for one
+- no payload is copied by the kernel
+- a successful send has no response value beyond delivery status
+- if sender timeout occurs first, the message is invalid for the receiver
+- Rendezvous operations are rejected while the running task owns any mutex
+
+Use Rendezvous when delivery acknowledgement is enough. Use Channel when the
+caller needs a reply. Use a Port or Message Queue when buffering is part of the
+semantics.
+
+# MRM (Most-Recent Message)
+
+MRM expresses **latest-state publication** on a 1:N never-blocking
+communication object.
+
+It preserves data integrity, relevance, and independent execution rates for the
+sender and receivers.
 
 MRM is appropriate when:
 
+- readers should observe the most recent valid state
+- stale data is harmful because it no longer represents the environment
+  stimulus the system should react to
+- preserving every intermediate sample is less important than always consuming
+  the freshest complete sample
 
-- readers should observe the most recent valid state 
-- stale data is actually harmful, as it will use information that no longer represents the environment stimuli we should react to
+MRM therefore differs sharply from Message Queue semantics. It is particularly
+suitable for cascaded control loops.
 
-MRM therefore differs sharply from Message Queue semantics.
-It is particularly suitable for (cascaded) servo-control loops.
-
-(_This mechanism was originally coined as CABs (D. Clark, HIC, 1989)._)
-
----
+This mechanism was originally described as CABs: Clark, D., HIC, 1989.

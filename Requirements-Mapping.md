@@ -27,8 +27,6 @@ Current through RK0 `0.42.0`.
     - [Requirements](#requirements-7)
   - [Channel](#channel)
     - [Requirements](#requirements-8)
-  - [Port (legacy RPC requirements)](#port-legacy-rpc-requirements)
-    - [Requirements](#requirements-9)
   - [Task Event](#task-event)
     - [Requirements](#requirements-10)
   - [Sleep Queue](#sleep-queue)

@@ -243,9 +243,10 @@ TYPE  NAME     OWNER    BUF/CAP SEND RECV REQ ACTIVE
 
 This includes message queues, synchronous rendezvous objects, and channels.
 A rendezvous object is unbuffered message passing: a sender waits until the
-owner task receives the pointer. It has no queued message backlog and no reply
-operation. If a sender times out, the pending message is invalidated and the
-receiver cannot consume the stale pointer later.
+owner task copies the fixed-size payload into receiver-owned storage. It has no
+queued message backlog and no reply operation. If a sender times out, the
+pending message is invalidated and the receiver cannot consume the stale
+payload later.
 
 - `OWNER`: owner/server task for Port, Rendezvous, or Channel objects.
 - `BUF/CAP`: current buffered messages over capacity, where applicable.
@@ -465,7 +466,7 @@ hist task/<pid>
 
 to inspect the retained old/new transitions. For a low-priority Rendezvous
 owner, a typical pair is a boost to the sender priority followed by restoration
-to nominal priority after the handoff.
+to nominal priority after the receiver-side copy.
 
 ### A task is waiting for events
 

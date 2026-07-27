@@ -3,7 +3,7 @@
 
 This page records requirements currently exercised by the Unity and QEMU test harnesses, plus explicitly marked requirements whose contracts were added after the architectural conformance review and still need dedicated private-harness coverage. Requirement IDs come from QEMU `UT_CASE` tags where the harness provides them. Host-side Unity tests are treated as parity coverage for matching test names.
 
-Current through RK0 `0.41.1`.
+Current through RK0 `0.42.0`.
 
 
 ## Functional Module
@@ -294,12 +294,12 @@ Current RK0 Port semantics are the owned-message-queue behaviour captured under 
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| RDVZ_RQ_01 | `kRendezvousInit` shall bind a single owner and initialise empty rendezvous state. | `test_kRendezvousInit_binds_single_owner` |
-| RDVZ_RQ_02 | `kRendezvousInit` shall validate null/uninitialised inputs and reject double ownership/initialisation. | `test_kRendezvousInit_validates_inputs_and_ownership` |
+| RDVZ_RQ_01 | `kRendezvousInit` shall bind a single owner, configure one fixed message size, and initialise empty rendezvous state. | `test_kRendezvousInit_binds_single_owner_and_size` |
+| RDVZ_RQ_02 | `kRendezvousInit` shall validate null/uninitialised inputs, zero message size, and reject double ownership/initialisation. | `test_kRendezvousInit_validates_inputs_size_and_ownership` |
 | RDVZ_RQ_03 | `kRendezvousRecv` shall be owner-only, and an empty no-wait receive shall return buffer-empty. | `test_kRendezvousRecv_is_owner_only_and_empty_nowait` |
 | RDVZ_RQ_04 | `kRendezvousSend` with no waiting receiver and `RK_NO_WAIT` shall not buffer the message. | `test_kRendezvousSend_nowait_without_receiver_does_not_buffer` |
-| RDVZ_RQ_05 | `kRendezvousSend` shall pass the pointer directly to a receiver that is already waiting. | `test_kRendezvousSend_directly_hands_pointer_to_waiting_receiver` |
-| RDVZ_RQ_06 | `kRendezvousRecv` shall consume the occupied slot and release the blocked sender. | `test_kRendezvousRecv_consumes_slot_and_releases_sender` |
+| RDVZ_RQ_05 | `kRendezvousSend` shall copy the endpoint fixed-size payload directly into a receiver that is already waiting. | `test_kRendezvousSend_directly_copies_to_waiting_receiver` |
+| RDVZ_RQ_06 | `kRendezvousRecv` shall copy the occupied slot payload and release the blocked sender. | `test_kRendezvousRecv_copies_slot_and_releases_sender` |
 | RDVZ_RQ_07 | `kRendezvousRecv` shall promote the next waiting sender after consuming the current slot. | `test_kRendezvousRecv_promotes_next_waiting_sender` |
 | RDVZ_RQ_08 | Sender-side timeout shall invalidate the timed-out message for the receiver. | `test_kRendezvousTimeoutSend_invalidates_timed_out_message` |
 | RDVZ_RQ_09 | Rendezvous APIs shall reject invalid arguments and invalid timeout values. | `test_kRendezvous_api_rejects_invalid_args_and_timeout` |

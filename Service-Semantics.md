@@ -25,7 +25,7 @@ The purpose is not to restate the API. It is to answer:
 | **Message Queue** | Preserved discrete message history up to queue capacity. | Ring buffered. Blocking/non-blocking send and receive. Can be owned by one task to form a Port. | Optional |
 | **Port** | Task-owned buffered message endpoint. | A Port is an owned Message Queue, not a separate kernel object. Only the owner receives. Sender-side blocking can apply simplified priority inheritance toward the owner. | Optional |
 | **Channel** | N:1 synchronous request/reply procedure call. | Server runs on behalf of the caller and adopts caller priority while a request is active. Request descriptors come from a bounded partition; payload layout is user-defined. | Optional |
-| **Rendezvous** | Unbuffered named message passing: send and wait until received. | Passes one non-NULL pointer by reference. No buffering and no reply path. Success means the receiver took the pointer, not that it processed it or answered. Sender timeout invalidates the message for the receiver. | Optional |
+| **Rendezvous** | Unbuffered named message passing: send and wait until copied. | The endpoint has one fixed payload size. A sender passes one non-NULL source buffer and blocks until the receiver copies that payload into receiver-owned storage. No buffering and no reply path. Sender timeout invalidates the message for the receiver. | Optional |
 | **MRM** | 1:N most-recent-state publication. | Asynchronous, non-blocking, latest-data oriented. Data integrity rule: N buffers = N receivers + 2. | Optional |
 | **Callouts** | Deferred time-triggered callback. | Runs in system task context. Intended for very short time-critical callbacks, not general application timers. | Optional |
 
@@ -208,17 +208,20 @@ semantics. They are not the same as Rendezvous.
 
 A Rendezvous expresses **unbuffered named message passing**.
 
-The sender passes one non-NULL pointer by reference and blocks until the
-receiver takes that pointer. There is no queue of messages and no reply path.
-Success means only that the receiver has received the pointer; it does not mean
-the receiver has parsed the request, completed work, or produced an answer.
+The endpoint defines one fixed payload size at initialisation. The sender
+passes one non-NULL source buffer and blocks until the receiver copies that
+fixed-size payload into receiver-owned storage. There is no queue of messages
+and no reply path. Success means only that the receiver copied the payload; it
+does not mean the receiver has parsed the request, completed work, or produced
+an answer.
 
 Its semantics are:
 
 - one receiving task owns the Rendezvous endpoint
-- send means send-and-wait-until-received
-- receive means take the currently offered pointer or wait for one
-- no payload is copied by the kernel
+- the endpoint has one fixed payload size
+- send means send-and-wait-until-copied
+- receive means copy the currently offered payload or wait for one
+- the kernel copies the fixed-size payload into receiver-owned storage
 - a successful send has no response value beyond delivery status
 - if sender timeout occurs first, the message is invalid for the receiver
 - Rendezvous operations are rejected while the running task owns any mutex

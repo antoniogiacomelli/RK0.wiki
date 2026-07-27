@@ -1,7 +1,4 @@
-<!--
-Copy this file and the accompanying images/ directory into the RK0 Wiki repository.
-The code sketches target RK0 v0.19.2 and the public API in core/inc/kapi.h.
--->
+ 
 
 # RK0 Design Patterns
 
@@ -12,7 +9,7 @@ This page collects recurring coordination patterns already used in the RK0 docbo
 
 | Pattern | Use it when | Main retained relation |
 |---|---|---|
-| Mailbox with binary semaphores | One item must be handed over with blocking rendezvous | One shared cell plus `room` and `data` availability |
+ 
 | Mail queue | Payloads are larger or variable, but allocation and queue copying must remain bounded | Fixed-size pool blocks; queue contains pointers only |
 | Message queue send callback | One task consumes several queues and needs a compact selection mechanism | Queues retain payloads; event bits retain queue activity |
 | Port as resource management | A single task owns a resource and accepts bounded queued work | Owned queue, backpressure, and owner priority inheritance |
@@ -21,99 +18,8 @@ This page collects recurring coordination patterns already used in the RK0 docbo
 
 ---
 
-## 1. Mailbox with Binary Semaphores
 
-<p align="center">
-  <img src="images/mailbox-binary-semaphores.png" alt="Mailbox implemented with two binary semaphores" width="100%">
-</p>
-
-A mailbox is a single shared message cell controlled by two binary semaphores:
-
-- `room` starts at `1`: a sender may fill the cell;
-- `data` starts at `0`: no receiver may consume yet;
-- sending consumes `room`, writes the cell, then posts `data`;
-- receiving consumes `data`, reads the cell, then posts `room`.
-
-The semaphores retain availability, while the shared cell retains the payload. There is no history beyond the current item. If several tasks wait, the highest-priority waiter is selected first.
-
-<details>
-<summary><strong>Minimal RK0 sketch</strong></summary>
-
-```c
-#include <kapi.h>
-
-typedef struct
-{
-    RK_SEMAPHORE room;
-    RK_SEMAPHORE data;
-    ULONG cell;
-} MAILBOX;
-
-static RK_ERR MailboxInit(MAILBOX *const mailboxPtr)
-{
-    if (mailboxPtr == NULL)
-    {
-        return RK_ERR_OBJ_NULL;
-    }
-
-    RK_ERR err = kSemaBinInit(&mailboxPtr->room, 1U); /* EMPTY */
-    if (err != RK_ERR_SUCCESS)
-    {
-        return err;
-    }
-
-    return kSemaBinInit(&mailboxPtr->data, 0U);
-}
-
-static RK_ERR MailboxSend(MAILBOX *const mailboxPtr,
-                          ULONG const value,
-                          RK_TICK const timeout)
-{
-    if (mailboxPtr == NULL)
-    {
-        return RK_ERR_OBJ_NULL;
-    }
-
-    RK_ERR err = kSemaphorePend(&mailboxPtr->room, timeout);
-    if (err != RK_ERR_SUCCESS)
-    {
-        return err;
-    }
-
-    mailboxPtr->cell = value;
-    return kSemaphorePost(&mailboxPtr->data); /* mailbox becomes FULL */
-}
-
-static RK_ERR MailboxReceive(MAILBOX *const mailboxPtr,
-                             ULONG *const valuePtr,
-                             RK_TICK const timeout)
-{
-    if ((mailboxPtr == NULL) || (valuePtr == NULL))
-    {
-        return RK_ERR_OBJ_NULL;
-    }
-
-    RK_ERR err = kSemaphorePend(&mailboxPtr->data, timeout);
-    if (err != RK_ERR_SUCCESS)
-    {
-        return err;
-    }
-
-    *valuePtr = mailboxPtr->cell;
-    return kSemaphorePost(&mailboxPtr->room); /* mailbox becomes EMPTY */
-}
-```
-
-</details>
-
-**Use this pattern when:** the application explicitly wants a shared-memory rendezvous around one cell.  
-**Do not confuse it with:** a mutex. Binary semaphores retain availability, not ownership or priority inheritance.
-
-Docbook: §9.1.2.1, *Usage example: Mailbox*.
-
----
-
-## 2. Mail Queue — Pass by Reference
+##  Mail Queue — Pass by Reference
 
 <p align="center">
   <img src="images/mail-queue-pass-by-reference.png" alt="Mail queue using a memory partition and a one-word pointer queue" width="100%">
@@ -213,7 +119,7 @@ Docbook: §9.8.6.1, *Mail Queue pattern*.
 
 ---
 
-## 3. Message Queue Send Callback — Queue Select
+##  Message Queue Send Callback — Queue Select
 
 <p align="center">
   <img src="images/message-queue-send-callback.png" alt="Message queue send callbacks selecting queues through task event flags" width="100%">

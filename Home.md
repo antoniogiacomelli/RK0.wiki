@@ -31,7 +31,7 @@ The Execution Image is a _single-process_. Roughly speaking, we enable concurren
 RK0 design has a clear real-time model, summarised in the diagram below. Further details are available in the links above and the [Service Semantics](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics) wiki.
 The main characteristic of the real-time model in RK0 can be summarised as: _there is always a known reason for execution progress_. This is the _“0 surprises”_ guideline. This model is not a minor detail; it underpins every design decision.
 
-![RK0 Real-Time Model](https://kernel0org.wordpress.com/wp-content/uploads/2026/06/rk0_rt_model.png) 
+![RK0 Real-Time Model](https://antoniogiacomelli.com/wp-content/uploads/2026/07/rtmodel.jpg) 
 
 #### 3. Memory Model: Memory is mapped to the physical memory:
 

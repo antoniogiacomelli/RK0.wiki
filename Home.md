@@ -39,7 +39,7 @@ We are talking about CPUs in the range of 8-256 KiB of RAM. Application-specific
 
 #### 4. Programming with RK0: 
 
-Shared-state and message-passing are supported. You can stick to one or use both, as demonstrated on the [application example](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
+Shared-state and message-passing are supported. In theory, you could use both, but that would be counterintuitive, as they are different ways of thinking of an application design and would probably just complicate things, mainly when ownership is a matter. The application.c in the repo has many examples.
 
 ***
 

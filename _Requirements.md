@@ -152,7 +152,7 @@ Sources: `tests/qemu/apps/ut_kscheduler.c`, `tests/Unity/test_kscheduler.c`, `te
 | SCH_RQ_14 | `kTaskSpawn` shall allocate a dynamic stack block and release it when the spawned task terminates. | `test_kTaskSpawn_allocates_and_releases_dynamic_stack_block`, `test_kTaskSpawn_allocates_stack_block_and_terminate_releases_it` |
 | SCH_RQ_15 | `kTaskSpawn` shall report pool exhaustion when the dynamic stack partition has no free block. | `test_kTaskSpawn_returns_pool_empty_when_dynamic_pool_is_exhausted`, `test_kTaskSpawn_returns_pool_empty_when_stack_partition_is_exhausted` |
 | SCH_RQ_16 | `kPendCtxSwtch` shall switch immediately for a non-running task and preserve scheduler lock ownership/depth for the dispatched task. | `test_kPendCtxSwtch_switches_non_running_task_and_preserves_lock_depth`, `test_kPendCtxSwtch_switches_immediately_for_non_running_task_and_preserves_lock_ownership` |
-| SCH_RQ_17 | `kSleepDelay` shall block the current task and dispatch the highest-priority ready task. | `test_kSleepDelay_switches_to_highest_ready_task` |
+| SCH_RQ_17 | A task that blocks itself while holding `kSchLock` shall dispatch another ready task, preserve its owned scheduler-lock depth while blocked, and restore that depth when it resumes. | `test_self_block_inside_kSchLock_dispatches_peer_and_restores_lock_on_resume` |
 | SCH_RQ_18 | When scheduler unlock readies multiple higher-priority tasks, dispatch shall select the highest-priority task before lower-priority ready tasks. | `qemu_sched_preempt_unlock.c` |
 | SCH_RQ_19 | `kTaskSpawn` shall reject an uninitialized dynamic stack partition. | `test_kTaskSpawn_rejects_uninitialised_stack_partition` |
 
@@ -270,7 +270,7 @@ Source: `tests/qemu/apps/ut_ksleepq.c`.
 | SLPQ_RQ_05 | `kSleepQueueWake` shall wake up to the requested number of waiters and report remaining waiters. | `test_kSleepQueueWake_wakes_up_to_n_and_reports_remaining` |
 | SLPQ_RQ_06 | `kSleepQueueWake` with a zero count shall flush all waiters. | `test_kSleepQueueWake_zero_flushes_all_waiters` |
 | SLPQ_RQ_07 | `kSleepQueueWake` from ISR context shall defer wake processing and require a null unreleased-pointer output. | `test_kSleepQueueWake_from_isr_defers_and_requires_null_unreleased_ptr` |
-| SLPQ_RQ_08 | Sleep queue suspend and ready operations shall move tasks between suspended/pending and ready states. | `test_kSleepQueueSuspend_and_ready_move_task_between_states` |
+| SLPQ_RQ_08 | `kSleepQueueBlockReadyTask` and `kSleepQueueReady` shall move READY tasks between blocked-on-queue and ready states. | `test_kSleepQueueBlockReadyTask_and_ready_move_task_between_states` |
 | SLPQ_RQ_09 | `kSleepQueueQuery` shall report the number of waiting tasks. | `test_kSleepQueueQuery_reports_waiting_count` |
 
 

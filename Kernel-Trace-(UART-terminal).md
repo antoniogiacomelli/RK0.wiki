@@ -149,11 +149,9 @@ Name objects after their kernel initialisation call succeeds:
 kTraceNameObject(&traceSema, "TrSema");
 kTraceNameObject(&traceMutex, "TrMutex");
 kTraceNameObject(&traceQ, "TrQueue");
-kTraceNameObject(&traceRendezvous, "TrRdvz");
 kTraceNameObject(&traceTimer, "TrTimer");
 kTraceNameObject(&traceMem, "TrMem");
 kTraceNameObject(&traceMrm, "TrMrm");
-kTraceNameObject(&traceChannel, "TrChan");
 ```
 
 Unnamed objects are printed with a fallback type name such as `mem`, `sema`, or
@@ -170,6 +168,7 @@ Prints the supported commands:
 top
 list kobjects
 list kmesg
+list kipc
 list ksema
 list kmem
 list ksleepq
@@ -178,6 +177,7 @@ list ktimers
 list ktimerq
 hist [object-name|task/name|task/pid]
 history [object-name|task/name|task/pid]
+dump [frames]
 help
 ```
 
@@ -188,7 +188,7 @@ help
 Lists tasks and scheduling-related state:
 
 ```text
-PID NAME     ST     PRIO NOM RUNS  PCHG CPU% TICKS OWNMTX STACK     EVCUR    EVREQ    EVOP
+PID NAME     ST     PRIO NOM RUNS  PCHG CPU% TICKS OWNMTX STACK     FIRST    LAST     LOWSP    EVCUR    EVREQ    EVOP
 ```
 
 Fields:
@@ -204,6 +204,9 @@ Fields:
 - `TICKS`: trace accounting ticks charged to the task.
 - `OWNMTX`: number of mutexes owned by the task.
 - `STACK`: free/total stack words.
+- `FIRST`: first address in the task stack buffer.
+- `LAST`: last address in the task stack buffer.
+- `LOWSP`: lowest stack address reached, derived from the stack paint pattern.
 - `EVCUR`: current task event register.
 - `EVREQ`: requested event mask while waiting for events.
 - `EVOP`: event wait mode, usually `ANY`, `ALL`, or `-`.
@@ -225,8 +228,8 @@ TYPE  NAME     EVENTS LASTOP
 
 Fields:
 
-- `TYPE`: object type, for example `mem`, `sema`, `mutex`, `mesgq`, `rdvz`,
-  `timer`, `mrm`, `chan`, or `sleepq`.
+- `TYPE`: object type, for example `mem`, `sema`, `mutex`, `mesgq`,
+  `timer`, `mrm`, or `sleepq`.
 - `NAME`: object name or fallback type name.
 - `EVENTS`: number of retained history records for the object.
 - `LASTOP`: most recent recorded operation.
@@ -235,26 +238,50 @@ Use this command first when deciding which object to inspect with `hist`.
 
 ### `list kmesg`
 
-Lists message-passing objects:
+Lists registered message queues:
 
 ```text
 TYPE  NAME     OWNER    BUF/CAP SEND RECV REQ ACTIVE
 ```
 
-This includes message queues, synchronous rendezvous objects, and channels.
-A rendezvous object is unbuffered message passing: a sender waits until the
-owner task copies the fixed-size payload into receiver-owned storage. It has no
-queued message backlog and no reply operation. If a sender times out, the
-pending message is invalidated and the receiver cannot consume the stale
-payload later.
+This includes message queues only. Channel and Rendezvous have no traceable
+kernel object; use `list kipc` for their task-backed state.
 
-- `OWNER`: owner/server task for Port, Rendezvous, or Channel objects.
-- `BUF/CAP`: current buffered messages over capacity, where applicable.
-  For `rdvz`, this is either `0/1` or `1/1` for the single receive slot.
+- `OWNER`: owner task for Port-style owned queues.
+- `BUF/CAP`: current buffered messages over capacity.
 - `SEND`: blocked senders.
 - `RECV`: blocked receivers.
 - `REQ`: blocked requesters, where applicable.
 - `ACTIVE`: object-specific active state.
+
+### `list kipc`
+
+Lists task-backed IPC state for Channel and Rendezvous:
+
+```text
+PID TASK     ST     IPC       SERVER   SVEF SVNOM PEER     TPR TNOM STATE    BYTES CALLQ ACCQ SENDQ ACT
+```
+
+Fields:
+
+- `IPC`: `chan-call`, `chan-srv`, `rdvz-send`, or `rdvz-recv`.
+- `SERVER`: Channel server task or Rendezvous receiver task.
+- `SVEF`: server effective priority at the time of the snapshot.
+- `SVNOM`: server nominal priority.
+- `PEER`: active or next waiting caller/sender, where applicable.
+- `TPR`: row task effective priority.
+- `TNOM`: row task nominal priority.
+- `STATE`: IPC-specific state such as `queued`, `active`, `accept`,
+  `pending`, `recvwait`, or `idle`.
+- `BYTES`: request or Rendezvous payload size in bytes.
+- `CALLQ`: queued Channel callers for the server.
+- `ACCQ`: server tasks blocked in Channel accept.
+- `SENDQ`: queued Rendezvous senders for the receiver.
+- `ACT`: active call or pending Rendezvous sender flag.
+
+Use `list kipc` when checking whether Channel priority adoption is active. For
+a Channel server row, `SVEF` is the server's current effective priority and
+`SVNOM` is the priority it will restore to after `kChannelDone()`.
 
 Port, Channel, and Rendezvous operations enforce the single-authority rule:
 a task that owns a mutex cannot enter those ownership-transfer paths. `top`
@@ -400,8 +427,12 @@ Common operations include:
 
 ```text
 init name query alloc free send recv jam post pend block wake timeout reset
-lock unlock call accept done reserve publish get unget cancel reload expire
+sendblk recvblk jamblk pendblk lockblk wait waitblk lock unlock call accept
+done reserve publish get unget cancel reload expire
 ```
+
+Operations ending in `blk` mean the named operation suspended the running task,
+for example `recvblk` means a receive operation blocked waiting for data.
 
 `VAL` depends on the object and operation. Examples:
 
@@ -438,8 +469,8 @@ Fields:
 - `NOM`: task nominal priority.
 
 This view explains the `PCHG` count shown by `top`. It is especially useful
-when checking priority inheritance caused by mutexes, Ports, Channels, or
-Rendezvous objects.
+when checking priority inheritance caused by mutexes and priority adoption
+caused by Ports, Channels, or Rendezvous paths.
 
 ## Interpreting Common Output
 

@@ -24,8 +24,8 @@ The purpose is not to restate the API. It is to answer:
 | **Sleep Queue** | Pure waiting relation. | Non-latching and predicate-free. A signal to an empty sleep queue is lost. Useful as a condition-queue building block. | Optional |
 | **Message Queue** | Preserved discrete message history up to queue capacity. | Ring buffered. Blocking/non-blocking send and receive. Can be owned by one task to form a Port. | Optional |
 | **Port** | Task-owned buffered message endpoint. | A Port is an owned Message Queue, not a separate kernel object. Only the owner receives. Sender-side blocking can apply simplified priority inheritance toward the owner. | Optional |
-| **Channel** | N:1 synchronous request/reply procedure call. | Server runs on behalf of the caller and adopts caller priority while a request is active. Request descriptors come from a bounded partition; payload layout is user-defined. | Optional |
-| **Rendezvous** | Unbuffered named message passing: send and wait until copied. | The endpoint has one fixed payload size. A sender passes one non-NULL source buffer and blocks until the receiver copies that payload into receiver-owned storage. No buffering and no reply path. Sender timeout invalidates the message for the receiver. | Optional |
+| **Channel** | N:1 synchronous request/reply procedure call. | The server task owns an implicit endpoint. Blocked caller TCBs carry request metadata; accepted calls use stack-local `RK_CALL_DATA`. The server adopts caller priority while a request is active. | Optional |
+| **Rendezvous** | Unbuffered task-to-task message passing: send and wait until copied. | The receiver task owns an implicit endpoint with one fixed word-multiple payload size. A sender passes one non-NULL source buffer and blocks until the receiver copies that payload into receiver-owned storage. No buffering and no reply path. Sender timeout invalidates the message for the receiver. | Optional |
 | **MRM** | 1:N most-recent-state publication. | Asynchronous, non-blocking, latest-data oriented. Data integrity rule: N buffers = N receivers + 2. | Optional |
 | **Callouts** | Deferred time-triggered callback. | Runs in system task context. Intended for very short time-critical callbacks, not general application timers. | Optional |
 
@@ -184,31 +184,36 @@ plain Message Queue is often enough.
 
 # Channel
 
-A Channel expresses **synchronous procedure calls** with a single server task.
+A Channel expresses **synchronous procedure calls** to a single server task.
 
-It is a separate kernel object from Message Queues and Ports. A client allocates
-a request descriptor from a bounded partition, points it at application-defined
-request/response payload, queues the descriptor to the Channel, and blocks until
-the server completes it with `kChannelDone()`.
+There is no `RK_CHANNEL` object. The server task owns an implicit accept
+endpoint, and a caller blocks with request metadata stored in its own TCB. On
+accept, the server receives stack-local `RK_CALL_DATA` that names the caller and
+the application-defined request/response payload pointers.
 
 Its semantics are:
 
-- request descriptors are queued by pointer
+- clients call a server task handle directly
 - many clients may be pending on the same server
 - one request can be active on the server at a time
 - the client blocks until `kChannelDone()` or timeout
 - while the server executes on behalf of a client, server priority is adjusted
   to the client's effective priority
-- descriptor reclamation occurs before the caller is made READY on completion
+- a queued timeout clears the caller's Channel metadata and removes it from the
+  server queue
+- an active timeout abandons the request; the server still calls
+  `kChannelDone()` to clear the active call, but stale payload metadata is not
+  delivered
 
 Channels are the correct RK0 primitive when the caller needs request/reply
 semantics. They are not the same as Rendezvous.
 
 # Rendezvous
 
-A Rendezvous expresses **unbuffered named message passing**.
+A Rendezvous expresses **unbuffered task-to-task message passing**.
 
-The endpoint defines one fixed payload size at initialisation. The sender
+The receiver task owns an implicit endpoint configured with one fixed payload
+size. The size must be non-zero and a multiple of one RK0 word. The sender
 passes one non-NULL source buffer and blocks until the receiver copies that
 fixed-size payload into receiver-owned storage. There is no queue of messages
 and no reply path. Success means only that the receiver copied the payload; it
@@ -217,8 +222,8 @@ an answer.
 
 Its semantics are:
 
-- one receiving task owns the Rendezvous endpoint
-- the endpoint has one fixed payload size
+- one receiving task owns the implicit Rendezvous endpoint
+- the endpoint has one fixed word-multiple payload size
 - send means send-and-wait-until-copied
 - receive means copy the currently offered payload or wait for one
 - the kernel copies the fixed-size payload into receiver-owned storage

@@ -2,7 +2,7 @@
 
 This page records requirements currently exercised by the Unity and QEMU test harnesses. Requirement IDs come from QEMU `UT_CASE` tags where the harness provides them. Host-side Unity tests are treated as parity coverage for matching test names.
 
-The active QEMU unit-test runner is `tests/qemu/scripts/qemu/run_unit_tests.sh`, invoked through `Makefile.ut`. Its active module list is: `kversion`, `kmem`, `kmrm`, `ksema`, `kmutex`, `kscheduler`, `kmesgq`, `kport`, `ktaskevents`, `ksleepq`, and `ktimer`.
+The active QEMU unit-test runner is `tests/qemu/scripts/qemu/run_unit_tests.sh`, invoked through `Makefile.ut`. Its active module list is: `kversion`, `kmem`, `kmrm`, `ksema`, `kmutex`, `kscheduler`, `kmesgq`, `krendezvous`, `kchannel`, `ktaskevents`, `ksleepq`, and `ktimer`.
 
 ## Sections
 
@@ -26,7 +26,7 @@ The active QEMU unit-test runner is `tests/qemu/scripts/qemu/run_unit_tests.sh`,
 - `utRunCases_` sanitizes scheduler-facing globals, fault state, forced ISR state, timeout lists, and deferred post-processing state between cases.
 - QEMU cases use synthetic task contexts for branch-level kernel API testing unless a case explicitly creates tasks and relies on real dispatch.
 - `tests/qemu/apps/qemu_sched_preempt_unlock.c` is a separate scheduler conformance app run through `run_scheduler_tests.sh`; it is captured in Scheduler and Task Lifecycle.
-- `kport` in the active QEMU runner currently maps to `tests/qemu/apps/ut_kport_new.c`, which tests the channel request path. The older `tests/qemu/apps/ut_kport.c` port tests remain documented separately.
+- `kchannel` in the active QEMU runner maps to `tests/qemu/apps/ut_kport_new.c`, which tests the task-backed Channel request path. `kport` is accepted as a compatibility alias. The older `tests/qemu/apps/ut_kport.c` port tests remain documented separately.
 - `tests/qemu/apps/ut_kipc.c` only states that IPC-style ports were removed, so it does not define active requirements.
 
 ## Kernel Version
@@ -191,17 +191,20 @@ Sources: `tests/qemu/apps/ut_kmesgq.c`, `tests/Unity/test_kmesgq.c`.
 
 Source: `tests/qemu/apps/ut_kport_new.c`.
 
-The active QEMU `kport` module target currently builds `ut_kport_new.c`, which exercises channel-style client/server calls backed by request memory blocks.
+The active QEMU `kchannel` module target builds `ut_kport_new.c`. Channel has no `RK_CHANNEL` object: the server task owns an implicit endpoint, and each blocked caller carries its request metadata in its TCB. `RK_CALL_DATA` is stack-local server-side accept data.
 
 ### Requirements
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| CHAN_RQ_01 | `kChannelInit` shall validate channel depth and require a request partition whose block size can hold channel request metadata and payload. | `test_kChannelInit_validates_depth_and_request_block_size` |
-| CHAN_RQ_02 | `kChannelCall` shall reject `RK_NO_WAIT` calls and invalid reply-route sizes. | `test_kChannelCall_rejects_nowait_and_invalid_route_size` |
-| CHAN_RQ_03 | `kChannelAccept` shall enforce server ownership and report empty when no request is available. | `test_kChannelAccept_enforces_owner_and_reports_empty` |
-| CHAN_RQ_04 | `kChannelAccept` followed by `kChannelDone` shall complete a request/reply exchange and restore server priority. | `test_kChannelAccept_and_done_complete_request_and_restore_priority` |
-| CHAN_RQ_05 | `kChannelDone` shall reject invalid request contexts. | `test_kChannelDone_rejects_invalid_request_context` |
+| CHAN_RQ_01 | A server task shall expose an implicit Channel endpoint; `kChannelAccept` with `RK_NO_WAIT` shall report empty when no caller is queued. | `test_kChannel_endpoint_is_implicit_and_empty_accept_reports_empty` |
+| CHAN_RQ_02 | `kChannelCall` shall reject invalid entry conditions before mutating caller metadata. | `test_kChannelCall_rejects_invalid_entry_without_mutation` |
+| CHAN_RQ_03 | `kChannelAccept` shall copy caller TCB request metadata into stack-local `RK_CALL_DATA` and mark the caller active. | `test_kChannelAccept_copies_stack_call_data_from_caller_tcb` |
+| CHAN_RQ_04 | `kChannelAccept` shall select the highest-priority queued caller; `kChannelDone` shall restore server priority and release the active caller. | `test_kChannelAccept_prioritizes_highest_caller_and_done_restores` |
+| CHAN_RQ_05 | `kChannelDone` shall reject null, missing, or inactive call data. | `test_kChannelDone_rejects_invalid_call_data` |
+| CHAN_RQ_06 | Channel call, accept, and done operations shall reject entry when the running task owns any mutex. | `test_kChannel_rejects_coordination_while_task_owns_mutex` |
+| CHAN_RQ_07 | Queued Channel caller timeout shall remove the caller from the server queue and clear caller Channel metadata. | `test_kChannelTimeout_queued_call_clears_caller_metadata` |
+| CHAN_RQ_08 | Active Channel caller timeout shall abandon the request; later `kChannelDone` shall clear the abandoned active call without reusing stale payload metadata. | `test_kChannelTimeout_active_call_abandons_then_done_clears` |
 
 
 ## Port
@@ -209,7 +212,7 @@ The active QEMU `kport` module target currently builds `ut_kport_new.c`, which e
 
 Sources: `tests/qemu/apps/ut_kport.c`, `tests/Unity/test_kport.c`.
 
-The active QEMU runner maps `kport` to the newer channel test app. This file captures the legacy port requirements still represented by the port test app and Unity parity tests.
+The active QEMU runner maps `kchannel` to the newer Channel test app and keeps `kport` only as a compatibility alias. This file captures the legacy port requirements still represented by the port test app and Unity parity tests.
 
 ### Requirements
 

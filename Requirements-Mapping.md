@@ -3,7 +3,7 @@
 
 This page records requirements currently exercised by the Unity and QEMU test harnesses, plus explicitly marked requirements whose contracts were added after the architectural conformance review and still need dedicated private-harness coverage. Requirement IDs come from QEMU `UT_CASE` tags where the harness provides them. Host-side Unity tests are treated as parity coverage for matching test names.
 
-Current through RK0 `0.42.0`.
+Current through RK0 `0.50.0`.
 
 
 ## Functional Module
@@ -186,15 +186,14 @@ Current through RK0 `0.42.0`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| CHAN_RQ_01 | `kChannelInit` shall validate channel depth and require a request-descriptor partition whose block size can hold `RK_REQ_BUF`; application payloads are referenced by `reqPtr`/`respPtr` and are not copied into the partition. | `test_kChannelInit_validates_depth_and_request_block_size` |
-| CHAN_RQ_02 | `kChannelCall` shall reject `RK_NO_WAIT` calls and invalid request-route state. | `test_kChannelCall_rejects_nowait_and_invalid_route_size` |
-| CHAN_RQ_03 | `kChannelAccept` shall enforce server ownership and report empty when no request is available. | `test_kChannelAccept_enforces_owner_and_reports_empty` |
-| CHAN_RQ_04 | `kChannelAccept` followed by `kChannelDone` shall complete a request/reply exchange and restore server priority. | `test_kChannelAccept_and_done_complete_request_and_restore_priority` |
-| CHAN_RQ_05 | `kChannelDone` shall reject invalid request contexts. | `test_kChannelDone_rejects_invalid_request_context` |
-| CHAN_RQ_06 | Channel call, accept, and done operations shall reject entry when the running task owns any mutex, preserving a single coordination authority for the dependency path. | QEMU semantic coverage for single-authority mutex/Channel rejection |
-| CHAN_RQ_07 | `kChannelAccept` shall accept queued request routes in FIFO route-queue order; caller priority controls scheduling and server priority adoption, not queued-route acceptance order. | Coverage pending: add `test_kChannelAccept_accepts_routes_in_fifo_order` |
-| CHAN_RQ_08 | Channel priority adoption and completion shall re-evaluate dispatch when they demote a RUNNING server's effective priority, so a higher-priority READY caller or unrelated task can preempt immediately. | `test_kReschedRunning_dispatches_ready_task_after_running_priority_demotion` |
-| CHAN_RQ_09 | `kChannelDone` shall return the accepted request descriptor to its memory partition before the waiting caller is made READY. | Coverage pending: add `test_kChannelDone_frees_descriptor_before_readying_caller` |
+| CHAN_RQ_01 | A server task shall expose an implicit Channel endpoint; `kChannelAccept` with `RK_NO_WAIT` shall report empty when no caller is queued. | `test_kChannel_endpoint_is_implicit_and_empty_accept_reports_empty` |
+| CHAN_RQ_02 | `kChannelCall` shall reject invalid entry conditions before mutating caller metadata. | `test_kChannelCall_rejects_invalid_entry_without_mutation` |
+| CHAN_RQ_03 | `kChannelAccept` shall copy caller TCB request metadata into stack-local `RK_CALL_DATA` and mark the caller active. | `test_kChannelAccept_copies_stack_call_data_from_caller_tcb` |
+| CHAN_RQ_04 | `kChannelAccept` shall select the highest-priority queued caller; `kChannelDone` shall restore server priority and release the active caller. | `test_kChannelAccept_prioritizes_highest_caller_and_done_restores` |
+| CHAN_RQ_05 | `kChannelDone` shall reject null, missing, or inactive call data. | `test_kChannelDone_rejects_invalid_call_data` |
+| CHAN_RQ_06 | Channel call, accept, and done operations shall reject entry when the running task owns any mutex, preserving a single coordination authority for the dependency path. | `test_kChannel_rejects_coordination_while_task_owns_mutex` |
+| CHAN_RQ_07 | Queued Channel caller timeout shall remove the caller from the server queue and clear caller Channel metadata. | `test_kChannelTimeout_queued_call_clears_caller_metadata` |
+| CHAN_RQ_08 | Active Channel caller timeout shall abandon the request; later `kChannelDone` shall clear the abandoned active call without reusing stale payload metadata. | `test_kChannelTimeout_active_call_abandons_then_done_clears` |
 
 ## Task Event
 
@@ -265,13 +264,13 @@ Current through RK0 `0.42.0`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| RDVZ_RQ_01 | `kRendezvousInit` shall bind a single owner, configure one fixed message size, and initialise empty rendezvous state. | `test_kRendezvousInit_binds_single_owner_and_size` |
-| RDVZ_RQ_02 | `kRendezvousInit` shall validate null/uninitialised inputs, zero message size, and reject double ownership/initialisation. | `test_kRendezvousInit_validates_inputs_size_and_ownership` |
-| RDVZ_RQ_03 | `kRendezvousRecv` shall be owner-only, and an empty no-wait receive shall return buffer-empty. | `test_kRendezvousRecv_is_owner_only_and_empty_nowait` |
+| RDVZ_RQ_01 | `kRendezvousInit` shall configure the receiver task's implicit Rendezvous endpoint and initialise empty endpoint state. | `test_kRendezvousInit_configures_task_endpoint_and_size` |
+| RDVZ_RQ_02 | `kRendezvousInit` shall validate null/uninitialised tasks, reject zero or non-word-multiple message sizes, and reject double endpoint initialisation. | `test_kRendezvousInit_validates_task_size_and_double_init` |
+| RDVZ_RQ_03 | `kRendezvousRecv` shall require a configured receiver endpoint, and an empty no-wait receive shall return buffer-empty. | `test_kRendezvousRecv_requires_endpoint_and_empty_nowait` |
 | RDVZ_RQ_04 | `kRendezvousSend` with no waiting receiver and `RK_NO_WAIT` shall not buffer the message. | `test_kRendezvousSend_nowait_without_receiver_does_not_buffer` |
 | RDVZ_RQ_05 | `kRendezvousSend` shall copy the endpoint fixed-size payload directly into a receiver that is already waiting. | `test_kRendezvousSend_directly_copies_to_waiting_receiver` |
 | RDVZ_RQ_06 | `kRendezvousRecv` shall copy the occupied slot payload and release the blocked sender. | `test_kRendezvousRecv_copies_slot_and_releases_sender` |
 | RDVZ_RQ_07 | `kRendezvousRecv` shall promote the next waiting sender after consuming the current slot. | `test_kRendezvousRecv_promotes_next_waiting_sender` |
 | RDVZ_RQ_08 | Sender-side timeout shall invalidate the timed-out message for the receiver. | `test_kRendezvousTimeoutSend_invalidates_timed_out_message` |
 | RDVZ_RQ_09 | Rendezvous APIs shall reject invalid arguments and invalid timeout values. | `test_kRendezvous_api_rejects_invalid_args_and_timeout` |
-| RDVZ_RQ_10 | Rendezvous send and receive operations shall reject entry when the running task owns any mutex, preserving a single coordination authority for the dependency path. | QEMU semantic coverage for single-authority mutex/Rendezvous rejection |
+| RDVZ_RQ_10 | Rendezvous send and receive operations shall reject entry when the running task owns any mutex, preserving a single coordination authority for the dependency path. | `test_kRendezvous_rejects_coordination_while_task_owns_mutex` |

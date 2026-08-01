@@ -14,8 +14,6 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 >
 > **The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples.**
 >
-> [**Whitepaper**](https://kernel0org.wordpress.com/wp-content/uploads/2026/07/rk0wp.pdf.pdf) RK0 Design Rationale. Although written by an LLM after several iterations fed with the RK0 Documentation, it is concise and accurate enough. (In case of any divergence, the Docbook is the source to believe)
->
 ---
 
 ### Getting Acquainted
@@ -23,8 +21,7 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 #### 1. The [Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/): 
 
 The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run privileged. The rationale for this choice is in the Docbook; to summarise, it is a choice of non-compromising analysability and responsiveness for the given target systems. The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
-(A version that splits the user space from the kernel space is under development.
-
+ 
 
 #### 2. [The Design Ethos](https://antoniogiacomelli.github.io/RK0/#design_approach) and the [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
 

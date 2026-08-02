@@ -1,3 +1,5 @@
+> Out of date: for armv6m, the Trace has fewer features than described here.
+
 # Kernel Trace
 
 The RK0 trace module provides an interactive UART console and snapshot APIs for

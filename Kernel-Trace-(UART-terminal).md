@@ -1,4 +1,4 @@
-> Out of date: for armv6m, the Trace has fewer features than described here.
+> ⚠️ Out of date: for armv6m, the Trace has fewer features than described here.
 
 # Kernel Trace
 

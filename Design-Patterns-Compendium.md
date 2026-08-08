@@ -1,9 +1,20 @@
 # RK0 Design Patterns
 
 This compendium collects recurring application structures that map naturally to
-RK0 services.   
+RK0 services. 
 
-## How to read a pattern
+## Some definitions
+
+**Event**: it is a change in the system state that is perceived by the system software. An event is an occurrence that will be expressed either as a 
+
+- **Signal Token**: a registered value that ranges from 1-bit to an upper bound up to the size of an unsigned integer (Binary Semaphores/Event Flags or Counting Semaphores). 
+  
+- **Message**: a payload. A 1-bit message can work as a token, but a signal is always a 'fire and forget' unless a second operation follows. That is, a signal does not have any immediate side-effect to the signaller that is not what is established by the scheduler (the highest-priority ready task runs). Sending a message might block for different reasons (no room, wait for an answer, wait for reception).
+
+-  **Signal Operation**: a `signal/wake` might be a pure event in the sense it only takes effect if the target object is alreadyin an waiting state.
+
+### How to read a pattern
+
 
 Each pattern states:
 
@@ -166,15 +177,12 @@ waits for that notification and performs the work.
 ```mermaid
 sequenceDiagram
     participant I as ISR or callout
-    participant E as Event or Semaphore
+    participant E as Signal/Token/Message
     participant W as Worker task
     I->>E: short non-blocking signal
     E-->>W: make READY
     W->>W: perform bounded work
 ```
-
-Use a Task Event when the receiver is known and repeated notifications may
-coalesce. Use a counting Semaphore when each retained occurrence matters.
 
 **Completion.** The signal means only that the occurrence was recorded or a
 waiter was readied. It does not mean that the worker has completed the work.
@@ -185,9 +193,6 @@ short and non-blocking.
 
 **Constraints.** An ISR must never call a service that can block. Check the
 exact ISR contract of each operation in `kapi.h`.
-
-**Obs**: a Message, thus a Message Queue (and thus a Port or Mailbox) can be used
-with the same rationale. 
 
 ## Signal patterns
 
@@ -220,7 +225,7 @@ Message Queue if every occurrence must be retained. Only the receiving task
 waits on its register.
 
 See `APP_TASK_EVENTS` in
-[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
+`app/src/application.c`
 
 ### 6. Counted credit
 
@@ -237,7 +242,7 @@ Typical interpretations include:
 - a finite number of identical resources;
 - ISR occurrences that must not coalesce into one bit.
 
-**Completion.** A successful pend means that one credit was consumed. A
+**Completion.** A successful pend means that one credit was consumed. ** A
 successful post either released the highest-priority waiter or incremented the
 stored count.
 
@@ -363,8 +368,7 @@ leave a generation on timeout, the remaining tasks must not wait forever on an
 arrival that will never occur.
 
 Both forms are executable examples: `APP_BARRIER_SHARED` and
-`APP_BARRIER_PORTS` in
-[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
+`APP_BARRIER_PORTS` in ../app/src/application.c.
 
 ## Buffered-data patterns
 
@@ -498,14 +502,12 @@ future task.
 **Timing.** Several tasks may become READY together. Their execution order is
 then determined by fixed priority and ready-queue order.
 
-**Constraints.** Broadcast operation does not block by default.
-Admission depends on receivers already being blocked; if this is not guaranteed by construction, several strategies can be used, like
-a Conditional Waiting to trigger broadcast that queries the number of waiting receivers on the Mailbox. 
-Note that after broadcast finishes, the message mailbox goes empty.
+**Constraints.** This is not publication and not a general multicast queue.
+Admission depends on receivers already being blocked. If later readers must
+observe the latest value, use MRM. If only one pending value for one receiver
+matters, use an overwrite Mailbox.
 
-See `APP_MBOX_BROADCAST_RECV` in
-[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
-
+See `APP_MBOX_BROADCAST_RECV` in `application.c`.
 ## Task-owned resource and service patterns
 
 ### 15. Active resource manager
@@ -536,8 +538,7 @@ backpressure dependency. Merely buffering a request does not imply completion.
 it. Keep resource state private to the owner. If clients require completion or
 a result, add an explicit response relation or use a Channel.
 
-See `APP_PORT_DAC_BACKPRESSURE` in
-[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
+See `APP_PORT_DAC_BACKPRESSURE` in `application.c`.
 
 ### 16. Synchronous handoff
 
@@ -571,8 +572,7 @@ result is required.
 
 A same-priority processing pipeline can connect stages by Rendezvous. Each
 stage owns its input and cannot outrun the next stage. See
-`APP_RENDEZVOUS_HANDOFF` and `APP_RENDEZVOUS_CONTROLLER` in
-[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
+`APP_RENDEZVOUS_HANDOFF` and `APP_RENDEZVOUS_CONTROLLER` in `application.c`.
 
 ### 17. Synchronous service invocation
 
@@ -609,7 +609,7 @@ acceptance.
 
 Use a Port for asynchronous admission and a Rendezvous for one-way copy
 acknowledgement. See `APP_CHANNEL_CALL` and `APP_HVAC_CHANNEL` in
-[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
+`application.c`.
 
 ### 18. Latest-state fan-out
 
@@ -657,16 +657,18 @@ validates that the object is quiescent, returns it to the partition and clears
 the caller's authoritative pointer.
 
 ```c
-RK_MUTEX *MutexCreate(VOID)
+RK_MUTEX *ObjectCreate(VOID)
 {
-    RK_MUTEX *obj = kMemPartitionAlloc(&mutexPool);
+    RK_MUTEX *obj = kMemPartitionAlloc(&objectPool);
 
-    if ((obj != NULL)) 
-        kMemPartitionFree(&mutexPool, obj);
+    if ((obj != NULL) &&
+        (kMutexInit(obj, RK_PRIO_INHERITANCE) != RK_ERR_SUCCESS))
+    {
+        kMemPartitionFree(&objectPool, obj);
         obj = NULL;
     }
 
-    return (obj);
+    return obj;
 }
 ```
 
@@ -684,36 +686,6 @@ pointers remain an application responsibility.
 
 Dynamic tasks are a specialised instance: a runtime task consumes one bounded
 TCB slot and one stack block from an application Memory Partition.
-
-## Combining patterns
-
-Patterns may be composed when their authorities remain clear. Useful examples
-include:
-
-- **Periodic sensor + latest-state fan-out:** a phase-locked task publishes an
-  MRM snapshot for control and diagnostic readers.
-- **ISR handoff + bounded producer-consumer:** the ISR performs a no-wait queue
-  send; a worker drains and processes the records.
-- **Mail queue + active resource manager:** clients allocate command records
-  and send their pointers to a Port-owning task.
-- **Periodic supervisor + synchronous service invocation:** a task snapshots
-  inputs under a Mutex, releases the Mutex, then calls an actuator server by
-  Channel.
-- **Rendezvous pipeline + periodic release:** unbuffered stages enforce
-  precedence while the final stage closes the cycle on a periodic phase.
-
-For every composition, write down:
-
-1. who owns each mutable state object;
-2. where every buffer is valid and who releases it;
-3. what event makes each caller complete;
-4. which task inherits or adopts priority when another task waits;
-5. what the timeout cancels and what may continue after it returns;
-6. what happens when every bounded capacity is reached.
-
-If those six statements are precise, the application structure is normally
-visible both to the reader and to the kernel.
-
 
 ## Common anti-patterns
 
@@ -768,4 +740,31 @@ clients should complete after bounded admission.
 Every successful `kMRMGet()` must be paired with one `kMRMUnget()`. Failing to
 release a version eventually exhausts the pool available to the writer.
 
- 
+## Combining patterns
+
+Patterns may be composed when their authorities remain clear. Useful examples
+include:
+
+- **Periodic sensor + latest-state fan-out:** a phase-locked task publishes an
+  MRM snapshot for control and diagnostic readers.
+- **ISR handoff + bounded producer-consumer:** the ISR performs a no-wait queue
+  send; a worker drains and processes the records.
+- **Mail queue + active resource manager:** clients allocate command records
+  and send their pointers to a Port-owning task.
+- **Periodic supervisor + synchronous service invocation:** a task snapshots
+  inputs under a Mutex, releases the Mutex, then calls an actuator server by
+  Channel.
+- **Rendezvous pipeline + periodic release:** unbuffered stages enforce
+  precedence while the final stage closes the cycle on a periodic phase.
+
+For every composition, write down:
+
+1. who owns each mutable state object;
+2. where every buffer is valid and who releases it;
+3. what event makes each caller complete;
+4. which task inherits or adopts priority when another task waits;
+5. what the timeout cancels and what may continue after it returns;
+6. what happens when every bounded capacity is reached.
+
+If those six statements are precise, the application structure is normally
+visible to both the reader and the kernel.

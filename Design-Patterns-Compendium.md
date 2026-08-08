@@ -495,10 +495,10 @@ future task.
 **Timing.** Several tasks may become READY together. Their execution order is
 then determined by fixed priority and ready-queue order.
 
-**Constraints.** This is not publication and not a general multicast queue.
-Admission depends on receivers already being blocked. If later readers must
-observe the latest value, use MRM. If only one pending value for one receiver
-matters, use an overwrite Mailbox.
+**Constraints.** Broadcast operation does not block by default.
+Admission depends on receivers already being blocked; if this is not guaranteed by construction, several strategies can be used, like
+a Conditional Waiting to trigger broadcast that queries the number of waiting receivers on the Mailbox. 
+Note that after broadcast finishes, the message mailbox goes empty.
 
 See `APP_MBOX_BROADCAST_RECV` in
 [`app/src/application.c`](../app/src/application.c).

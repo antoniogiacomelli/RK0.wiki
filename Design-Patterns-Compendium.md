@@ -3,7 +3,7 @@
 This compendium collects recurring application structures that map naturally to
 RK0 services. 
 
-## Some definitions
+## Events
 
 **Event**: it is a change in the system state that is perceived by the system software. An event is an occurrence that will be expressed either as a 
 
@@ -14,7 +14,6 @@ RK0 services.
 -  **Signal Operation**: a `signal/wake` might be a pure event in the sense it only takes effect if the target object is alreadyin an waiting state.
 
 ### How to read a pattern
-
 
 Each pattern states:
 
@@ -502,10 +501,11 @@ future task.
 **Timing.** Several tasks may become READY together. Their execution order is
 then determined by fixed priority and ready-queue order.
 
-**Constraints.** This is not publication and not a general multicast queue.
-Admission depends on receivers already being blocked. If later readers must
-observe the latest value, use MRM. If only one pending value for one receiver
-matters, use an overwrite Mailbox.
+**Constraints.** 
+Admission depends on receivers already being blocked. If it is not guaranteed by construction
+another pattern must be employed -- using a predicate to issue the broadcast, for instance.
+
+Message is destroyed by the last reader. 
 
 See `APP_MBOX_BROADCAST_RECV` in `application.c`.
 ## Task-owned resource and service patterns

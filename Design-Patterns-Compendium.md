@@ -1,7 +1,7 @@
 # RK0 Design Patterns
 
 This compendium collects recurring application structures that map naturally to
-RK0 services.
+RK0 services.   
 
 ## How to read a pattern
 

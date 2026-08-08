@@ -186,6 +186,9 @@ short and non-blocking.
 **Constraints.** An ISR must never call a service that can block. Check the
 exact ISR contract of each operation in `kapi.h`.
 
+**Obs**: a Message, thus a Message Queue (and thus a Port or Mailbox) can be used
+with the same rationale. 
+
 ## Signal patterns
 
 ### 5. Event gate

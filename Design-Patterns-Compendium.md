@@ -657,35 +657,39 @@ validates that the object is quiescent, returns it to the partition and clears
 the caller's authoritative pointer.
 
 ```c
-RK_MUTEX *ObjectCreate(VOID)
+RK_MUTEX *CreateSemaphore(VOID)
 {
-    RK_MUTEX *obj = kMemPartitionAlloc(&objectPool);
+    RK_MUTEX *obj = kMemPartitionAlloc(&semaPool);
 
-    if ((obj != NULL) &&
-        (kMutexInit(obj, RK_PRIO_INHERITANCE) != RK_ERR_SUCCESS))
+    if ((obj != NULL))
     {
-        kMemPartitionFree(&objectPool, obj);
+        kMemPartitionFree(&semaPool, obj);
         obj = NULL;
     }
 
-    return obj;
+    return (obj); /* observe the semaphore is not initialised yet */
+                  /* caller must check for null */
 }
 ```
+
 
 **Completion.** Allocation returns one exclusive block or `NULL`. Successful
 destruction means that the block is again available to the partition.
 
 **Timing.** Fixed-block allocation and free have bounded structure and do not
-wait. Object initialisation may make additional kernel state visible and must
-complete before the pointer is published.
+wait. 
 
 **Constraints.** Pool exhaustion is a normal bounded-resource outcome and needs
 an application policy. Never destroy an owned object or one with waiters. Clear
 the authoritative handle after destruction, but remember that copied stale
 pointers remain an application responsibility.
 
+
+
 Dynamic tasks are a specialised instance: a runtime task consumes one bounded
 TCB slot and one stack block from an application Memory Partition.
+
+
 
 ## Common anti-patterns
 

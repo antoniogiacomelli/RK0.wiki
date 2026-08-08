@@ -220,7 +220,7 @@ Message Queue if every occurrence must be retained. Only the receiving task
 waits on its register.
 
 See `APP_TASK_EVENTS` in
-[`app/src/application.c`](../app/src/application.c).
+[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
 
 ### 6. Counted credit
 
@@ -364,7 +364,7 @@ arrival that will never occur.
 
 Both forms are executable examples: `APP_BARRIER_SHARED` and
 `APP_BARRIER_PORTS` in
-[`app/src/application.c`](../app/src/application.c).
+[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
 
 ## Buffered-data patterns
 
@@ -504,7 +504,7 @@ a Conditional Waiting to trigger broadcast that queries the number of waiting re
 Note that after broadcast finishes, the message mailbox goes empty.
 
 See `APP_MBOX_BROADCAST_RECV` in
-[`app/src/application.c`](../app/src/application.c).
+[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
 
 ## Task-owned resource and service patterns
 
@@ -537,7 +537,7 @@ it. Keep resource state private to the owner. If clients require completion or
 a result, add an explicit response relation or use a Channel.
 
 See `APP_PORT_DAC_BACKPRESSURE` in
-[`app/src/application.c`](../app/src/application.c).
+[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
 
 ### 16. Synchronous handoff
 
@@ -572,7 +572,7 @@ result is required.
 A same-priority processing pipeline can connect stages by Rendezvous. Each
 stage owns its input and cannot outrun the next stage. See
 `APP_RENDEZVOUS_HANDOFF` and `APP_RENDEZVOUS_CONTROLLER` in
-[`app/src/application.c`](../app/src/application.c).
+[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
 
 ### 17. Synchronous service invocation
 
@@ -609,7 +609,7 @@ acceptance.
 
 Use a Port for asynchronous admission and a Rendezvous for one-way copy
 acknowledgement. See `APP_CHANNEL_CALL` and `APP_HVAC_CHANNEL` in
-[`app/src/application.c`](../app/src/application.c).
+[`app/src/application.c`](https://github.com/antoniogiacomelli/RK0/blob/main/app/src/application.c).
 
 ### 18. Latest-state fan-out
 
@@ -657,18 +657,16 @@ validates that the object is quiescent, returns it to the partition and clears
 the caller's authoritative pointer.
 
 ```c
-RK_MUTEX *ObjectCreate(VOID)
+RK_MUTEX *MutexCreate(VOID)
 {
-    RK_MUTEX *obj = kMemPartitionAlloc(&objectPool);
+    RK_MUTEX *obj = kMemPartitionAlloc(&mutexPool);
 
-    if ((obj != NULL) &&
-        (kMutexInit(obj, RK_PRIO_INHERITANCE) != RK_ERR_SUCCESS))
-    {
-        kMemPartitionFree(&objectPool, obj);
+    if ((obj != NULL)) 
+        kMemPartitionFree(&mutexPool, obj);
         obj = NULL;
     }
 
-    return obj;
+    return (obj);
 }
 ```
 
@@ -686,6 +684,36 @@ pointers remain an application responsibility.
 
 Dynamic tasks are a specialised instance: a runtime task consumes one bounded
 TCB slot and one stack block from an application Memory Partition.
+
+## Combining patterns
+
+Patterns may be composed when their authorities remain clear. Useful examples
+include:
+
+- **Periodic sensor + latest-state fan-out:** a phase-locked task publishes an
+  MRM snapshot for control and diagnostic readers.
+- **ISR handoff + bounded producer-consumer:** the ISR performs a no-wait queue
+  send; a worker drains and processes the records.
+- **Mail queue + active resource manager:** clients allocate command records
+  and send their pointers to a Port-owning task.
+- **Periodic supervisor + synchronous service invocation:** a task snapshots
+  inputs under a Mutex, releases the Mutex, then calls an actuator server by
+  Channel.
+- **Rendezvous pipeline + periodic release:** unbuffered stages enforce
+  precedence while the final stage closes the cycle on a periodic phase.
+
+For every composition, write down:
+
+1. who owns each mutable state object;
+2. where every buffer is valid and who releases it;
+3. what event makes each caller complete;
+4. which task inherits or adopts priority when another task waits;
+5. what the timeout cancels and what may continue after it returns;
+6. what happens when every bounded capacity is reached.
+
+If those six statements are precise, the application structure is normally
+visible both to the reader and to the kernel.
+
 
 ## Common anti-patterns
 
@@ -740,39 +768,4 @@ clients should complete after bounded admission.
 Every successful `kMRMGet()` must be paired with one `kMRMUnget()`. Failing to
 release a version eventually exhausts the pool available to the writer.
 
-## Combining patterns
-
-Patterns may be composed when their authorities remain clear. Useful examples
-include:
-
-- **Periodic sensor + latest-state fan-out:** a phase-locked task publishes an
-  MRM snapshot for control and diagnostic readers.
-- **ISR handoff + bounded producer-consumer:** the ISR performs a no-wait queue
-  send; a worker drains and processes the records.
-- **Mail queue + active resource manager:** clients allocate command records
-  and send their pointers to a Port-owning task.
-- **Periodic supervisor + synchronous service invocation:** a task snapshots
-  inputs under a Mutex, releases the Mutex, then calls an actuator server by
-  Channel.
-- **Rendezvous pipeline + periodic release:** unbuffered stages enforce
-  precedence while the final stage closes the cycle on a periodic phase.
-
-For every composition, write down:
-
-1. who owns each mutable state object;
-2. where every buffer is valid and who releases it;
-3. what event makes each caller complete;
-4. which task inherits or adopts priority when another task waits;
-5. what the timeout cancels and what may continue after it returns;
-6. what happens when every bounded capacity is reached.
-
-If those six statements are precise, the application structure is normally
-visible both to the reader and to the kernel.
-
-## Further reading
-
-- [RK0 DocBook](https://antoniogiacomelli.github.io/RK0/)
-- [RK0 User Manual](user-manual/rk0-user-manual.md)
-- [Service Semantics](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics)
-- [Executable examples](../app/src/application.c)
-- [Public API](../core/inc/kapi.h)
+ 

@@ -777,6 +777,11 @@ visible to both the reader and the kernel.
 
 /* Application examples */
 
+/*
+NOTE: for ARMv6M you might need to disable some services. The default configuration is all services `ON`.
+Besides, ARMv6M has less Tracer capabilities.
+*/
+
 #define APP_BARRIER_PORTS 0
 #define APP_BARRIER_SHARED 1
 #define APP_TRACE_EXERCISE 2

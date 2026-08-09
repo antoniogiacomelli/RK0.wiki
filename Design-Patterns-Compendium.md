@@ -11,7 +11,7 @@ RK0 services.
   
 - **Message**: a payload. A 1-bit message can work as a token, but a signal is always a 'fire and forget' unless a second operation follows. That is, a signal does not have any immediate side-effect to the signaller that is not what is established by the scheduler (the highest-priority ready task runs). Sending a message might block for different reasons (no room, wait for an answer, wait for reception).
 
--  **Signal Operation**: a `signal/wake` might be a pure event in the sense it only takes effect if the target object is alreadyin an waiting state.
+-  **Signal Operation**: a `signal/wake` might be a pure event in the sense it only takes effect if the target object is WAITING for that signal (normally on a SLEEPING QUEUE).
 
 ### How to read a pattern
 

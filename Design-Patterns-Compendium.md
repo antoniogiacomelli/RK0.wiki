@@ -178,7 +178,7 @@ sequenceDiagram
     participant I as ISR or callout
     participant E as Signal/Token/Message
     participant W as Worker task
-    I->>E: short non-blocking signal
+    I->>E: short non-blocking event post
     E-->>W: make READY
     W->>W: perform bounded work
 ```

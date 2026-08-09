@@ -49,7 +49,7 @@ another may preserve the data while changing execution progress.
 | Block until another task has copied a value | [Synchronous handoff](#16-synchronous-handoff) | Rendezvous |
 | Invoke a task and wait for its result | [Synchronous service invocation](#17-synchronous-service-invocation) | Channel |
 | Publish the newest complete state to independent readers | [Latest-state fan-out](#18-latest-state-fan-out) | MRM |
-| Create bounded runtime objects without a general heap | [Fixed-block object lifecycle](#19-fixed-block-object-lifecycle) | Memory Partition |
+
 
 ## Foundation: one coordination authority
 

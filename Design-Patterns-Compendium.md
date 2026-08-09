@@ -223,7 +223,7 @@ before it is consumed still records one pending condition. Use a Semaphore or
 Message Queue if every occurrence must be retained. Only the receiving task
 waits on its register.
 
-See `APP_TASK_EVENTS` in [application example](#
+See `APP_TASK_EVENTS` in [application example](#Application-Examples)
 ### 6. Counted credit
 
 **Problem.** Tasks must account for a bounded number of identical occurrences,
@@ -640,54 +640,6 @@ publication.
 handle. Use static zero-initialised control-buffer storage. For one writer and
 `R` readers, `R + 2` buffers provide one buffer per communicating task plus one
 spare.
-
-## Bounded-lifecycle pattern
-
-### 19. Fixed-block object lifecycle
-
-**Problem.** Middleware or an optional subsystem must create homogeneous
-runtime objects, but a general heap would introduce unbounded allocation and
-fragmentation concerns.
-
-**Form.** Place the object type in a fixed-block Memory Partition. A create
-function allocates one block and initialises the object. A destroy function
-validates that the object is quiescent, returns it to the partition and clears
-the caller's authoritative pointer.
-
-```c
-RK_MUTEX *CreateSemaphore(VOID)
-{
-    RK_MUTEX *obj = kMemPartitionAlloc(&semaPool);
-
-    if ((obj != NULL))
-    {
-        kMemPartitionFree(&semaPool, obj);
-        obj = NULL;
-    }
-
-    return (obj); /* observe the semaphore is not initialised yet */
-                  /* caller must check for null */
-}
-```
-
-
-**Completion.** Allocation returns one exclusive block or `NULL`. Successful
-destruction means that the block is again available to the partition.
-
-**Timing.** Fixed-block allocation and free have bounded structure and do not
-wait. 
-
-**Constraints.** Pool exhaustion is a normal bounded-resource outcome and needs
-an application policy. Never destroy an owned object or one with waiters. Clear
-the authoritative handle after destruction, but remember that copied stale
-pointers remain an application responsibility.
-
-
-
-Dynamic tasks are a specialised instance: a runtime task consumes one bounded
-TCB slot and one stack block from an application Memory Partition.
-
-
 
 ## Common anti-patterns
 

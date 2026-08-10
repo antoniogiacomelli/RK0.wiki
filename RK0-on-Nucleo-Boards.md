@@ -1,6 +1,6 @@
 # Prototyping boards
 
-RK0 does work in real hardware and has been tested in several boards based on ARMv6/7M, some of them:
+RK0 does work in real hardware and has been tested on several boards based on ARMv6/7M, some of which I have tested:
 
 - STM32F0 Discovery (Cortex-M0)
 - Nucleo-F030R8 (Cortex-M0)
@@ -10,8 +10,6 @@ RK0 does work in real hardware and has been tested in several boards based on AR
 - Nucleo-F767ZI (Cortex-M7)
 - Arduino DUE (Cortex-M3)
 
-
-> Though these versions are outdated, the overall file organisation is similar across versions.
 
 ## RK0 v0.60.0 / Nucleo-F103RB (CM3) 
 

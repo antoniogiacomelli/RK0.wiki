@@ -21,6 +21,6 @@ The provided Makefile builds the image and flashes, using either ST-LINK or J-LI
 
 📦 [Download .zip](https://kernel0.org/wp-content/uploads/2026/08/RK0_V0600_NUF103RB.zip)
 
-Read `README.md` for specific instructions on how to debug using VSCode.
+`README.md` contains specific instructions for VSCode. You might use it as a general guideline for other IDEs.
 
 ***

@@ -24,3 +24,12 @@ The provided Makefile builds the image and flashes, using either ST-LINK or J-LI
 `README.md` contains specific instructions for VSCode. You might use it as a general guideline for other IDEs.
 
 ***
+
+# STM32CubeIDE Ready-to-import Projects
+
+These are ready to be imported into the STM32CubeIDE. Note these are older RK0 versions. Still, they can give you a baseline. 
+Debugging assumes SEGGER J-LINK. If not, just reconfigure the debugger for ST-LINK.
+
+Nucleo-F030R8 (CM0 / RK0 v0.8.6-dev) 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/12/rk0_085_nuf030r8_cube-1.zip)
+
+Nucleo-F401RE (CM4F / RK0 v0.8.0-dev) 📦 [Download .zip](https://kernel0org.wordpress.com/wp-content/uploads/2025/10/rk0_080_f401re_cube.zip)

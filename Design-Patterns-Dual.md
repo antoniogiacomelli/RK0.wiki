@@ -119,7 +119,7 @@ VOID BarrierWait(Barrier_t *const barrierPtr, UINT const participants)
     RK_ERR err = kMutexLock(&barrierPtr->lock, RK_WAIT_FOREVER);
     if (err != RK_ERR_SUCCESS)
     {
-        K_ASSERT(err == RK_ERR_SUCCESS);
+        K_ASSERT(0);
         return;
     }
     UINT const generation = barrierPtr->generation;
@@ -140,10 +140,9 @@ VOID BarrierWait(Barrier_t *const barrierPtr, UINT const participants)
                             RK_WAIT_FOREVER);
             if (err != RK_ERR_SUCCESS)
             {
-                RK_ERR const unlockErr =
+                RK_ERR const errUnlock =
                     kMutexUnlock(&barrierPtr->lock);
-                K_ASSERT(err == RK_ERR_SUCCESS);
-                K_ASSERT(unlockErr == RK_ERR_SUCCESS);
+                K_ASSERT(errUnlock == RK_ERR_SUCCESS);
                 return;
             }
         }
@@ -241,10 +240,10 @@ VOID InitSampleRendezvous(VOID)
 VOID SendSample(Sample_t const *const samplePtr)
 {
     /* Blocks until receiverTask copies this word-multiple payload. */
-    RK_ERR sendErr = kRendezvousSend(receiverTask, samplePtr,
+    RK_ERR errSend = kRendezvousSend(receiverTask, samplePtr,
                                      sizeof(*samplePtr),
                                      RK_WAIT_FOREVER);
-    K_ASSERT(sendErr == RK_ERR_SUCCESS);
+    K_ASSERT(errSend == RK_ERR_SUCCESS);
 }
 
 VOID ReceiverTask(VOID *const argsPtr)
@@ -255,11 +254,11 @@ VOID ReceiverTask(VOID *const argsPtr)
     {
         Sample_t sample;
         ULONG actualBytes = 0UL;
-        RK_ERR recvErr = kRendezvousRecv(&sample, &actualBytes,
+        RK_ERR errRecv = kRendezvousRecv(&sample, &actualBytes,
                                          RK_WAIT_FOREVER);
-        if (recvErr != RK_ERR_SUCCESS)
+        if (errRecv != RK_ERR_SUCCESS)
         {
-            K_ASSERT(recvErr == RK_ERR_SUCCESS);
+            K_ASSERT(errRecv == RK_ERR_SUCCESS);
             continue;
         }
         if (actualBytes != sizeof(sample))
@@ -394,9 +393,9 @@ VOID Take(Store_t *const storePtr)
                         RK_WAIT_FOREVER);
         if (err != RK_ERR_SUCCESS)
         {
-            RK_ERR const unlockErr = kMutexUnlock(&storePtr->lock);
+            RK_ERR const errUnlock = kMutexUnlock(&storePtr->lock);
             K_ASSERT(err == RK_ERR_SUCCESS); /* Mutex already reacquired */
-            K_ASSERT(unlockErr == RK_ERR_SUCCESS);
+            K_ASSERT(errUnlock == RK_ERR_SUCCESS);
             return;
         }
     }
@@ -575,7 +574,7 @@ VOID Put(ItemBuffer_t *const queuePtr, Item_t const item)
                         RK_WAIT_FOREVER);
         if (err != RK_ERR_SUCCESS)
         {
-            RK_ERR const unlockErr = kMutexUnlock(&queuePtr->lock);
+            RK_ERR const errUnlock = kMutexUnlock(&queuePtr->lock);
             K_ASSERT(err == RK_ERR_SUCCESS);
             K_ASSERT(unlockErr == RK_ERR_SUCCESS);
             return;

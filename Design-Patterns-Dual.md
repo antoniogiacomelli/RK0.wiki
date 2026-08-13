@@ -576,7 +576,7 @@ VOID Put(ItemBuffer_t *const queuePtr, Item_t const item)
         {
             RK_ERR const errUnlock = kMutexUnlock(&queuePtr->lock);
             K_ASSERT(err == RK_ERR_SUCCESS);
-            K_ASSERT(unlockErr == RK_ERR_SUCCESS);
+            K_ASSERT(errUnlock == RK_ERR_SUCCESS);
             return;
         }
     }
@@ -604,9 +604,9 @@ VOID TakeItem(ItemBuffer_t *const queuePtr, Item_t *const itemPtr)
                         RK_WAIT_FOREVER);
         if (err != RK_ERR_SUCCESS)
         {
-            RK_ERR const unlockErr = kMutexUnlock(&queuePtr->lock);
+            RK_ERR const errUnlock = kMutexUnlock(&queuePtr->lock);
             K_ASSERT(err == RK_ERR_SUCCESS);
-            K_ASSERT(unlockErr == RK_ERR_SUCCESS);
+            K_ASSERT(errUnlock == RK_ERR_SUCCESS);
             return;
         }
     }
@@ -693,8 +693,8 @@ RK_ERR AcquireSet(Pool_t *const poolPtr, ULONG const wanted)
                         RK_WAIT_FOREVER);
         if (err != RK_ERR_SUCCESS)
         {
-            RK_ERR const unlockErr = kMutexUnlock(&poolPtr->lock);
-            return (((unlockErr != RK_ERR_SUCCESS) ? unlockErr : err));
+            RK_ERR const errUnlock = kMutexUnlock(&poolPtr->lock);
+            return (((errUnlock != RK_ERR_SUCCESS) ? errUnlock : err));
         }
     }
     poolPtr->freeMask &= ~wanted;        /* all resources, atomically */
@@ -719,8 +719,8 @@ RK_ERR ReleaseSharedSet(Pool_t *const poolPtr, ULONG const held)
     {
         err = RK_ERR_SUCCESS;
     }
-    RK_ERR const unlockErr = kMutexUnlock(&poolPtr->lock);
-    return (((err != RK_ERR_SUCCESS) ? err : unlockErr));
+    RK_ERR const errUnlock = kMutexUnlock(&poolPtr->lock);
+    return (((err != RK_ERR_SUCCESS) ? err : errUnlock));
 }
 ```
 
@@ -873,8 +873,8 @@ RK_ERR UseRankedResources(VOID)
     err = kMutexLock(&lockB, RK_WAIT_FOREVER);
     if (err != RK_ERR_SUCCESS)
     {
-        RK_ERR const unlockErr = kMutexUnlock(&lockA);
-        return (((unlockErr != RK_ERR_SUCCESS) ? unlockErr : err));
+        RK_ERR const errUnlock = kMutexUnlock(&lockA);
+        return (((errUnlock != RK_ERR_SUCCESS) ? errUnlock : err));
     }
 
     UseBothResources();
@@ -1020,14 +1020,14 @@ RK_ERR PublishLatestInput(Sample_t const sample)
     input.sample = sample;
     input.ready = RK_TRUE;              /* retained predicate is authoritative */
 
-    RK_ERR signalErr = kCondSignal(&input.changed);
-    if (signalErr == RK_ERR_EMPTY_WAITING_QUEUE)
+    RK_ERR errSignal = kCondSignal(&input.changed);
+    if (errSignal == RK_ERR_EMPTY_WAITING_QUEUE)
     {
-        signalErr = RK_ERR_SUCCESS;     /* no waiter; ready remains true */
+        errSignal = RK_ERR_SUCCESS;     /* no waiter; ready remains true */
     }
 
-    RK_ERR const unlockErr = kMutexUnlock(&input.lock);
-    return (((signalErr != RK_ERR_SUCCESS) ? signalErr : unlockErr));
+    RK_ERR const errUnlock = kMutexUnlock(&input.lock);
+    return (((errSignal != RK_ERR_SUCCESS) ? errSignal : errUnlock));
 }
 
 RK_ERR TakeLatestInput(Sample_t *const localPtr)
@@ -1046,8 +1046,8 @@ RK_ERR TakeLatestInput(Sample_t *const localPtr)
         err = kCondWait(&input.changed, &input.lock, RK_WAIT_FOREVER);
         if (err != RK_ERR_SUCCESS)
         {
-            RK_ERR const unlockErr = kMutexUnlock(&input.lock);
-            return (((unlockErr != RK_ERR_SUCCESS) ? unlockErr : err));
+            RK_ERR const errUnlock = kMutexUnlock(&input.lock);
+            return (((errUnlock != RK_ERR_SUCCESS) ? errUnlock : err));
         }
     }
     *localPtr = input.sample;
@@ -1123,8 +1123,8 @@ RK_ERR DispatchInputSet(VOID)
         err = kCondWait(&inputs.changed, &inputs.lock, RK_WAIT_FOREVER);
         if (err != RK_ERR_SUCCESS)
         {
-            RK_ERR const unlockErr = kMutexUnlock(&inputs.lock);
-            return (((unlockErr != RK_ERR_SUCCESS) ? unlockErr : err));
+            RK_ERR const errUnlock = kMutexUnlock(&inputs.lock);
+            return (((errUnlock != RK_ERR_SUCCESS) ? errUnlock : err));
         }
     }
     InputSnapshot_t const ready = TakeReadyInputs(&inputs);

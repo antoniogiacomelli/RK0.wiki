@@ -1,0 +1,50 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Subject" as S
+participant "Shared snapshot" as SS
+participant "Observer" as O
+participant "Observer Queues\nQ0 + Q1" as Q
+participant "MRM" as M
+
+== Shared snapshot ==
+S -> SS : lock; replace complete snapshot; unlock
+S --> O : Task Event wake
+O -> SS : lock; copy snapshot; unlock
+O -> O : process local copy
+
+== Per-observer Queue ==
+S -> Q : send Q0 => success
+S -> Q : send Q1 => full
+note over S,Q
+  Independent sends are non-transactional;
+  this publication partially delivered.
+end note
+Q --> O : Q0 supplies copied change
+O -> O : process
+
+== Latest-value MRM ==
+S -> M : scheduler lock; reserve + publish; unlock
+S --> O : separate Task Event wake
+O -> M : get copies current version
+O -> M : unget version handle
+O -> O : process local copy
+
+@enduml

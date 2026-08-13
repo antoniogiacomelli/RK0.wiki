@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="324px" preserveAspectRatio="none" style="width:317px;height:324px;background:#FFFFFF;" version="1.1" viewBox="0 0 317 324" width="317px" zoomAndPan="magnify"><defs/><g><!--MD5=[3e7c023e24518fcec5e1ffb183c0039a]
+entity CH--><g id="elem_CH"><rect fill="#FFFFFF" height="37.4609" rx="4" ry="4" style="stroke:#202124;stroke-width:0.5;" width="76" x="7" y="5.4609"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="56" x="17" y="29.3843">Client H</text></g><!--MD5=[99f3cfe8ce18ee9cb444babb539f6fb5]
+entity CM--><g id="elem_CM"><rect fill="#FFFFFF" height="37.4609" rx="4" ry="4" style="stroke:#202124;stroke-width:0.5;" width="78" x="105" y="5.4609"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="58" x="115" y="29.3843">Client M</text></g><!--MD5=[ff2d61647fb09ddd586bbb3af474de91]
+entity CL--><g id="elem_CL"><rect fill="#FFFFFF" height="37.4609" rx="4" ry="4" style="stroke:#202124;stroke-width:0.5;" width="73" x="206.5" y="5.4609"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="53" x="216.5" y="29.3843">Client L</text></g><!--MD5=[626ad08abde0879284d52f51a0eb42aa]
+entity P--><g id="elem_P"><rect fill="#F3E8E5" height="37.4609" rx="4" ry="4" style="stroke:#202124;stroke-width:0.5;" width="119" x="84.5" y="97.4609"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="99" x="94.5" y="121.3843">Bounded Port</text></g><!--MD5=[36e7cd95dd69b8fc9c44ee72248e17a6]
+entity O--><g id="elem_O"><rect fill="#FFFFFF" height="37.4609" rx="4" ry="4" style="stroke:#202124;stroke-width:0.5;" width="175" x="56.5" y="189.4609"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="155" x="66.5" y="213.3843">Resource owner task</text></g><!--MD5=[ca4fca654d8994778fee589c6b3ae58e]
+entity R--><g id="elem_R"><rect fill="#FFFFFF" height="37.4609" rx="4" ry="4" style="stroke:#202124;stroke-width:0.5;" width="139" x="74.5" y="281.4609"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="119" x="84.5" y="305.3843">Private resource</text></g><path d="M47.418,42.5409 C49.8428,54.2471 54.6321,69.2896 64,79.4609 C70.691,86.7259 79.1418,92.5902 88.0272,97.2968 " fill="none" style="stroke:#202124;stroke-width:1.4;"/><polygon fill="#202124" points="88.0272,97.2968,81.9464,89.5493,83.6088,94.9564,78.2017,96.6188,88.0272,97.2968" style="stroke:#202124;stroke-width:1.0;"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="74" x="65" y="75.3843">command</text><path d="M144,42.742 C144,58.5203 144,81.4497 144,97.2168 " fill="none" style="stroke:#202124;stroke-width:1.4;"/><polygon fill="#202124" points="144,97.2168,148,88.2168,144,92.2168,140,88.2168,144,97.2168" style="stroke:#202124;stroke-width:1.0;"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="74" x="145" y="75.3843">command</text><path d="M239.4776,42.5262 C236.3474,54.2259 230.7133,69.2665 221,79.4609 C214.095,86.7079 205.4255,92.6097 196.416,97.3696 " fill="none" style="stroke:#202124;stroke-width:1.4;"/><polygon fill="#202124" points="196.416,97.3696,206.2422,96.7022,200.8369,95.034,202.5051,89.6287,196.416,97.3696" style="stroke:#202124;stroke-width:1.0;"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="74" x="235" y="75.3843">command</text><path d="M144,134.742 C144,150.5203 144,173.4497 144,189.2168 " fill="none" style="stroke:#202124;stroke-width:1.4;"/><polygon fill="#202124" points="144,189.2168,148,180.2168,144,184.2168,140,180.2168,144,189.2168" style="stroke:#202124;stroke-width:1.0;"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="52" x="145" y="167.3843">receive</text><path d="M144,226.742 C144,242.5203 144,265.4497 144,281.2168 " fill="none" style="stroke:#202124;stroke-width:1.4;"/><polygon fill="#202124" points="144,281.2168,148,272.2168,144,276.2168,140,272.2168,144,281.2168" style="stroke:#202124;stroke-width:1.0;"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="122" x="145" y="259.3843">exclusive access</text><!--MD5=[0f9946f1ee8c7ef213f5ee489d34559a]
+@startuml
+!pragma layout smetana
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #202124
+  FontColor #202124
+  RoundCorner 8
+}
+
+rectangle "Client H" as CH
+rectangle "Client M" as CM
+rectangle "Client L" as CL
+rectangle "Bounded Port" as P #F3E8E5
+rectangle "Resource owner task" as O
+rectangle "Private resource" as R
+
+CH - -> P : command
+CM - -> P : command
+CL - -> P : command
+P - -> O : receive
+O - -> R : exclusive access
+
+@enduml
+
+PlantUML version 1.2022.7(Mon Aug 22 10:01:30 PDT 2022)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Default Encoding: UTF-8
+Language: en
+Country: null
+--></g></svg>

@@ -1,0 +1,34 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam NoteFontColor #202124
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+  ActorBorderColor #202124
+  ActorBackgroundColor #FFFFFF
+}
+
+hide footbox
+
+participant "ISR or callout" as I
+participant "Event or\nSemaphore" as E
+participant "Worker task" as W
+
+I -> E : short non-blocking signal
+E --> W : make READY
+activate W
+W -> W : perform bounded work
+deactivate W
+
+@enduml

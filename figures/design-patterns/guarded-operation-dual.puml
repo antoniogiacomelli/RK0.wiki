@@ -1,0 +1,50 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Client" as C
+participant "Mutex +\nshared state" as S
+participant "One-slot Port" as P
+participant "Owner +\nprivate state" as O
+
+== Shared-state form ==
+C -> S : kMutexLock()
+activate C
+C -> S : execute operation directly
+C -> S : kMutexUnlock()
+deactivate C
+S --> C : operation completed
+
+== Message-passing form ==
+C -> P : kPortSend(command)
+P --> C : admitted
+O -> P : kPortRecv(command)
+P --> O : copied; slot is free
+activate O
+C -> P : next command may occupy slot
+O -> O : execute current command
+deactivate O
+
+note over C,O
+  Port admission precedes owner execution.
+  Use Channel or an explicit acknowledgement
+  when execution completion is required.
+end note
+
+@enduml

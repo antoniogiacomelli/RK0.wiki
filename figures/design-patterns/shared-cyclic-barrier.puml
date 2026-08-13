@@ -1,0 +1,45 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Worker 1" as W1
+participant "Worker 2" as W2
+participant "Worker 3" as W3
+participant "Barrier monitor\nMutex + count + generation" as B
+
+W1 -> B : lock; save generation g; count = 1
+W1 -> B : kCondWait atomically unlocks and blocks
+note over W1 : WAITING
+W2 -> B : lock; save generation g; count = 2
+W2 -> B : kCondWait atomically unlocks and blocks
+note over W2 : WAITING
+W3 -> B : lock; count = 3
+W3 -> B : count = 0; generation = g + 1
+W3 -> B : broadcast; unlock
+B --> W1 : kCondWait returns with Mutex reacquired
+W1 -> B : recheck generation; unlock
+B --> W2 : kCondWait returns with Mutex reacquired
+W2 -> B : recheck generation; unlock
+
+note over W1,W3
+  Completion is generation advance,
+  not merely a wake notification.
+end note
+
+@enduml

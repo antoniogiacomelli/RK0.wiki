@@ -1,0 +1,70 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Client" as C
+participant "Shared state\nor endpoint" as E
+participant "Receiver\nor server" as S
+
+== Mutex: ownership interval ==
+C -> E : kMutexLock()
+E --> C : ownership granted
+activate C
+C -> E : execute operation directly
+C -> E : kMutexUnlock()
+deactivate C
+E --> C : operation has executed
+
+== Port: admission boundary ==
+C -> E : kPortSend(command)
+E --> C : admitted; client may continue
+S -> E : kPortRecv(command)
+E --> S : copied; Port slot is free
+activate S
+S -> S : execute operation later
+deactivate S
+
+== Rendezvous: copy boundary ==
+C -> E : kRendezvousSend(payload)
+activate C
+S -> E : kRendezvousRecv(buffer)
+E --> S : payload copied
+E --> C : send returns; source is reusable
+deactivate C
+S -> S : process copied value later
+
+== Channel: invocation boundary ==
+C -> E : kChannelCall(request, response)
+activate C
+S -> E : kChannelAccept()
+E --> S : invocation buffers
+activate S
+S -> S : execute operation
+S -> E : kChannelDone()
+deactivate S
+E --> C : call returns; response is complete
+deactivate C
+
+note over C,S
+  Equal serialisation does not imply equal completion.
+  A client can rely only on the fact established
+  at the return boundary of the selected service.
+end note
+
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #202124
+  FontColor #202124
+  RoundCorner 8
+}
+
+rectangle "Client H" as CH
+rectangle "Client M" as CM
+rectangle "Client L" as CL
+rectangle "Bounded Port" as P #F3E8E5
+rectangle "Resource owner task" as O
+rectangle "Private resource" as R
+
+CH --> P : command
+CM --> P : command
+CL --> P : command
+P --> O : receive
+O --> R : exclusive access
+
+@enduml

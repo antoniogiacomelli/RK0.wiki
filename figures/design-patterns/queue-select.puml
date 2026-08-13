@@ -1,0 +1,51 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Producer A" as PA
+participant "Queue A" as QA
+participant "Router" as R
+participant "Queue B" as QB
+participant "Producer B" as PB
+
+R -> R : kEventGet(A | B, ANY)
+note over R : WAITING
+PA -> QA : kMesgQueueSend(item A)
+PA -> R : callback sets event A\nin Producer A's send context
+
+alt Router resumes before B is set
+  R -> R : get returns A; bit A clears
+  R -> QA : drain with RK_NO_WAIT
+  QA --> R : all retained A items
+else B is set before Router resumes
+  PB -> QB : kMesgQueueSend(item B)
+  PB -> R : callback sets event B\nin Producer B's send context
+  R -> R : get returns A | B; both bits clear
+  R -> QA : drain with RK_NO_WAIT
+  QA --> R : all retained A items
+  R -> QB : drain with RK_NO_WAIT
+  QB --> R : all retained B items
+end
+
+note over QA,QB
+  Event bits may coalesce;
+  Queues remain authoritative for item count.
+end note
+
+@enduml

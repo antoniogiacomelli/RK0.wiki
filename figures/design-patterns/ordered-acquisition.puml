@@ -1,0 +1,53 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Client" as C
+participant "Mutex A\nrank 1" as A
+participant "Mutex B\nrank 2" as B
+participant "Supervisor\nowner" as S
+participant "Device\nowner" as D
+
+== Shared state: strict global rank ==
+C -> A : lock A
+A --> C : owns rank 1
+C -> B : lock B
+B --> C : owns rank 1 + rank 2
+C -> C : use both resources
+C -> B : unlock B
+C -> A : unlock A
+
+== Message passing: strict call direction ==
+C -> S : Channel call
+activate S
+S -> D : Channel call
+activate D
+D -> D : device operation
+D --> S : done
+deactivate D
+S --> C : done
+deactivate S
+
+note over S,D
+  Legal direction is Supervisor -> Device.
+  A synchronous Device -> Supervisor call
+  would close a dependency cycle.
+end note
+
+@enduml

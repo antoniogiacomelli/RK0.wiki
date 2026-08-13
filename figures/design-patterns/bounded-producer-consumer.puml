@@ -1,0 +1,51 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Producer" as P
+participant "Bounded FIFO" as Q
+participant "Consumer" as C
+
+alt Queue full
+  P -> Q : send(item)
+  note over P,Q : producer waits for capacity
+  C -> Q : receive(oldest)
+  Q --> C : copied; one slot becomes free
+  Q --> P : sender becomes READY
+  par Ready sender path; scheduling order is unspecified
+    P -> Q : resume; recheck capacity; copy item
+    Q --> P : send completes
+  else Consumer path
+    C -> C : process oldest
+  end
+else Capacity available
+  P -> Q : send(item)
+  Q --> P : copied; send completes
+end
+
+C -> Q : next receive(item); may wait for enqueue
+Q --> C : copied; receive completes
+C -> C : process item
+
+note over P,C
+  Enqueue completion precedes
+  application processing.
+end note
+
+@enduml

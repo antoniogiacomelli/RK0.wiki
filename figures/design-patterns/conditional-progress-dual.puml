@@ -1,0 +1,52 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Waiter / client" as C
+participant "Mutex + predicate\n+ Condition Queue" as M
+participant "Request Port" as Q
+participant "Owner task" as O
+participant "State-changing\nproducer" as P
+
+== Shared-state form ==
+C -> M : lock; predicate is false
+C -> M : kCondWait()
+note over C,M
+  atomically unlock and wait
+end note
+P -> M : lock; change predicate; signal; unlock
+M --> C : reacquire Mutex internally
+C -> M : recheck predicate
+C -> M : execute; unlock
+
+== Message-passing form ==
+C -> Q : kPortSend(take request)
+Q --> C : admitted; client now waits for reply
+O -> Q : kPortRecv()
+Q --> O : copied request
+O -> O : guard false; retain copied request
+P -> Q : kPortSend(state-changing command)
+Q --> P : admitted
+O -> Q : kPortRecv()
+Q --> O : copied command
+O -> O : update state; reevaluate guard
+O -> O : execute retained operation
+O --> C : explicit completion event / reply
+
+@enduml

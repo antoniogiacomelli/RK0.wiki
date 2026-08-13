@@ -1,0 +1,53 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Producer" as P
+participant "Coordination\nstate" as X
+participant "Receptor" as R
+
+== Predicate plus Condition Queue ==
+P -> X : sample = S2; ready = true
+P -> X : kCondSignal()
+note over X : Signal may find no waiter;\nready retains the latest state.
+... receptor runs later ...
+R -> X : lock; test ready; copy S2
+
+== Task Event ==
+P -> X : set READY for S1
+P -> X : set READY for S2
+note over X : One pending bit;\nthe two sets coalesce.
+... receptor runs later ...
+R -> X : get READY once
+
+== Counting Semaphore ==
+P -> X : post credit 1
+P -> X : post credit 2
+note over X : Count is 2, bounded by maxValue.
+... receptor runs later ...
+R -> X : pend twice
+
+== Message Queue ==
+P -> X : send S1
+P -> X : send S2
+note over X : Two copied records,\nbounded by Queue depth.
+... receptor runs later ...
+R -> X : receive S1; receive S2
+
+@enduml

@@ -1,0 +1,52 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Client" as C
+participant "Set monitor" as M
+participant "Allocator Port" as P
+participant "Allocator owner" as O
+participant "Other holder" as H
+
+== Shared-state form ==
+C -> M : lock; request complete mask
+loop while complete set unavailable
+  C -> M : Condition wait releases Mutex
+  H -> M : release mask; signal under Mutex
+  M --> C : reacquire; recheck complete predicate
+end
+C -> M : mark whole mask owned atomically
+C -> M : unlock coordinator
+C -> C : return whole-set lease
+
+== Message-passing form ==
+C -> P : kPortSend(complete-mask request)
+P --> C : send returns; request admitted
+O -> P : kPortRecv()
+P --> O : request copied
+alt complete set unavailable
+  O -> O : retain whole request; grant nothing
+  H -> P : later release command
+  O -> P : kPortRecv()
+  P --> O : release copied
+end
+O -> O : mark complete mask owned atomically
+O --> C : explicit LEASE_GRANTED event
+
+@enduml

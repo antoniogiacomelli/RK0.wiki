@@ -1,0 +1,77 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam NoteFontColor #202124
+
+<style>
+timingDiagram {
+  LineColor #202124
+  FontColor #202124
+  robust {
+    LineColor #7A2518
+  }
+  arrow {
+    LineColor #202124
+  }
+  timeline {
+    LineColor #202124
+  }
+}
+</style>
+
+robust "High priority\nperiod 4" as H
+robust "Medium priority\nperiod 8" as M
+robust "Low priority\nperiod 8" as L
+
+@0
+H is Running
+M is Ready
+L is Ready
+
+@1
+H is Sleeping
+M is Running
+
+@2
+M is Sleeping
+L is Running
+
+@4
+H is Running
+L is Ready
+H -> L : preempts
+
+@5
+H is Sleeping
+L is Running
+
+@6
+L is Sleeping
+
+@8
+H is Running
+M is Ready
+L is Ready
+
+@9
+H is Sleeping
+M is Running
+
+@10
+M is Sleeping
+L is Running
+
+@12
+H is Running
+L is Ready
+
+highlight 0 to 8 #F3E8E5
+
+@enduml

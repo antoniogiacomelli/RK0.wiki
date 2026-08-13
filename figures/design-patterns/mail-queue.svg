@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="328px" preserveAspectRatio="none" style="width:512px;height:328px;background:#FFFFFF;" version="1.1" viewBox="0 0 512 328" width="512px" zoomAndPan="magnify"><defs/><g><line style="stroke:#B8B8B8;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="44" x2="44" y1="54.9219" y2="321.1484"/><line style="stroke:#B8B8B8;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="166.5" x2="166.5" y1="54.9219" y2="321.1484"/><line style="stroke:#B8B8B8;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="245.5" x2="245.5" y1="54.9219" y2="321.1484"/><line style="stroke:#B8B8B8;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="388.5" x2="388.5" y1="54.9219" y2="321.1484"/><rect fill="#FFFFFF" height="31.4609" rx="2.5" ry="2.5" style="stroke:#202124;stroke-width:0.5;" width="79" x="5" y="22.4609"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="65" x="12" y="43.3843">Producer</text><rect fill="#FFFFFF" height="48.9219" rx="2.5" ry="2.5" style="stroke:#202124;stroke-width:0.5;" width="74" x="129.5" y="5"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="60" x="136.5" y="25.9233">Memory</text><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="60" x="136.5" y="43.3843">partition</text><rect fill="#FFFFFF" height="48.9219" rx="2.5" ry="2.5" style="stroke:#202124;stroke-width:0.5;" width="65" x="213.5" y="5"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="51" x="220.5" y="25.9233">Pointer</text><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="45" x="223.5" y="43.3843">queue</text><rect fill="#FFFFFF" height="31.4609" rx="2.5" ry="2.5" style="stroke:#202124;stroke-width:0.5;" width="89" x="344.5" y="22.4609"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="75" x="351.5" y="43.3843">Consumer</text><polygon fill="#202124" points="154.5,84.3828,164.5,88.3828,154.5,92.3828,158.5,88.3828" style="stroke:#202124;stroke-width:1.0;"/><line style="stroke:#202124;stroke-width:1.4;" x1="44.5" x2="160.5" y1="88.3828" y2="88.3828"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="98" x="51.5" y="82.8452">allocate block</text><polygon fill="#202124" points="55.5,115.8438,45.5,119.8438,55.5,123.8438,51.5,119.8438" style="stroke:#202124;stroke-width:1.0;"/><line style="stroke:#202124;stroke-width:1.4;stroke-dasharray:2.0,2.0;" x1="49.5" x2="165.5" y1="119.8438" y2="119.8438"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="93" x="61.5" y="114.3062">block pointer</text><line style="stroke:#202124;stroke-width:1.4;" x1="44.5" x2="86.5" y1="151.3047" y2="151.3047"/><line style="stroke:#202124;stroke-width:1.4;" x1="86.5" x2="86.5" y1="151.3047" y2="164.3047"/><line style="stroke:#202124;stroke-width:1.4;" x1="45.5" x2="86.5" y1="164.3047" y2="164.3047"/><polygon fill="#202124" points="55.5,160.3047,45.5,164.3047,55.5,168.3047,51.5,164.3047" style="stroke:#202124;stroke-width:1.0;"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="66" x="51.5" y="145.7671">fill record</text><polygon fill="#202124" points="234,191.7656,244,195.7656,234,199.7656,238,195.7656" style="stroke:#202124;stroke-width:1.0;"/><line style="stroke:#202124;stroke-width:1.4;" x1="44.5" x2="240" y1="195.7656" y2="195.7656"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="119" x="51.5" y="190.228">enqueue pointer</text><polygon fill="#202124" points="377,223.2266,387,227.2266,377,231.2266,381,227.2266" style="stroke:#202124;stroke-width:1.0;"/><line style="stroke:#202124;stroke-width:1.4;stroke-dasharray:2.0,2.0;" x1="246" x2="383" y1="227.2266" y2="227.2266"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="119" x="253" y="221.689">dequeue pointer</text><line style="stroke:#202124;stroke-width:1.4;" x1="389" x2="431" y1="258.6875" y2="258.6875"/><line style="stroke:#202124;stroke-width:1.4;" x1="431" x2="431" y1="258.6875" y2="271.6875"/><line style="stroke:#202124;stroke-width:1.4;" x1="390" x2="431" y1="271.6875" y2="271.6875"/><polygon fill="#202124" points="400,267.6875,390,271.6875,400,275.6875,396,271.6875" style="stroke:#202124;stroke-width:1.0;"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="109" x="396" y="253.1499">process record</text><polygon fill="#202124" points="177.5,299.1484,167.5,303.1484,177.5,307.1484,173.5,303.1484" style="stroke:#202124;stroke-width:1.0;"/><line style="stroke:#202124;stroke-width:1.4;" x1="171.5" x2="388" y1="303.1484" y2="303.1484"/><text fill="#000000" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="71" x="183.5" y="297.6108">free block</text><!--MD5=[d3bb09bbbe0cc211c294151cf243ae55]
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam NoteFontColor #202124
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Producer" as P
+participant "Memory\npartition" as M
+participant "Pointer\nqueue" as Q
+participant "Consumer" as C
+
+P -> M : allocate block
+M - -> P : block pointer
+P -> P : fill record
+P -> Q : enqueue pointer
+Q - -> C : dequeue pointer
+C -> C : process record
+C -> M : free block
+
+@enduml
+
+PlantUML version 1.2022.7(Mon Aug 22 10:01:30 PDT 2022)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Default Encoding: UTF-8
+Language: en
+Country: null
+--></g></svg>

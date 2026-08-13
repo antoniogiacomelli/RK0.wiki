@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #202124
+  FontColor #202124
+  RoundCorner 8
+}
+top to bottom direction
+
+rectangle "Serialised\napplication relation" as R #F3E8E5
+rectangle "Coordination\nauthority" as A
+
+together {
+  rectangle "Shared state\ncaller owns and executes" as S
+  rectangle "Message passing\nowner receives and executes" as M
+}
+
+rectangle "Mutex\ncompletion: unlock" as SM
+rectangle "One-slot Port: admission\nRendezvous: copy\nChannel: done" as MM
+
+R --> A
+A --> S
+A --> M
+S --> SM
+M --> MM
+
+@enduml

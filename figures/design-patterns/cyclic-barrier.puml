@@ -1,0 +1,42 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Worker 1" as W1
+participant "Worker 2" as W2
+participant "Worker 3" as W3
+participant "Barrier owner\nPort + round state" as B
+
+W1 -> B : send arrival; then wait release event
+B -> B : receive; record W1 in current round
+W2 -> B : send arrival; then wait release event
+B -> B : receive; record W2 in current round
+W3 -> B : send final arrival; then wait release event
+B -> B : receive; current round is complete
+B -> B : kSchLock()
+B --> W1 : release event
+B --> W2 : release event
+B --> W3 : release event
+B -> B : begin next logical round
+B -> B : kSchUnlock(); released workers may run
+
+note over W1,B
+  The event bit is untagged; fixed membership
+  and one arrival per member define the round.
+end note
+
+@enduml

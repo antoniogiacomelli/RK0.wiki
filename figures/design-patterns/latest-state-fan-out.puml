@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #202124
+  FontColor #202124
+  RoundCorner 8
+}
+
+rectangle "Task writer\nscheduler lock\nreserve + publish\nunlock" as W
+rectangle "Current complete\nversion" as C #F3E8E5
+rectangle "Reader 1\nget / unget" as R1
+rectangle "Reader 2\nget / unget" as R2
+rectangle "Reader 3\nget / unget" as R3
+rectangle "Previous version" as O
+
+W --> C
+C --> R1
+C --> R2
+C --> R3
+C ..> O : retained while in use
+
+note bottom of W
+  v0.60.1 wrapper is task-only;
+  scheduler lock does not exclude an ISR.
+end note
+
+@enduml

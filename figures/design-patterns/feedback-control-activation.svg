@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="247px" preserveAspectRatio="none" style="width:231px;height:247px;background:#FFFFFF;" version="1.1" viewBox="0 0 231 247" width="231px" zoomAndPan="magnify"><defs/><g><!--MD5=[626ad08abde0879284d52f51a0eb42aa]
+entity P--><g id="elem_P"><rect fill="#FFFFFF" height="54.9219" rx="4" ry="4" style="stroke:#202124;stroke-width:0.5;" width="90" x="7" y="4.9219"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="56" x="17" y="28.8452">Periodic</text><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="70" x="17" y="46.3062">activation</text></g><!--MD5=[68f82070d0aec4ff4b64d9b1102926da]
+entity E--><g id="elem_E"><rect fill="#FFFFFF" height="54.9219" rx="4" ry="4" style="stroke:#202124;stroke-width:0.5;" width="110" x="115" y="4.9219"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="90" x="125" y="28.8452">Event-driven</text><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="70" x="125" y="46.3062">activation</text></g><!--MD5=[22029b2902cbfefb11350e8ee6e306b3]
+entity F--><g id="elem_F"><rect fill="#F3E8E5" height="54.9219" rx="4" ry="4" style="stroke:#202124;stroke-width:0.5;" width="145" x="38.5" y="95.9219"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="125" x="48.5" y="119.8452">Feedback-control</text><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="30" x="48.5" y="137.3062">loop</text></g><!--MD5=[770389ab9df153645bc6ef28055eb2b5]
+entity A--><g id="elem_A"><rect fill="#FFFFFF" height="54.9219" rx="4" ry="4" style="stroke:#202124;stroke-width:0.5;" width="155" x="33.5" y="186.9219"/><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="135" x="43.5" y="210.8452">Sample, compute,</text><text fill="#202124" font-family="Arial" font-size="15" lengthAdjust="spacing" textLength="56" x="43.5" y="228.3062">actuate</text></g><path d="M69.7019,60.1248 C77.1694,71.3893 85.8444,84.4753 93.3105,95.7378 " fill="none" style="stroke:#202124;stroke-width:1.4;"/><polygon fill="#202124" points="93.3105,95.7378,91.6717,86.0262,90.5479,91.5703,85.0038,90.4465,93.3105,95.7378" style="stroke:#202124;stroke-width:1.0;"/><path d="M152.2981,60.1248 C144.8306,71.3893 136.1556,84.4753 128.6895,95.7378 " fill="none" style="stroke:#202124;stroke-width:1.4;"/><polygon fill="#202124" points="128.6895,95.7378,136.9962,90.4465,131.4521,91.5703,130.3283,86.0262,128.6895,95.7378" style="stroke:#202124;stroke-width:1.0;"/><path d="M111,151.1248 C111,162.3893 111,175.4753 111,186.7378 " fill="none" style="stroke:#202124;stroke-width:1.4;"/><polygon fill="#202124" points="111,186.7378,115,177.7378,111,181.7378,107,177.7378,111,186.7378" style="stroke:#202124;stroke-width:1.0;"/><!--MD5=[7190eb5f88954688e71db68341b2d4d9]
+@startuml
+!pragma layout smetana
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #202124
+  FontColor #202124
+  RoundCorner 8
+}
+
+rectangle "Periodic\nactivation" as P
+rectangle "Event-driven\nactivation" as E
+rectangle "Feedback-control\nloop" as F #F3E8E5
+rectangle "Sample, compute,\nactuate" as A
+
+P - -> F
+E - -> F
+F - -> A
+
+@enduml
+
+PlantUML version 1.2022.7(Mon Aug 22 10:01:30 PDT 2022)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Default Encoding: UTF-8
+Language: en
+Country: null
+--></g></svg>

@@ -1,0 +1,43 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam NoteFontColor #202124
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Sender" as S
+participant "Receiver" as R
+
+alt Sender arrives first
+  S -> R : kRendezvousSend(receiver,\npayload, bytes, timeout)
+  note over S
+    WAITING
+  end note
+  R -> R : kRendezvousRecv(buffer,\n&actualBytes, timeout)
+  R --> S : payload copied; send completes
+else Receiver arrives first
+  R -> R : kRendezvousRecv(buffer,\n&actualBytes, timeout)
+  note over R
+    WAITING
+  end note
+  S -> R : kRendezvousSend(receiver, payload,\nbytes, timeout) and direct copy
+  note over S,R
+    both calls can complete
+  end note
+end
+
+@enduml

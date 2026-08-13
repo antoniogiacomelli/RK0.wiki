@@ -1,0 +1,35 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+skinparam NoteFontColor #202124
+skinparam sequence {
+  LifeLineBorderColor #B8B8B8
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #202124
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #202124
+}
+
+hide footbox
+
+participant "Producer" as P
+participant "Memory\npartition" as M
+participant "Pointer\nqueue" as Q
+participant "Consumer" as C
+
+P -> M : allocate block
+M --> P : block pointer
+P -> P : fill record
+P -> Q : enqueue pointer
+Q --> C : dequeue pointer
+C -> C : process record
+C -> M : free block
+
+@enduml

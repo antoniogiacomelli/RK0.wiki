@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #202124
+skinparam ArrowThickness 1.4
+skinparam StateBorderColor #202124
+skinparam StateBackgroundColor #FFFFFF
+skinparam StateFontColor #202124
+skinparam NoteBorderColor #7A2518
+skinparam NoteBackgroundColor #F3E8E5
+
+left to right direction
+
+[*] --> CLOSED
+CLOSED --> OPEN : EV_OPEN / UnlockLatch()
+OPEN --> CLOSED : EV_CLOSE / LockLatch()
+
+note bottom of CLOSED
+  The same Dispatch(event) is called
+  either by a Mutex-owning caller or
+  by the task that owns the event Port.
+end note
+
+@enduml

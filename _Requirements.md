@@ -2,7 +2,7 @@
 
 This page records requirements currently exercised by the Unity and QEMU test harnesses. Requirement IDs come from QEMU `UT_CASE` tags where the harness provides them. Host-side Unity tests are treated as parity coverage for matching test names.
 
-The active QEMU unit-test runner is `tests/qemu/scripts/qemu/run_unit_tests.sh`, invoked through `Makefile.ut`. Its active module list is: `kversion`, `kmem`, `kmrm`, `ksema`, `kmutex`, `kscheduler`, `kmesgq`, `krendezvous`, `kchannel`, `ktaskevents`, `ksleepq`, and `ktimer`.
+The active QEMU unit-test runner is `tests/qemu/scripts/qemu/run_unit_tests.sh`, invoked through `Makefile.ut`. Its active module list is: `kversion`, `kmem`, `kmrm`, `ksema`, `kmutex`, `kscheduler`, `kmesgq`, `ksynchmesg`, `kmesg`, `ktaskevents`, `ksleepq`, and `ktimer`.
 
 ## Sections
 
@@ -13,21 +13,19 @@ The active QEMU unit-test runner is `tests/qemu/scripts/qemu/run_unit_tests.sh`,
 - [Mutex](#mutex)
 - [Scheduler and Task Lifecycle](#scheduler-and-task-lifecycle)
 - [Message Queue](#message-queue)
-- [Channel](#channel)
-- [Port](#port)
+- [Synchronous Message](#synchronous-message)
+- [Asynchronous Direct Message](#asynchronous-direct-message)
 - [Task Event](#task-event)
 - [Sleep Queue](#sleep-queue)
 - [Sleep and Timer](#sleep-and-timer)
-- [Task Exchange](#task-exchange)
 
 ## Harness Notes
 
 - QEMU cases use `ut_framework.h`, `UT_CHECK`, `UT_CASE`, and module-level pass/fail markers.
-- `utRunCases_` sanitizes scheduler-facing globals, fault state, forced ISR state, timeout lists, and deferred post-processing state between cases.
+- `utRunCases_` sanitizes scheduler-facing globals, fault state, forced ISR state, timeout lists, pending synthetic PendSV state, and deferred post-processing state between cases.
 - QEMU cases use synthetic task contexts for branch-level kernel API testing unless a case explicitly creates tasks and relies on real dispatch.
 - `tests/qemu/apps/qemu_sched_preempt_unlock.c` is a separate scheduler conformance app run through `run_scheduler_tests.sh`; it is captured in Scheduler and Task Lifecycle.
-- `kchannel` in the active QEMU runner maps to `tests/qemu/apps/ut_kport_new.c`, which tests the task-backed Channel request path. `kport` is accepted as a compatibility alias. The older `tests/qemu/apps/ut_kport.c` port tests remain documented separately.
-- `tests/qemu/apps/ut_kipc.c` only states that IPC-style ports were removed, so it does not define active requirements.
+- Removed module arguments are skipped by the active QEMU runner and do not define active requirements here.
 
 ## Kernel Version
 
@@ -63,6 +61,7 @@ Sources: `tests/qemu/apps/ut_kmem.c`, `tests/Unity/test_kmem.c`.
 | MEM_RQ_06 | `kMemPartitionFree` shall make the most recently freed block the next block reused by allocation. | `test_kMemPartitionFree_reuses_most_recently_freed_block_first` |
 | MEM_RQ_07 | `kMemPartitionAlloc` shall reject invalid or uninitialized partition objects without corrupting allocator state. | `test_kMemPartitionAlloc_detects_invalid_object` |
 | MEM_RQ_08 | `kMemPartitionFree` shall reject pointers outside the partition range and preserve allocator state. | `test_kMemPartitionFree_rejects_pointer_outside_partition_range` |
+| MEM_RQ_09 | `kMemPartitionFree` shall reject a double-free attempt for a block already on the free list. | `test_kMemPartitionFree_rejects_double_free_in_free_list` |
 
 
 ## Most-Recent-Message Buffer
@@ -80,6 +79,10 @@ Source: `tests/qemu/apps/ut_kmrm.c`.
 | MRM_RQ_04 | `kMRMReserve` shall allocate a new buffer when the current buffer is still in use by readers. | `test_kMRMReserve_allocates_new_buffer_when_current_is_in_use` |
 | MRM_RQ_05 | `kMRMUnget` shall release stale buffers back to the backing memory pool. | `test_kMRMUnget_releases_stale_buffer_to_pool` |
 | MRM_RQ_06 | MRM APIs shall reject null, uninitialized, and invalid objects with the expected error paths. | `test_kMRM_api_rejects_null_uninitialised_and_invalid_objects` |
+| MRM_RQ_07 | `kMRMInit` shall roll back internal partition state when data-pool initialization fails. | `test_kMRMInit_rolls_back_buffer_partition_on_data_pool_failure` |
+| MRM_RQ_08 | `kMRMPublish` shall release an unused previous current buffer before installing a new current buffer. | `test_kMRMPublish_releases_unused_current_buffer` |
+| MRM_RQ_09 | `kMRMPublish` shall reject free-list or foreign buffers. | `test_kMRMPublish_rejects_free_or_foreign_buffer` |
+| MRM_RQ_10 | `kMRMUnget` shall reject a double unget of the same get token. | `test_kMRMUnget_rejects_double_unget` |
 
 
 ## Semaphore
@@ -171,71 +174,74 @@ Sources: `tests/qemu/apps/ut_kmesgq.c`, `tests/Unity/test_kmesgq.c`.
 | MSGQ_RQ_03 | Message queues shall preserve FIFO order across queued messages. | `test_kMesgQueueSendRecv_is_by_copy_and_preserves_fifo_order` |
 | MSGQ_RQ_04 | Receive with `RK_NO_WAIT` on an empty queue shall return empty without blocking. | `test_kMesgQueue_no_wait_returns_empty_and_full_without_blocking` |
 | MSGQ_RQ_05 | Send with `RK_NO_WAIT` on a full queue shall return full without blocking. | `test_kMesgQueue_no_wait_returns_empty_and_full_without_blocking` |
-| MSGQ_RQ_06 | Owner-only receive shall be enforced when a message queue has an owner. | `test_kMesgQueue_owner_only_receiver_is_enforced` |
+| MSGQ_RQ_06 | Any task shall be able to receive from an initialized message queue object. | `test_kMesgQueue_any_task_can_receive_from_queue_object` |
 | MSGQ_RQ_07 | The configured notify callback shall run on successful send. | `test_kMesgQueue_notify_callback_runs_on_successful_send` |
 | MSGQ_RQ_08 | `kMesgQueueReset` shall clear queued messages and wake a waiting task. | `test_kMesgQueueReset_clears_queue_and_wakes_waiter` |
 | MSGQ_RQ_09 | `kMesgQueueReset` from ISR context shall defer processing when waiters exist. | `test_kMesgQueueReset_in_isr_defers_when_waiters_exist` |
-| MSGQ_RQ_10 | Single-slot message queue initialization shall configure an empty mailbox-like queue. | `test_kMesgQueueSingleSlotInit_configures_queue_and_empty_state` |
+| MSGQ_RQ_10 | Single-slot message queue initialization shall configure an empty single-slot queue. | `test_kMesgQueueSingleSlotInit_configures_queue_and_empty_state` |
 | MSGQ_RQ_11 | Single-slot send/receive shall preserve copy semantics and empty the slot after receive. | `test_kMesgQueueSingleSlotSendRecv_roundtrip_is_by_copy` |
 | MSGQ_RQ_12 | `kMesgQueuePeek` shall read a single-slot message without consuming it. | `test_kMesgQueueSingleSlotPeek_is_non_destructive` |
 | MSGQ_RQ_13 | Single-slot overwrite post shall replace the currently queued message. | `test_kMesgQueueSingleSlotPostOvw_overwrites_existing_message` |
-| MSGQ_RQ_14 | Single-slot owner assignment shall be single-shot and shall gate receive-side access. | `test_kMesgQueueSingleSlotOwner_enforces_single_assignment_and_owner_only_receive` |
-| MSGQ_RQ_15 | Single-slot reset shall empty the queue while preserving owner routing. | `test_kMesgQueueSingleSlotReset_empties_queue_and_keeps_owner` |
-| MSGQ_RQ_16 | Receiving from an owned queue with waiting senders shall boost the owner to the head waiting sender priority. | `test_kMesgQueueRecv_boosts_owner_to_head_waiting_sender_priority` |
-| MSGQ_RQ_17 | Owner priority shall track remaining waiting senders and restore when no longer needed. | `test_kMesgQueueRecv_owner_priority_tracks_remaining_waiters` |
-| MSGQ_RQ_18 | Reset shall wake waiting senders and restore owner effective priority to nominal. | `test_kMesgQueueReset_restores_owner_priority_after_waiting_senders_clear` |
+| MSGQ_RQ_14 | Any task shall be able to receive from an initialized single-slot message queue object. | `test_kMesgQueueSingleSlot_any_task_can_receive_from_queue_object` |
+| MSGQ_RQ_15 | Single-slot reset shall empty the queue. | `test_kMesgQueueSingleSlotReset_empties_queue` |
+| MSGQ_RQ_16 | Empty receive shall leave waiting senders queued until receiver-side progress creates space. | `test_kMesgQueueRecv_empty_leaves_waiting_senders_queued` |
+| MSGQ_RQ_17 | Receive shall wake waiting senders by priority when space becomes available. | `test_kMesgQueueRecv_wakes_waiting_senders_by_priority` |
+| MSGQ_RQ_18 | Reset shall wake waiting senders. | `test_kMesgQueueReset_wakes_waiting_senders` |
+| MSGQ_RQ_19 | Message queue operations shall not impose a task-owner mutex restriction. | `test_kMesgQueue_has_no_task_owner_mutex_restriction` |
+| MSGQ_RQ_20 | Broadcast shall require a single-slot message queue and at least one blocked broadcast receiver. | `test_kMesgQueueBroadcast_requires_single_slot_and_waiter` |
+| MSGQ_RQ_21 | Broadcast shall deliver only to blocked broadcast receivers. | `test_kMesgQueueBroadcast_delivers_to_blocked_broadcast_receivers_only` |
+| MSGQ_RQ_22 | Nonblocking broadcast receive shall not consume a normal queued message. | `test_kMesgQueueBroadcastRecv_nowait_does_not_consume_normal_message` |
 
 
-## Channel
+## Synchronous Message
 
 
-Source: `tests/qemu/apps/ut_kport_new.c`.
+Source: `tests/qemu/apps/ut_ksynchmesg.c`.
 
-The active QEMU `kchannel` module target builds `ut_kport_new.c`. Channel has no `RK_CHANNEL` object: the server task owns an implicit endpoint, and each blocked caller carries its request metadata in its TCB. `RK_CALL_DATA` is stack-local server-side accept data.
-
-### Requirements
-
-| ID | Requirement | Covered by |
-| --- | --- | --- |
-| CHAN_RQ_01 | A server task shall expose an implicit Channel endpoint; `kChannelAccept` with `RK_NO_WAIT` shall report empty when no caller is queued. | `test_kChannel_endpoint_is_implicit_and_empty_accept_reports_empty` |
-| CHAN_RQ_02 | `kChannelCall` shall reject invalid entry conditions before mutating caller metadata. | `test_kChannelCall_rejects_invalid_entry_without_mutation` |
-| CHAN_RQ_03 | `kChannelAccept` shall copy caller TCB request metadata into stack-local `RK_CALL_DATA` and mark the caller active. | `test_kChannelAccept_copies_stack_call_data_from_caller_tcb` |
-| CHAN_RQ_04 | `kChannelAccept` shall select the highest-priority queued caller; `kChannelDone` shall restore server priority and release the active caller. | `test_kChannelAccept_prioritizes_highest_caller_and_done_restores` |
-| CHAN_RQ_05 | `kChannelDone` shall reject null, missing, or inactive call data. | `test_kChannelDone_rejects_invalid_call_data` |
-| CHAN_RQ_06 | Channel call, accept, and done operations shall reject entry when the running task owns any mutex. | `test_kChannel_rejects_coordination_while_task_owns_mutex` |
-| CHAN_RQ_07 | Queued Channel caller timeout shall remove the caller from the server queue and clear caller Channel metadata. | `test_kChannelTimeout_queued_call_clears_caller_metadata` |
-| CHAN_RQ_08 | Active Channel caller timeout shall abandon the request; later `kChannelDone` shall clear the abandoned active call without reusing stale payload metadata. | `test_kChannelTimeout_active_call_abandons_then_done_clears` |
-
-
-## Port
-
-
-Sources: `tests/qemu/apps/ut_kport.c`, `tests/Unity/test_kport.c`.
-
-The active QEMU runner maps `kchannel` to the newer Channel test app and keeps `kport` only as a compatibility alias. This file captures the legacy port requirements still represented by the port test app and Unity parity tests.
+Synchronous Message is task-to-task unbuffered message passing. The same endpoint supports one-way send/receive and Invocation, where a caller sends a request, the server accepts it, and the server later replies to the still-blocked caller. A task endpoint is initialized for either synchronous message passing or asynchronous direct messages, not both.
 
 ### Requirements
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| PORT_RQ_01 | `kPortInit` shall require port metadata words and set the server endpoint for a valid port. | `test_kPortInit_requires_metadata_words_and_sets_server_endpoint` |
-| PORT_RQ_02 | Port ownership shall be single-assignment. | `test_kPortOwner_is_single_assignment` |
-| PORT_RQ_03 | `kPortSend` shall write sender metadata and no reply route for one-way sends. | `test_kPortSend_writes_sender_metadata_and_null_reply_route` |
-| PORT_RQ_04 | `kPortRecv` shall reject a receiver that is not the port owner. | `test_kPortRecv_rejects_non_owner_receiver` |
-| PORT_RQ_05 | Port receive paths shall adopt the sender/client priority while the server is handling the request. | `test_kPortRecv_and_server_done_move_ready_server_between_priority_queues`, `test_kPortSend_and_recv_adopts_sender_priority`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion` |
-| PORT_RQ_06 | `kPortServerDone` and reply-done paths shall restore server priority to nominal when request handling ends. | `test_kPortRecv_and_server_done_move_ready_server_between_priority_queues`, `test_kPortSend_and_recv_adopts_sender_priority`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion` |
-| PORT_RQ_07 | Port priority adoption shall prevent unrelated tasks from running ahead of the boosted server. | `test_kPortRecv_priority_adoption_prevents_unrelated_task_inversion`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion` |
-| PORT_RQ_08 | Multiple queued clients shall preserve priority adoption invariants across the supported priority range. | `test_kPort_multiple_clients_priority_range_preserves_invariants` |
-| PORT_RQ_09 | `kPortSendRecv` shall initialize the reply box and set call metadata for the server. | `test_kPortSendRecv_initialises_reply_box_and_sets_call_metadata` |
-| PORT_RQ_10 | `kPortSendRecv` shall reject a reply box owned by another task and shall leave the request unsent. | `test_kPortSendRecv_rejects_reply_box_owned_by_other_task` |
-| PORT_RQ_11 | Port reply APIs shall require a reply box in received message metadata. | `test_kPortReply_requires_reply_box_in_message_metadata` |
-| PORT_RQ_12 | `kPortReplyDone` shall demote the server even when posting the reply fails. | `test_kPortReplyDone_demotes_server_even_when_reply_fails` |
-| PORT_RQ_13 | `kPortReplyDone` shall post the reply and demote the server after a successful reply. | `test_kPortReplyDone_posts_reply_and_demotes_server`, `test_kPortSendRecv_priority_adoption_prevents_unrelated_task_inversion` |
-| PORT_RQ_14 | `kPortSendRecv` shall support multiple clients and deliver each matching reply. | `test_kPortSendRecv_multiple_clients_sum_reply` |
-| PORT_RQ_15 | `kPortSendRecv` shall handle timeout paths by cleaning wait state and discarding stale replies before waiting for a new reply. | `test_kPortSendRecv_timeout_marks_client_timeout_path_and_cleans_wait_state`, `test_kPortSendRecv_discards_stale_reply_before_waiting_for_new_reply` |
-| PORT_RQ_16 | `kPortReplyDone` shall fail fast when the reply mailbox is full and still demote the server. | `test_kPortReplyDone_fails_fast_on_full_reply_mailbox_and_demotes_server` |
-| PORT_RQ_17 | Port send-with-reply-box/mailbox APIs shall install a reply route visible to the server. | `test_kPortSendWithReplyBox_and_kPortReplyMsgDone_roundtrip`, `test_kPortSendWithReplyMailbox_and_kPortReplyDone_roundtrip` |
-| PORT_RQ_18 | `kPortReplyMsgDone` shall post reply messages through the supplied reply route. | `test_kPortSendWithReplyBox_and_kPortReplyMsgDone_roundtrip` |
+| SYNCH_MESG_RQ_01 | `kSynchMesgInit` shall configure a task-backed endpoint and its maximum message size. | `test_kSynchMesgInit_configures_task_endpoint_and_size` |
+| SYNCH_MESG_RQ_02 | `kSynchMesgInit` shall validate null or uninitialized tasks, invalid message sizes, and double initialization. | `test_kSynchMesgInit_validates_task_size_and_double_init` |
+| SYNCH_MESG_RQ_03 | `kSyncRecv` shall require a configured endpoint and return buffer-empty for empty no-wait receive. | `test_kSyncRecv_requires_endpoint_and_empty_nowait` |
+| SYNCH_MESG_RQ_04 | `kSynchSendWait` with no waiting receiver and `RK_NO_WAIT` shall not buffer the message. | `test_kSynchSendWait_nowait_without_receiver_does_not_buffer` |
+| SYNCH_MESG_RQ_05 | `kSynchSendWait` shall copy directly into a receiver that is already waiting. | `test_kSynchSendWait_directly_copies_to_waiting_receiver` |
+| SYNCH_MESG_RQ_06 | `kSyncRecv` shall copy a pending send slot and release the blocked sender. | `test_kSyncRecv_copies_slot_and_releases_sender` |
+| SYNCH_MESG_RQ_07 | Sender timeout cleanup shall promote the next waiting sender when one is queued. | `test_kSynchMesgTimeoutSend_promotes_next_waiting_sender` |
+| SYNCH_MESG_RQ_08 | Sender timeout cleanup shall invalidate the timed-out payload so a later receive cannot consume stale data. | `test_kSynchMesgTimeoutSend_invalidates_timed_out_message` |
+| SYNCH_MESG_RQ_09 | Synchronous message APIs shall reject invalid arguments and invalid timeout values. | `test_kSynchMesg_api_rejects_invalid_args_and_timeout` |
+| SYNCH_MESG_RQ_10 | Synchronous message send, receive, accept, and reply operations shall reject entry when the running task owns any mutex. | `test_kSynchMesg_rejects_coordination_while_task_owns_mutex` |
+| SYNCH_MESG_RQ_11 | `kSynchMesgCall` shall use `RK_SYNCH_ATTR` and validate request, reply, size, and timeout fields before mutating caller state. | `test_kSynchMesgCall_validates_attr_and_size` |
+| SYNCH_MESG_RQ_12 | `kSynchMesgAccept` shall copy the request into server storage and fill stack-local `RK_SYNCH_CALL_DATA`. | `test_kSynchMesgAccept_copies_request_and_marks_active` |
+| SYNCH_MESG_RQ_13 | `kSynchMesgAccept` shall select the highest-priority queued caller and mark it active. | `test_kSynchMesgAccept_copies_request_and_marks_active` |
+| SYNCH_MESG_RQ_14 | `kSynchMesgReply` shall copy the reply into the caller buffer, record reply byte count, and ready the caller. | `test_kSynchMesgReply_copies_reply_readies_caller_and_restores_priority` |
+| SYNCH_MESG_RQ_15 | Active Invocation priority contribution shall be removed when reply completes. | `test_kSynchMesgReply_copies_reply_readies_caller_and_restores_priority` |
+| SYNCH_MESG_RQ_16 | Queued Invocation timeout cleanup shall remove the caller and clear its metadata. | `test_kSynchMesgTimeoutCall_cleans_queued_and_abandoned_calls` |
+| SYNCH_MESG_RQ_17 | Active Invocation timeout cleanup shall abandon the call; later reply cleanup shall not copy a stale reply. | `test_kSynchMesgTimeoutCall_cleans_queued_and_abandoned_calls` |
+
+
+## Asynchronous Direct Message
+
+
+Source: `tests/qemu/apps/ut_kmesg.c`.
+
+Asynchronous Direct Message is task-to-task pointer transfer from a message pool to a task endpoint. The sender allocates `RK_MESG`, fills its payload, sends the pointer, and gives up ownership. The receiver waits on its task endpoint and returns the message to its pool after processing. A task endpoint is initialized for either asynchronous direct messages or synchronous message passing, not both.
+
+### Requirements
+
+| ID | Requirement | Covered by |
+| --- | --- | --- |
+| ASYNCH_MESG_RQ_01 | Message pool initialization, allocation, payload access, sender metadata access, exhaustion, and free shall preserve pool ownership. | `test_kMesgPool_alloc_free_and_payload_metadata` |
+| ASYNCH_MESG_RQ_02 | `kMesgEndpointInit` shall initialize a task endpoint, reject invalid or double initialization, and enforce the synchronous/asynchronous endpoint policy. | `test_kMesgEndpointInit_enforces_endpoint_policy` |
+| ASYNCH_MESG_RQ_03 | `kMesgSend` shall queue the message pointer without copying payload and record sender handle and sender ID. | `test_kMesgSend_queues_pointer_and_records_sender` |
+| ASYNCH_MESG_RQ_04 | `kMesgWait(RK_ANY_TASK, ...)` shall dequeue a queued message and allow the receiver to return it to the pool. | `test_kMesgWait_any_task_dequeues_and_returns_to_pool` |
+| ASYNCH_MESG_RQ_05 | Sender-filtered wait shall select a matching sender while preserving nonmatching queued messages. | `test_kMesgWait_specific_sender_preserves_other_messages` |
+| ASYNCH_MESG_RQ_06 | `kMesgSend` shall deliver directly to an already waiting matching endpoint without adding the message to the endpoint queue. | `test_kMesgSend_delivers_directly_to_waiting_endpoint` |
+| ASYNCH_MESG_RQ_07 | Asynchronous direct message APIs shall reject invalid arguments, invalid endpoint state, invalid message state, and invalid timeout values. | `test_kMesg_api_rejects_invalid_args_and_states` |
+| ASYNCH_MESG_RQ_08 | Asynchronous direct message support shall build only with message queue support enabled. | `test_kMesg_config_requires_message_queue_support` |
 
 
 ## Task Event
@@ -267,13 +273,13 @@ Source: `tests/qemu/apps/ut_ksleepq.c`.
 | ID | Requirement | Covered by |
 | --- | --- | --- |
 | SLPQ_RQ_01 | `kSleepQueueInit` shall initialize sleep queue fields for a valid queue object. | `test_kSleepQueueInit_sets_expected_fields` |
-| SLPQ_RQ_02 | `kSleepQueueWait` with `RK_NO_WAIT` shall return without enqueueing the current task. | `test_kSleepQueueWait_nowait_is_noop_and_does_not_enqueue` |
-| SLPQ_RQ_03 | `kSleepQueueWait` shall validate timeout values and ISR usage rules. | `test_kSleepQueueWait_validates_timeout_and_isr_rules` |
+| SLPQ_RQ_02 | `kSleepQueueSleep` with `RK_NO_WAIT` shall return without enqueueing the current task. | `test_kSleepQueueSleep_nowait_is_noop_and_does_not_enqueue` |
+| SLPQ_RQ_03 | `kSleepQueueSleep` shall validate timeout values and ISR usage rules. | `test_kSleepQueueSleep_validates_timeout_and_isr_rules` |
 | SLPQ_RQ_04 | `kSleepQueueSignal` shall wake the highest-priority waiter. | `test_kSleepQueueSignal_wakes_highest_priority_waiter` |
 | SLPQ_RQ_05 | `kSleepQueueWake` shall wake up to the requested number of waiters and report remaining waiters. | `test_kSleepQueueWake_wakes_up_to_n_and_reports_remaining` |
 | SLPQ_RQ_06 | `kSleepQueueWake` with a zero count shall flush all waiters. | `test_kSleepQueueWake_zero_flushes_all_waiters` |
 | SLPQ_RQ_07 | `kSleepQueueWake` from ISR context shall defer wake processing and require a null unreleased-pointer output. | `test_kSleepQueueWake_from_isr_defers_and_requires_null_unreleased_ptr` |
-| SLPQ_RQ_08 | `kSleepQueueBlockReadyTask` and `kSleepQueueReady` shall move READY tasks between blocked-on-queue and ready states. | `test_kSleepQueueBlockReadyTask_and_ready_move_task_between_states` |
+| SLPQ_RQ_08 | `kSleepQueueUnready` and `kSleepQueueReady` shall move READY tasks between blocked-on-queue and ready states. | `test_kSleepQueueUnready_and_ready_move_task_between_states` |
 | SLPQ_RQ_09 | `kSleepQueueQuery` shall report the number of waiting tasks. | `test_kSleepQueueQuery_reports_waiting_count` |
 
 
@@ -306,31 +312,3 @@ Source: `tests/qemu/apps/ut_ktimer.c`.
 | ATMR_RQ_04 | A phased timer shall delay its first callback by the configured phase. | `test_kTimer_phase_delays_first_callback` |
 | ATMR_RQ_05 | `kTimerCancel` shall remove an active timer, including a single armed head timer, and prevent canceled callbacks. | `test_kTimerCancel_active_timer_prevents_cancelled_callback`, `test_kTimerCancel_single_head_timer_succeeds` |
 | ATMR_RQ_06 | `kTimerCancel` shall reject a null timer object. | `test_kTimerCancel_rejects_null_object` |
-
-
-## Task Exchange
-
-
-Sources: `tests/qemu/apps/ut_kexchange.c`, `tests/qemu/apps/ut_kexchange_new.c`.
-
-The active QEMU runner does not currently include `kexchange`; `ut_kexchange_new.c` contains only a placeholder case. The older `ut_kexchange.c` still captures the historical task-exchange behavior below.
-
-### Requirements
-
-| ID | Requirement | Covered by |
-| --- | --- | --- |
-| EXCHG_RQ_00 | The restored exchange harness shall provide at least one placeholder pass case while the task-exchange API is unavailable. | `test_kExchange_placeholder` |
-| EXCHG_RQ_01 | Task message send/receive shall support basic pointer transfer and last-message semantics. | `test_kExchange_sendMesg_recvMesg_basic`, `test_kExchange_sendMesg_is_last_message_semantics` |
-| EXCHG_RQ_02 | Sending to a full destination with `RK_NO_WAIT` shall return full; nonblocking send semantics shall ignore timeout waits. | `test_kExchange_sendMesg_full_no_wait_returns_full`, `test_kExchange_sendMesg_ignores_timeout_because_nonblocking` |
-| EXCHG_RQ_03 | Exchange peek shall not consume the message; receive shall consume it. | `test_kExchange_peek_does_not_consume`, `test_kExchange_recvMesg_consumes_message` |
-| EXCHG_RQ_04 | Send/receive helpers shall set sender metadata on the destination where required and `kExchangeSendMesg` shall match send semantics. | `test_kExchange_sendRecv_sets_sender_handle_on_destination`, `test_kExchange_sendMesg_is_same_as_send` |
-| EXCHG_RQ_05 | Send shall block only when sender-handle metadata marks the destination occupied, and receive shall block until a message arrives when permitted. | `test_kExchange_sendMesg_blocks_only_with_sender_handle`, `test_kExchange_recvMesg_blocks_until_a_message_arrives` |
-| EXCHG_RQ_06 | Receive shall wake the highest-priority waiting writer and bounded receive waits shall time out on an empty exchange. | `test_kExchange_recv_wakes_highest_priority_writer`, `test_kExchange_recvMesg_times_out_when_empty` |
-| EXCHG_RQ_07 | Send shall reject invalid timeout values when it would block, and send/receive round trips shall support request/reply messaging. | `test_kExchange_sendMesg_invalid_timeout_rejected_when_blocked`, `test_kExchange_sendRecvMesg_is_roundtrip_on_request_reply_pattern` |
-| EXCHG_RQ_08 | Receive shall reject invalid timeout values before blocking. | `test_kExchange_recvMesg_invalid_timeout_rejected_on_empty`, `test_kExchange_recvMesg_rejects_invalid_timeout` |
-| EXCHG_RQ_09 | Send/receive shall return full when the destination is full and no wait is allowed; exchange APIs shall reject null pointers. | `test_kExchange_sendRecv_mesg_returns_full_when_dest_full`, `case_test_kExchange_arguments_reject_null_pointers` |
-| EXCHG_RQ_10 | Receive APIs shall reject null endpoint arguments and send/receive shall reject attempts when sender ID is already set. | `test_kExchange_recv_rejects_null_args`, `case_test_kExchange_sendRecv_rejects_when_sender_id_is_set` |
-| EXCHG_RQ_11 | `kExchangePeek` shall preserve sender-handle metadata. | `test_kExchange_peek_preserves_sender_handle` |
-| EXCHG_RQ_12 | Receiver-driven real task wakeup shall honor priority order among waiting writers. | `test_kExchange_send_recv_rt_writer_preempts_and_respects_priority_waiting_queue` |
-| EXCHG_RQ_13 | `kTaskMesgSend` shall not unblock a waiting writer until receive-side progress occurs. | `test_kExchange_sendMesg_does_not_unblock_waiting_writer` |
-| EXCHG_RQ_14 | `kTaskMesgSend` shall honor sender-handle occupancy even while a writer times out in the wait queue. | `test_kExchange_sendMesg_honors_sender_handle_through_timed_out_writer` |

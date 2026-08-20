@@ -454,8 +454,7 @@ Services that may wait accept one of three timeout forms.
 | `RK_WAIT_FOREVER` | Wait until the service condition is satisfied |
 
 Finite values must not exceed `RK_MAX_PERIOD`. Because
-`RK_MS_TO_TICKS()` truncates, a duration shorter than one tick becomes
-`RK_NO_WAIT` for timeout-bearing calls.
+`RK_MS_TO_TICKS(time)`, `time` is a duration shorter than 1 tick it truncated to 1 tick.
 
 ### 6.1 What a timeout guarantees
 
@@ -658,7 +657,7 @@ Convenience initialisers are available:
 
 ~~~c
 kSemaBinInit(&doorbell, 0U);  /* maximum 1 */
-kSemaCountInit(&credits, 12U); /* maximum UINT */
+kSemaCountInit(&credits, 12U); /* maximum sizeof(UINT) */
 ~~~
 
 A binary Semaphore can guard a simple region only by application convention.

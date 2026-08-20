@@ -1956,12 +1956,12 @@ every task and kernel path that can reference it.
 |---|---|---|
 | `RK_MS_TO_TICKS(ms)` | milliseconds divided by tick interval | truncates; sub-tick becomes zero |
 | `RK_TICKS_TO_MS(ticks)` | ticks multiplied by tick interval | does not saturate on overflow |
-| `RK_RUNNING_PID` | PID of running task | use after scheduling starts |
+| `RK_RUNNING_TID` | ID of running task | use after scheduling starts |
 | `RK_RUNNING_PRIO` | current effective priority | may include inheritance or ceiling |
 | `RK_RUNNING_NOM_PRIO` | assigned nominal priority | excludes temporary change |
 | `RK_RUNNING_HANDLE` | running task handle | task context after scheduler start |
 | `RK_RUNNING_NAME` | pointer to running task name | task owns the string |
-| `RK_TASK_PID(handle)` | PID of selected task | handle must be valid |
+| `RK_TASK_TID(handle)` | ID of selected task | handle must be valid |
 | `RK_TASK_PRIO(handle)` | effective priority of selected task | may reflect inheritance or boost |
 | `RK_TASKNAME_PTR(handle)` | pointer to selected task name | directly dereferences handle |
 

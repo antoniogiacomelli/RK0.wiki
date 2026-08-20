@@ -3,6 +3,16 @@
 
 **VERSION: 0.72.0**
 
+## Some definitions
+> Given updates to some information found here by contradict. 
+## Authoritative definitions:
+- The macro `RK_MS_TO_TICKS(time)` never returns 0. If `time` happens to be less than 1 tick (e.g TICK is 10ms, `RK_MS_TO_TICKS(5) = 1 tick`).
+
+- Mutex Semaphores and Mutex Locks: Mutex Semaphores are **Binary Semaphores** being used for mutual exclusion. They do not have ownership property and do not handle priority inversion.
+
+- Priority Ceiling: Priority ceiling is exclusively used on asynchronous direct message passing. While a task owns at least one message from that pool, its effective priority is raised to at least the configured ceiling until ownership moves to another task or the message is freed. Choose the ceiling as the highest-priority task that may wait for that pool. Pass `RK_MESG_PRIO_CEILING_NONE` to initialise a pool with no ceiling protocol.
+
+
 ## Contents
 
 1. [About this manual](#1-about-this-manual)
@@ -661,7 +671,7 @@ kSemaCountInit(&credits, 12U); /* maximum sizeof(UINT) */
 ~~~
 
 A binary Semaphore can guard a simple region only by application convention.
-It is not a Mutex: any task may post it, it has no owner, and priority inversion
+It is not a Mutex Lock so it has no ownershio: any task may post it, it has no owner, and priority inversion
 is not handled.
 
 The dynamic form uses `RK_SEMAPHORE_HANDLE` with

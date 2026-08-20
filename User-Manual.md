@@ -3,8 +3,6 @@
 
 **VERSION: 0.72.0**
 
-Using the embedded real-time kernel without surprises.
-
 ## Contents
 
 1. [About this manual](#1-about-this-manual)

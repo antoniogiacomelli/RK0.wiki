@@ -1948,7 +1948,7 @@ every task and kernel path that can reference it.
 
 | Macro | Meaning | Important constraint |
 |---|---|---|
-| `RK_MS_TO_TICKS(ms)` | milliseconds divided by tick interval | truncates; sub-tick becomes zero |
+| `RK_MS_TO_TICKS(ms)` | milliseconds divided by tick interval | sub-tick becomes 1 |
 | `RK_TICKS_TO_MS(ticks)` | ticks multiplied by tick interval | does not saturate on overflow |
 | `RK_RUNNING_TID` | ID of running task | use after scheduling starts |
 | `RK_RUNNING_PRIO` | current effective priority | may include inheritance or ceiling |
@@ -1959,9 +1959,8 @@ every task and kernel path that can reference it.
 | `RK_TASK_PRIO(handle)` | effective priority of selected task | may reflect inheritance or boost |
 | `RK_TASKNAME_PTR(handle)` | pointer to selected task name | directly dereferences handle |
 
-Conversion helpers express arithmetic, not delay policy. If
-`RK_MS_TO_TICKS(1U)` returns zero on a coarse tick, a timeout-bearing service
-observes `RK_NO_WAIT`; it does not round the request up to one tick.
+⚠️ `RK_MS_TO_TICKS(1U)` returns zero on a coarse tick; a timeout-bearing service
+observes `1 tick` -- that can be far more than 1 ms.
 
 ---
 

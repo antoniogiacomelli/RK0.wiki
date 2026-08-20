@@ -15,6 +15,7 @@ VERSION: 0.72.0
 
 - There is no difference between Task ID/TID/PID.
 
+- Any type followed by `_HANDLE` is an address. Dynamic creation/destruction should use these types.
 
 ## Contents
 

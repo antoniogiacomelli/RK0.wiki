@@ -13,6 +13,8 @@ VERSION: 0.72.0
 
 - Priority Ceiling: Priority ceiling is exclusively used on asynchronous direct message passing. While a task owns at least one message from that pool, its effective priority is raised to at least the configured ceiling until ownership moves to another task or the message is freed. Choose the ceiling as the highest-priority task that may wait for that pool. Pass `RK_MESG_PRIO_CEILING_NONE` to initialise a pool with no ceiling protocol.
 
+- There is no difference between Task ID/TID/PID.
+
 
 ## Contents
 
@@ -35,7 +37,7 @@ VERSION: 0.72.0
 17. [Choosing a communication service](#17-choosing-a-communication-service)
 18. [Application helper macros](#18-application-helper-macros)
 19. [Compact API index](#19-compact-api-index)
-20. [Further reading and update checklist](#20-further-reading-and-update-checklist)
+
 
 ---
 
@@ -1968,9 +1970,6 @@ every task and kernel path that can reference it.
 | `RK_TASK_TID(handle)` | ID of selected task | handle must be valid |
 | `RK_TASK_PRIO(handle)` | effective priority of selected task | may reflect inheritance or boost |
 | `RK_TASKNAME_PTR(handle)` | pointer to selected task name | directly dereferences handle |
-
-⚠️ `RK_MS_TO_TICKS(1U)` returns zero on a coarse tick; a timeout-bearing service
-observes `1 tick` -- that can be far more than 1 ms.
 
 ---
 

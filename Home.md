@@ -68,3 +68,7 @@ _A: A release is serious stuff. v1.0.0 will come when I can push:_
 * _can provide meaningful and honest system characterisation (the Wiki has meaningful measurements, although I want to raise the bar)_
 
 * _the test harness in a way it works for any potential contributors (it [works](https://github.com/antoniogiacomelli/RK0/actions/workflows/ci.yml) on my computer)_
+
+*Q: Why only Cortex-M?*
+
+_A: This is a one-person project. I chose the industry workhorse. Ports to other architectures are **very welcome**._

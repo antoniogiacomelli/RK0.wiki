@@ -171,19 +171,15 @@ an application configuration switch.
 
 #### 3.1.1 Consequences for time APIs
 
-`kTickGet()` returns raw ticks. `kTickGetMs()` and `RK_TICKS_TO_MS()` multiply
-by the integer tick interval. `RK_MS_TO_TICKS()` divides by it and therefore
-rounds down:
-
+`kTickGet()` returns raw ticks. 
 ~~~c
 /* RK_CONF_SYSTICK_DIV == 100UL: one tick is 10 ms. */
 RK_TICK a = RK_MS_TO_TICKS(25U); /* 2 ticks: 20 ms */
-RK_TICK b = RK_MS_TO_TICKS(5U);  /* 0 ticks: RK_NO_WAIT */
+RK_TICK b = RK_MS_TO_TICKS(5U);  /* 0 ticks -> 1 tick = 10ms */
 ~~~
 
 For timeout-bearing calls, a positive millisecond value shorter than one tick
-becomes `RK_NO_WAIT`. Round up explicitly when the application contract is "at
-least this long", and check arithmetic overflow for long durations.
+becomes _1 tick_. 
 
 Finite time arguments are limited to `RK_MAX_PERIOD`, or `0x7fffffff` ticks.
 That is approximately 24.9 days at 1 ms per tick and 248.6 days at 10 ms per

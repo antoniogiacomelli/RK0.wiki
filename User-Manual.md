@@ -1,14 +1,15 @@
 
 # RK0 User Manual
 
-**VERSION: 0.72.0**
+VERSION: 0.72.0
 
-## Some definitions
-> Given updates to some information found here by contradict. 
-## Authoritative definitions:
+> Given updates to some information found here can be contradictory. In such cases:
+#### Authoritative definitions:
 - The macro `RK_MS_TO_TICKS(time)` never returns 0. If `time` happens to be less than 1 tick (e.g TICK is 10ms, `RK_MS_TO_TICKS(5) = 1 tick`).
 
-- Mutex Semaphores and Mutex Locks: Mutex Semaphores are **Binary Semaphores** being used for mutual exclusion. They do not have ownership property and do not handle priority inversion.
+- Mutex Semaphores and Mutex Locks: Mutex Semaphores are **Binary Semaphores** being used for mutual exclusion. They do not have ownership property and do not handle priority inversion —- these are referred to as Mutex Locks.
+
+- Sleep Queues/Condition Queues: sleep queues might be referred as condition queues. The important thing here is that they are not condition variables. They are simple waiting queues that do not record any signal token.
 
 - Priority Ceiling: Priority ceiling is exclusively used on asynchronous direct message passing. While a task owns at least one message from that pool, its effective priority is raised to at least the configured ceiling until ownership moves to another task or the message is freed. Choose the ceiling as the highest-priority task that may wait for that pool. Pass `RK_MESG_PRIO_CEILING_NONE` to initialise a pool with no ceiling protocol.
 

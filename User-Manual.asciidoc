@@ -127,9 +127,14 @@ analysis.
 === Clock and kernel tick (`+RK_CONF_SYSTICK_DIV+`)
 
 `+RK_CONF_SYSCORECLK+` is the processor clock in hertz. A non-zero value is used
-directly. On supported hardware builds, zero requests the CMSIS-Core
-`+SystemCoreClock+` value. CMSIS-Core is not bundled with RK0, and zero is not
+directly. 
+
+[NOTE]
+====
+⚠️ On supported hardware builds, `0UL` requests the CMSIS-Core
+`+SystemCoreClock+` value. CMSIS-Core is not bundled with RK0, `0UL` is not
 valid for the QEMU build.
+====
 
 `+RK_CONF_SYSTICK_DIV+` is the number of kernel ticks generated per second.
 Despite its name, it is a frequency divisor applied to the core clock, not the

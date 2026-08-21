@@ -22,6 +22,12 @@ Given updates, some information found here can be contradictory. In such cases:
 . Any type followed by `+_HANDLE+` is an address. Dynamic creation/destruction should use these types.
 
 ---
+[NOTE]
+====
+💡 
+**You need all these features enabled? Certainly not. Pick those which represent the interactions you need. You might need no optional feature enabled for a cyclic executive pattern using strictly periodic tasks for instance.**
+
+====
 
 == About this manual
 

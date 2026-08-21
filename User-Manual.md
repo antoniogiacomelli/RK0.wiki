@@ -198,7 +198,7 @@ becomes _1 tick_.
 
 Finite time arguments are limited to `RK_MAX_PERIOD`, or `0x7fffffff` ticks.
 That is approximately 24.9 days at 1 ms per tick and 248.6 days at 10 ms per
-tick. `RK_WAIT_FOREVER` is a separate sentinel, not a very long finite timeout.
+tick. `RK_WAIT_FOREVER` is a separate sentinel -- not a timeout that hopefully will never expires. 
 
 ### 3.2 Scheduler capacity and system stacks
 

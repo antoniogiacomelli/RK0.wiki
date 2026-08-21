@@ -7,8 +7,9 @@ The purpose is not to restate the API. It is to answer:
 
 # Design Approach, Real-Time Model and Architecture
 
-[Link to the Docbook](https://antoniogiacomelli.github.io/RK0/#design_approach)
-[User Manual](https://github.com/antoniogiacomelli/RK0/wiki/User-Manual)
+[Link to the Docbook](https://antoniogiacomelli.github.io/RK0/#design_approach) **|**
+[User Manual](https://github.com/antoniogiacomelli/RK0/wiki/User-Manual) **|**
+[Blog][https://antoniogiacomelli.com/blog)
 
 # RK0 Services Map
 

@@ -1776,7 +1776,7 @@ and application-retained fault records are complementary.
 
 ---
 
-## 17. Choosing a communication service
+## Choosing a communication service
 
 The services differ mainly in what they retain, where completion occurs, and
 which priority dependency the kernel can observe.
@@ -1834,7 +1834,7 @@ scheduling semantics.
 
 ---
 
-## 18. Application helper macros
+## Application helper macros
 
 `kapi.h` exposes compile-time helpers for aligned storage, sizing, task access,
 and time conversion. Declaration macros reserve application storage.

@@ -377,7 +377,7 @@ Returning from a task entry function is not a task-termination operation. Task
 functions should normally contain a loop. Runtime-spawned tasks terminate
 through the dynamic-task API.
 
-### 5.2 Fixed-priority FIFO scheduling
+###  Fixed-priority FIFO scheduling
 
 RK0 maintains one FIFO ready queue for each normal priority from 0 through 31.
 It performs no automatic time slicing. A 32-bit bitmap records which queues are

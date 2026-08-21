@@ -3,15 +3,15 @@
 
 VERSION: 0.72.0
 
-> Given updates to some information found here can be contradictory. In such cases:
+> Given updates, some information found here can be contradictory. In such cases:
 #### Authoritative definitions:
 - The macro `RK_MS_TO_TICKS(time)` never returns 0. If `time` happens to be less than 1 tick (e.g TICK is 10ms, `RK_MS_TO_TICKS(5) = 1 tick`).
 
-- Mutex Semaphores and Mutex Locks: Mutex Semaphores are **Binary Semaphores** being used for mutual exclusion. They do not have ownership property and do not handle priority inversion —- these are referred to as Mutex Locks.
-
 - Sleep Queues/Condition Queues: sleep queues might be referred as condition queues. The important thing here is that they are not condition variables. They are simple waiting queues that do not record any signal token.
 
-- Priority Ceiling: Priority ceiling is exclusively used on asynchronous direct message passing. While a task owns at least one message from that pool, its effective priority is raised to at least the configured ceiling until ownership moves to another task or the message is freed. Choose the ceiling as the highest-priority task that may wait for that pool. Pass `RK_MESG_PRIO_CEILING_NONE` to initialise a pool with no ceiling protocol.
+- Mutex Semaphores and Mutex Locks: Mutex Semaphores are **Binary Semaphores** being used for mutual exclusion. Semaphores do not have ownership of a property and do not handle priority inversion. The purpose of **Mutex Locks** is specifically to acquire a critical region (you cannot use a Mutex Lock to signal a task) and handle fully transitive priority inheritance. Binary Semaphores are to be an option in very controlled scenarios -- when priority inversion is guaranteed to not be an issue. 
+
+- Priority Ceiling: Priority ceiling is exclusively used on asynchronous direct message passing, not on Mutex Locks. While a task owns at least one message from that pool, its effective priority is raised to at least the configured ceiling until ownership moves to another task or the message is freed. Choose the ceiling as the highest-priority task that may wait for that pool. Pass `RK_MESG_PRIO_CEILING_NONE` to initialise a pool with no ceiling protocol.
 
 - There is no difference between Task ID/TID/PID.
 

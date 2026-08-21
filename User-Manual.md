@@ -1123,7 +1123,7 @@ A successful send means the receiver endpoint owns the message object. The
 sender must not touch it again. If a receiver is waiting, it becomes ready with
 the pointer; otherwise the message remains queued at the endpoint.
 
-#### 11.3.1 Declare and initialise a pool
+####  Declare and initialise a pool
 
 ~~~c
 typedef struct

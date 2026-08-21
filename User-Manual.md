@@ -2,7 +2,7 @@
 # RK0 User Manual
 
 ---
-> **V0.72.0-dev**
+> **V0.73.0-dev**
 >
 > Given updates, some information found here can be contradictory. In such cases:
 

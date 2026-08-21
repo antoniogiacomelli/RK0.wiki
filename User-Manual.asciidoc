@@ -14,7 +14,8 @@
 
 Given updates, some information found here can be contradictory. In such cases:
 
-. The macro `+RK_MS_TO_TICKS(time)+` never returns 0. If `+time+` happens to be less than 1 tick (e.g TICK is 10ms, `+RK_MS_TO_TICKS(5) = 1 tick+`).
+. The macro `+RK_MS_TO_TICKS(time)+`: If `+time+` happens to be less than 1 tick (e.g TICK is 10ms, `+RK_MS_TO_TICKS(5) = 1 tick+`) it rounds up to 1 tick or returns 0 depending on `RK_CONF_ROUND_UP_MS_TO_TICKS` set to `ON` or `OFF`, respectively. Default is `OFF`.
+
 . Sleep Queues/Condition Queues: sleep queues might be referred as condition queues. The important thing here is that they are not condition variables. They are simple waiting queues that do not record any signal token.
 . Mutex Semaphores and Mutex Locks: Mutex Semaphores are *Binary Semaphores* being used for mutual exclusion. Semaphores do not have ownership of a property and do not handle priority inversion. The purpose of *Mutex Locks* is specifically to acquire a critical region (you cannot use a Mutex Lock to signal a task) and handle fully transitive priority inheritance. Binary Semaphores are to be an option in very controlled scenarios -- when priority inversion is guaranteed to not be an issue.
 . Priority Ceiling: Priority ceiling is exclusively used on asynchronous direct message passing, not on Mutex Locks. While a task owns at least one message from that pool, its effective priority is raised to at least the configured ceiling until ownership moves to another task or the message is freed. Choose the ceiling as the highest-priority task that may wait for that pool. Pass `+RK_MESG_PRIO_CEILING_NONE+` to initialise a pool with no ceiling protocol.
@@ -209,7 +210,11 @@ becomes _1 tick_.
 ----
 /* RK_CONF_SYSTICK_DIV == 100UL: one tick is 10 ms. */
 RK_TICK a = RK_MS_TO_TICKS(25U); /* 2 ticks: 20 ms */
-RK_TICK b = RK_MS_TO_TICKS(5U);  /* 0 ticks -> 1 tick = 10ms */
+/* If RK_CONF_ROUND_UP_MS_TO_TICKS is `ON` */
+RK_TICK b = RK_MS_TO_TICKS(5U) /* rounds up to 1 tick = 10ms */
+/* If RK_CONF_ROUND_UP_MS_TO_TICKS is `OFF` */
+RK_TICK b = RK_MS_TO_TICKS(5U) /* returns 0 */
+
 ----
 
 

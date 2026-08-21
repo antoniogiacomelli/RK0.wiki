@@ -14,7 +14,7 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 >
 > **The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples.**
 >
->**The [User manual](https://github.com/antoniogiacomelli/RK0/blob/main/rk0-user-manual.pdf) is a streamlined description of the services (no kernel internals or rationales are exposed).**
+>**The [User manual](https://github.com/antoniogiacomelli/RK0/wiki/User-Manual) is a streamlined description of the services (no kernel internals or rationales are exposed).**
 >
 ---
 

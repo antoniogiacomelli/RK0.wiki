@@ -65,6 +65,7 @@ Return Values are successful (0), unsuccessful but valid (positive), or invalid 
 Do not treat every non-zero result as a kernel fault. A non-blocking receive
 from an empty queue is a normal observation. Invalid ownership or execution
 context is not.
+
 === Core and Optional Services
 
 Core Services are always enabled. Optional Services are turned `ON`/`OFF` in `kconfig.h`.

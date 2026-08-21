@@ -9,8 +9,8 @@
 :idprefix:
 :stem: latexmath
 
-
-.Kernel Version: V0.73.0-dev
+---
+**Kernel Version: V0.73.0-dev**
 
 Given updates, some information found here can be contradictory. In such cases:
 

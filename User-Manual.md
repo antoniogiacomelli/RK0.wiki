@@ -255,7 +255,7 @@ Trace storage grows with object and history capacities. Trace timing depends on
 its priority and output backend. Treat it as part of the target configuration;
 do not assume a development Trace build has zero interference.
 
-### 3.6 Debug and release error checking
+###  Debug and release error checking
 
 Without `NDEBUG`, `kconfig.h` enables `RK_CONF_ERR_CHECK`,
 `RK_CONF_FAULT`, and `RK_CONF_FAULT_PRINT_STDERR`. These checks detect

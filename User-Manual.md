@@ -1358,7 +1358,7 @@ payload arrays remain application-owned. Before `kMRMDestroy()`, ensure no
 reader retains a version and no writer reservation remains outstanding. An
 unreferenced current publication is reclaimed during destruction.
 
-#### 12.1.2 Writer: reserve and publish
+#### Writer: reserve and publish
 
 ~~~c
 RK_MRM_BUF *bufferPtr = kMRMReserve(&stateMrm);

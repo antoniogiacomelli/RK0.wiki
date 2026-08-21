@@ -435,7 +435,7 @@ only where delaying dispatch is itself the required bounded operation.
 
 ---
 
-## 6. Waiting, timeouts, and execution context
+##  Waiting, timeouts, and execution context
 
 Services that may wait accept one of three timeout forms.
 
@@ -448,7 +448,7 @@ Services that may wait accept one of three timeout forms.
 Finite values must not exceed `RK_MAX_PERIOD`. Because
 `RK_MS_TO_TICKS(time)`, `time` is a duration shorter than 1 tick it truncated to 1 tick.
 
-### 6.1 What a timeout guarantees
+###  What a timeout guarantees
 
 A timeout removes the task's dependency and makes it ready. Actual return still
 depends on fixed-priority scheduling. The return value tells the application
@@ -465,7 +465,7 @@ For Asynchronous Direct Message, `kMesgAlloc()` may wait for a pool block.
 `kMesgSend()` has no timeout because it does not wait for endpoint queue
 capacity.
 
-### 6.2 Interrupt service routines
+###  Interrupt service routines
 
 An ISR must never request a blocking operation. Some services expose
 non-blocking ISR paths, including `kEventSet()`, `kSemaphorePost()`, and
@@ -537,7 +537,7 @@ elapsed, the call returns immediately with `RK_ERR_ELAPSED_PERIOD`. It does
 not skip forward across multiple releases. This favours accounting for every
 activation over recovery to an absolute phase.
 
-### 7.4 Sleep Release
+###  Sleep Release
 
 `kSleepRelease()`, also named `kSleepPeriodic()`, uses the phase grid
 established at scheduler start.
@@ -975,7 +975,7 @@ one unambiguous direct-message receive policy.
 Task roles no longer exist. Any ordinary task may act as receiver or server
 when its endpoint and application protocol require it.
 
-### 11.1 Synchronous Message (rendezvous)
+###  Synchronous Message (rendezvous)
 
 The sender offers one bounded payload and blocks until the named receiver
 copies it into receiver-owned storage. No application payload is deposited in
@@ -1750,8 +1750,7 @@ Trace CPU percentage is diagnostic accounting, not a cycle-accurate profiler.
 Use object history together with task and object snapshots to understand
 causality.
 
-### 16.2 Error handling
-
+###  Error Handling
 In checked builds, invalid API use can call `kErrHandler()` in addition to
 returning an error. Configure it for the application's fault policy: halt,
 capture evidence, reset, or transfer control to a safety mechanism.
@@ -1782,7 +1781,7 @@ and application-retained fault records are complementary.
 The services differ mainly in what they retain, where completion occurs, and
 which priority dependency the kernel can observe.
 
-### 17.1 Completion and retention matrix
+###   Completion and retention matrix
 
 | Need | Choose | Success means | Retention |
 |---|---|---|---|
@@ -1841,7 +1840,7 @@ scheduling semantics.
 and time conversion. Declaration macros reserve application storage.
 `Init`, `Create`, or `Spawn` establishes the object or task.
 
-### 18.1 Size calculations
+###  Size calculations
 
 | Macro | Result | Principal use |
 |---|---|---|

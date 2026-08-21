@@ -490,7 +490,7 @@ RK0 keeps different meanings of time in separate calls.
 | `kSleepUntil(&anchor, p)` | Advance a task-local deadline by `p` | Periodic work that must account for every activation |
 | `kSleepRelease(p)` | Target the next scheduler-start phase slot | Phase-aligned periodic work that may skip missed releases |
 
-### 7.1 Busy Delay
+###  Busy Delay
 
 `kBusyDelay(t)` leaves the caller running. Only ticks observed while the caller
 executes count towards completion. Time spent preempted does not reduce the
@@ -499,7 +499,7 @@ remaining busy delay.
 Use it to represent CPU work in an example or for a genuinely active wait. It
 does not release the processor to lower-priority work.
 
-### 7.2 Sleep Delay
+###  Sleep Delay
 
 `kSleepDelay(t)`, also named `kSleep(t)`, suspends the task for a relative
 duration measured from the call.
@@ -620,7 +620,7 @@ Use Task Events when:
 Passing `NULL` as the task handle selects the calling task; an ISR must name a
 target task explicitly.
 
-### 8.2 Semaphores
+###  Semaphores
 
 A Semaphore stores an unsigned count of available units or pending
 occurrences. It has no owner.
@@ -722,7 +722,7 @@ The dynamic form uses `RK_MUTEX_HANDLE`, `kMutexCreate()`, and
 `kMutexDestroy()`. Before destruction, the Mutex must be unlocked, unowned,
 and have no waiters.
 
-#### 9.1.1 Priority inheritance
+####  Priority inheritance
 
 When a high-priority task waits for a Mutex owned by a lower-priority task, the
 owner inherits the waiter's effective priority. This prevents unrelated
@@ -745,7 +745,7 @@ Priority inheritance bounds interference; it does not make long critical
 sections inexpensive. Keep protected regions bounded and avoid unrelated
 blocking operations while owning a Mutex.
 
-#### 9.1.2 Mutex versus binary Semaphore
+####  Mutex versus binary Semaphore
 
 | Property | Mutex | Binary Semaphore |
 |---|---|---|
@@ -759,7 +759,7 @@ A binary Semaphore can provide mutual exclusion if the application follows a
 strict convention. The distinction is that the kernel cannot enforce ownership
 or derive priority inheritance from that convention.
 
-### 9.2 Condition-variable helpers
+###  Condition-variable helpers
 
 A Condition Variable is a Sleep Queue paired with a PI-enabled Mutex.
 
@@ -941,7 +941,7 @@ contributions as one kernel-visible contract.
 
 ---
 
-## 14. Dynamic kernel objects
+##  Dynamic kernel objects
 
 Dynamic creation changes an object's storage and lifetime. It does not change
 the service's completion, waiting, or priority semantics. RK0 uses
@@ -1032,7 +1032,7 @@ Rules:
 - Send and receive reject a running task that owns a Mutex, preserving one
   coordination authority.
 
-### 11.2 Invocation (extended rendezvous)
+###  Invocation (extended rendezvous)
 
 Invocation uses the same Synchronous endpoint but extends request copy with
 server acceptance, processing, and a reply copied back to the caller.
@@ -1105,7 +1105,7 @@ Rules:
 - `RK_NO_WAIT` is invalid for `kSynchMesgCall()`. Use bounded ticks or
   `RK_WAIT_FOREVER`.
 
-### 11.3 Asynchronous Direct Message
+###  Asynchronous Direct Message
 
 An `RK_MESG` is allocated from an application-provided fixed-block pool.
 `kMesgSend()` transfers ownership to a named task endpoint without waiting for
@@ -1300,9 +1300,9 @@ is acceptable.
 
 ---
 
-## 12. Latest-state publication
+##   Latest-state publication
 
-### 12.1 Most-Recent Message
+###   Most-Recent Message
 
 MRM is a non-blocking 1:N protocol for publishing the latest complete state.
 New readers never walk through a backlog of obsolete samples.
@@ -1405,9 +1405,9 @@ before the first publication.
 
 ---
 
-## 13. Deterministic memory
+##   Deterministic memory
 
-### 13.1 Memory Partitions
+###   Memory Partitions
 
 A Memory Partition allocates homogeneous fixed-size blocks from
 application-supplied storage.
@@ -1467,7 +1467,7 @@ Block size is rounded up to a word boundary. The pool must be aligned, sized for
 the rounded block geometry, and contain at least one block. Allocation does not
 clear a reused block; initialise application fields before use.
 
-### 14.1 Configure bounded pools
+###  Configure bounded pools
 
 Enable runtime creation of non-task objects and set the maximum count required
 for each family.
@@ -1509,7 +1509,7 @@ The statement-style macro is a no-op when the feature is disabled. Startup code
 that must inspect initialisation failure may call `kObjPartitionsInit()`
 directly inside an `RK_CONF_DYNAMIC_OBJECTS` feature guard.
 
-### 14.2 Static and dynamic forms
+### Static and dynamic forms
 
 | Property | Static object | Dynamic object |
 |---|---|---|
@@ -1624,7 +1624,7 @@ destruction.
 
 ---
 
-## 15. Dynamic tasks
+##  Dynamic tasks
 
 Dynamic tasks support middleware that must create and terminate tasks after
 scheduling has started. The feature is disabled by default and must be enabled
@@ -1710,9 +1710,9 @@ scheduler-start phase used by `kSleepRelease()`.
 
 ---
 
-## 16. Trace and fault handling
+##   Trace and fault handling
 
-### 16.1 Trace console
+###  Trace console
 
 When `RK_CONF_TRACE` is enabled, `kTraceInit()` starts an interactive
 UART-backed Trace task. The board supplies a non-blocking receive hook and
@@ -1817,7 +1817,7 @@ Do not emulate a stronger contract with a weaker service unless the
 application explicitly accepts the changed completion, timeout, ownership, and
 scheduling semantics.
 
-### 17.3 Common distinctions
+###  Common distinctions
 
 - A Signal is one-way. Signalling never waits for a reply.
 - A successful queue send means admission or direct copy to a waiting receiver;
@@ -1936,7 +1936,7 @@ allocated message object.
 All declaration macros reserve application storage. Its lifetime must cover
 every task and kernel path that can reference it.
 
-### 18.3 Time and task lookup helpers
+###   Time and task lookup helpers
 
 | Macro | Meaning | Important constraint |
 |---|---|---|

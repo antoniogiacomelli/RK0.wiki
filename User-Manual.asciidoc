@@ -52,6 +52,19 @@ task.
 |`+TERMINATED+` |A runtime-spawned task has ended and awaits or has completed reclamation
 |===
 
+Return Values are successful (0), unsuccessful but valid (positive), or invalid (negative). Only invalid returns are faulty returns.
+
+[cols=",,",options="header",]
+|===
+|Value class |Meaning |Examples
+|`+0+` |Operation completed |`+RK_ERR_SUCCESS+`
+|positive |Valid operation; requested condition was not met |timeout, queue full, no waiter
+|negative |Invalid object, parameter, state, or execution context |null object, wrong owner, ISR misuse
+|===
+
+Do not treat every non-zero result as a kernel fault. A non-blocking receive
+from an empty queue is a normal observation. Invalid ownership or execution
+context is not.
 === Core and Optional Services
 
 Core Services are always enabled. Optional Services are turned `ON`/`OFF` in `kconfig.h`.
@@ -70,17 +83,6 @@ Although highly modular, two dependencies exist:
 - Condition Variables/Monitors (Mesa Semantics) are treated as a usage pattern (not a service) that composes `Sleep Queues` and `Mutex Locks`, providing helper functions. So it needs both Sleep Queues and Mutex Locks enabled.
 
 
-[cols=",,",options="header",]
-|===
-|Value class |Meaning |Examples
-|`+0+` |Operation completed |`+RK_ERR_SUCCESS+`
-|positive |Valid operation; requested condition was not met |timeout, queue full, no waiter
-|negative |Invalid object, parameter, state, or execution context |null object, wrong owner, ISR misuse
-|===
-
-Do not treat every non-zero result as a kernel fault. A non-blocking receive
-from an empty queue is a normal observation. Invalid ownership or execution
-context is not.
 
 '''''
 

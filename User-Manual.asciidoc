@@ -25,7 +25,7 @@ Given updates, some information found here can be contradictory. In such cases:
 [NOTE]
 ====
 💡 
-**You need all these features enabled? Certainly not. Pick those which represent the interactions you need. You might need no optional feature enabled for a cyclic executive pattern using strictly periodic tasks for instance.**
+**You need all these features enabled? Certainly not. Pick those which represent the interactions you need. You might be fine with no optional features enabled for a cyclic executive pattern that uses strictly periodic tasks, for instance. Or maybe you be relying heavily on some form of message-passing**
 
 ====
 

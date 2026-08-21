@@ -56,15 +56,18 @@ task.
 
 Core Services are always enabled. Optional Services are turned `ON`/`OFF` in `kconfig.h`.
 
-Core Services are:
-- Task Delays (Busy/Sleep Until/Sleep Release)
-- Task Event Register
-- Partition Memory
+==== Core Services are:
 
-Optional Services are highly modular. Two dependencies exist:
+* Task Delays (Busy/Sleep Until/Sleep Release)
+* Task Event Register
+* Partition Memory
+
+==== Optional Services 
+
+Although highly modular, two dependencies exist:
 
 - Asynchronous Task-to-task Message uses Message Queue infrastructure 
-- Condition Variables are a usage pattern that composes `Sleep Queues` and `Mutex Locks`, so it needs both enabled.
+- Condition Variables/Monitors (Mesa Semantics) are treated as a usage pattern (not a service) that composes `Sleep Queues` and `Mutex Locks`, providing helper functions. So it needs both Sleep Queues and Mutex Locks enabled.
 
 
 [cols=",,",options="header",]

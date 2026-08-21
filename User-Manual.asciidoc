@@ -52,7 +52,20 @@ task.
 |`+TERMINATED+` |A runtime-spawned task has ended and awaits or has completed reclamation
 |===
 
-=== Return values
+=== Core and Optional Services
+
+Core Services are always enabled. Optional Services are turned `ON`/`OFF` in `kconfig.h`.
+
+Core Services are:
+- Task Delays (Busy/Sleep Until/Sleep Release)
+- Task Event Register
+- Partition Memory
+
+Optional Services are highly modular. Two dependencies exist:
+
+- Asynchronous Task-to-task Message uses Message Queue infrastructure 
+- Condition Variables are a usage pattern that composes `Sleep Queues` and `Mutex Locks`, so it needs both enabled.
+
 
 [cols=",,",options="header",]
 |===

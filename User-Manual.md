@@ -1158,7 +1158,7 @@ application payload.
 Pass `RK_MESG_PRIO_CEILING_NONE` as the fifth argument when the pool does not
 need a priority ceiling.
 
-#### 11.3.2 Pool priority ceiling
+####  Pool priority ceiling
 
 The bounded resource is the message pool. If all blocks are owned, an urgent
 task can wait in `kMesgAlloc()` while lower-priority tasks hold those blocks.
@@ -1270,7 +1270,7 @@ Sender identity is available through `kMesgGetSenderHandle()` and
 `RK_CONF_ASYNCH_MESG` requires `RK_CONF_MESG_QUEUE`. Endpoint queues are
 task-backed; the message pool remains an application-owned Memory Partition.
 
-### 11.4 Completion and ownership summary
+###  Completion and ownership summary
 
 | Contract | Sender-side lifetime | Success means | Retained history |
 |---|---|---|---|

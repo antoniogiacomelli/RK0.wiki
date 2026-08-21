@@ -17,33 +17,10 @@
 - There is no difference between Task ID/TID/PID.
 
 - Any type followed by `_HANDLE` is an address. Dynamic creation/destruction should use these types.
----
-## Contents
-
-1. [About this manual](#1-about-this-manual)
-2. [Run RK0 on QEMU](#2-run-rk0-on-qemu)
-3. [Build-time configuration](#3-build-time-configuration-kconfigh)
-4. [A minimal RK0 application](#4-a-minimal-rk0-application)
-5. [Tasks and execution progress](#5-tasks-and-execution-progress)
-6. [Waiting, timeouts, and execution context](#6-waiting-timeouts-and-execution-context)
-7. [Time services](#7-time-services)
-8. [Signals and waiting](#8-signals-and-waiting)
-9. [Shared-state coordination](#9-shared-state-coordination)
-10. [Buffered message passing](#10-buffered-message-passing)
-11. [Task-to-task message passing](#11-task-to-task-message-passing)
-12. [Latest-state publication](#12-latest-state-publication)
-13. [Deterministic memory](#13-deterministic-memory)
-14. [Dynamic kernel objects](#14-dynamic-kernel-objects)
-15. [Dynamic tasks](#15-dynamic-tasks)
-16. [Trace and fault handling](#16-trace-and-fault-handling)
-17. [Choosing a communication service](#17-choosing-a-communication-service)
-18. [Application helper macros](#18-application-helper-macros)
-19. [Compact API index](#19-compact-api-index)
-
-
+ 
 ---
 
-## 1. About this manual
+## About this manual
 
 This manual explains how to use RK0 services and what an application observes.
 It is deliberately shorter and more operational than the RK0 DocBook.
@@ -57,7 +34,7 @@ For each service, the manual asks:
 - Which priority dependency appears when a task waits?
  
 
-### 1.1 Notation
+### Notation
 
 Priority 0 is the highest user priority. A smaller number means a more urgent
 task.
@@ -70,7 +47,7 @@ task.
 | `WAITING` | The task cannot execute until a time or coordination condition is satisfied |
 | `TERMINATED` | A runtime-spawned task has ended and awaits or has completed reclamation |
 
-### 1.2 Return values
+### Return values
 
 | Value class | Meaning | Examples |
 |---|---|---|
@@ -84,12 +61,12 @@ context is not.
 
 ---
 
-## 2. Run RK0 on QEMU
+##  Run RK0 on QEMU
 
 RK0 builds with the GNU Arm Embedded toolchain. The repository demonstration
 runs on QEMU.
 
-### 2.1 Build and run
+###   Build and run
 
 ~~~sh
 git clone https://github.com/antoniogiacomelli/RK0.git
@@ -111,7 +88,7 @@ The principal build outputs are placed under `build/<architecture>/`:
 - `rk0_demo.hex` - Intel HEX image;
 - `rk0_demo.map` - linker map.
 
-### 2.2 Start a debug server
+###  Start a debug server
 
 ~~~sh
 make ARCH=armv7m qemu-debug
@@ -121,7 +98,7 @@ QEMU waits for GDB on TCP port 1234.
 
 ---
 
-## 3. Build-time configuration (`kconfig.h`)
+##    Build-time configuration (`kconfig.h`)
 
 [`core/inc/kconfig.h`](https://github.com/antoniogiacomelli/RK0/blob/7d337e1df75ebb9e509ebb511371feafdf38cc1a/core/inc/kconfig.h)
 defines the kernel instance built into the application. It is included by the
@@ -137,7 +114,7 @@ Configuration is not runtime admission control. Pool sizes, task counts, stack
 sizes, and the chosen tick still require application memory and timing
 analysis.
 
-### 3.1 Clock and kernel tick (`RK_CONF_SYSTICK_DIV`)
+###  Clock and kernel tick (`RK_CONF_SYSTICK_DIV`)
 
 `RK_CONF_SYSCORECLK` is the processor clock in hertz. A non-zero value is used
 directly. On supported hardware builds, zero requests the CMSIS-Core
@@ -184,7 +161,7 @@ prevent the scheduler from starting. `RK_QEMU_UNIT_TEST` deliberately
 overrides the task capacity and tick used by repository tests. Do not use it as
 an application configuration switch.
 
-#### 3.1.1 Consequences for time APIs
+#### Consequences for time APIs
 
 `kTickGet()` returns raw ticks. 
 ~~~c
@@ -200,7 +177,7 @@ Finite time arguments are limited to `RK_MAX_PERIOD`, or `0x7fffffff` ticks.
 That is approximately 24.9 days at 1 ms per tick and 248.6 days at 10 ms per
 tick. `RK_WAIT_FOREVER` is a separate sentinel -- not a timeout that hopefully will never expires. 
 
-### 3.2 Scheduler capacity and system stacks
+###  Scheduler capacity and system stacks
 
 | Symbol | Unit | Effect |
 |---|---|---|
@@ -218,7 +195,7 @@ selects smaller default task, trace, and dynamic-pool capacities for
 Cortex-M0-class targets. Override it only when the toolchain does not identify
 the target correctly.
 
-### 3.3 Dynamic-object pools
+###   Dynamic-object pools
 
 `RK_CONF_DYNAMIC_OBJECTS` defaults to `ON` independently of
 `RK_CONF_DYNAMIC_TASK`. It enables bounded runtime creation for supported
@@ -240,7 +217,7 @@ application-owned.
 Initialise the dynamic control-block pools once with
 `RK_INIT_OBJ_PARTITIONS` before the first matching `Create` call.
 
-### 3.4 Service feature gates
+###  Service feature gates
 
 | Area | Configuration symbols |
 |---|---|
@@ -258,7 +235,7 @@ infrastructure.
 Disabling a service is an architectural decision. Rebuild every translation
 unit against the same `kconfig.h`.
 
-### 3.5 Trace configuration
+###  Trace configuration
 
 `RK_CONF_TRACE` includes the interactive Trace task and its records.
 
@@ -294,7 +271,7 @@ Validate the release configuration independently rather than treating
 
 ---
 
-## 4. A minimal RK0 application
+##  A minimal RK0 application
 
 An RK0 application provides ordinary platform initialisation, static kernel
 storage, and the mandatory `kApplicationInit()` function.
@@ -366,9 +343,9 @@ remain in common startup code. Call it once before any dynamic-object
 
 ---
 
-## 5. Tasks and execution progress
+##   Tasks and execution progress
 
-### 5.1 Task states
+###  Task states
 
 The scheduler is the only component that changes a task from `READY` to
 `RUNNING`.
@@ -438,7 +415,7 @@ it continues until it blocks, yields, or otherwise leaves `RUNNING`. Use it
 only for short, bounded routines: it can delay every user task, including more
 urgent ones.
 
-### 5.3 Yielding is not sleeping
+### Yielding is not sleeping
 
 `kYield()` says the caller has completed its present turn among ready peers. It
 does not express a time condition and does not put the task into `WAITING`.
@@ -446,7 +423,7 @@ does not express a time condition and does not put the task into `WAITING`.
 If no equal- or higher-priority task is ready, yielding does not manufacture
 work for a lower-priority task. The caller remains the correct task to run.
 
-### 5.4 Scheduler lock
+### Scheduler lock
 
 `kSchLock()` and `kSchUnlock()`, also exposed as `kPreemptDisable()` and
 `kPreemptEnable()`, defer user-task preemption. Locks are nested and belong to
@@ -502,7 +479,7 @@ inferring ISR safety from the absence of a timeout argument.
 
 ---
 
-## 7. Time services
+##  Time services
 
 RK0 keeps different meanings of time in separate calls.
 
@@ -535,7 +512,7 @@ kSleep(RK_MS_TO_TICKS(50U));
 In a loop, work time, preemption, and release jitter accumulate. Do not use
 relative sleep to define a periodic task.
 
-### 7.3 Sleep Until
+###  Sleep Until
 
 `kSleepUntil()` uses a reference owned by the task.
 
@@ -574,7 +551,7 @@ phase. A task spawned later at an arbitrary time should normally use
 `kSleepUntil()` with a local anchor because it did not participate in the
 scheduler-start phase.
 
-### 7.5 Application timer callouts
+###  Application timer callouts
 
 An Application Timer defers its callback from tick expiry to the PostProc
 system task.
@@ -601,12 +578,12 @@ a semaphore, then let an application task do the work.
 
 ---
 
-## 8. Signals and waiting
+##   Signals and waiting
 
 Signals express occurrence or availability. They do not carry an application
 payload.
 
-### 8.1 Task Event Register
+###  Task Event Register
 
 Every task has a private 32-bit Event Register. Other tasks or an ISR set bits;
 only the receiving task waits for and consumes them.
@@ -683,7 +660,7 @@ The dynamic form uses `RK_SEMAPHORE_HANDLE` with
 `kSemaphoreCreate()` and `kSemaphoreDestroy()`. Destruction requires no
 waiters; a stored count is discarded.
 
-### 8.3 Sleep Queues
+###  Sleep Queues
 
 A Sleep Queue is a pure, non-latching waiting relation. It stores waiting
 tasks, not a condition and not an occurrence token.
@@ -706,9 +683,9 @@ A wake sent while nobody is waiting is not remembered.
 
 ---
 
-## 9. Shared-state coordination
+##  Shared-state coordination
 
-### 9.1 Mutex Locks
+###   Mutex Locks
 
 A Mutex expresses exclusive ownership of shared state. Once locked, only its
 owner may unlock it. RK0 Mutexes are non-recursive: attempting to lock the same
@@ -832,9 +809,9 @@ invariant.
 
 ---
 
-## 10. Buffered message passing
+##  Buffered message passing
 
-### 10.1 Message Queues
+###    Message Queues
 
 A Message Queue transfers fixed-size messages by copy and preserves their order
 up to the configured capacity. Queues and Mailboxes are plain buffered objects:
@@ -850,7 +827,7 @@ A successful send means the message was copied directly to an already-waiting
 receiver or admitted to queue storage. It does not mean the receiver processed
 the message.
 
-#### 10.1.1 Declare and initialise
+####  Declare and initialise
 
 ~~~c
 typedef struct
@@ -882,7 +859,7 @@ Capacity absorbs bursts and jitter; it does not create throughput. Over time,
 the producer must wait, the application must drop deliberately, or the consumer
 must sustain the arrival rate.
 
-#### 10.1.2 Send and receive
+#### Send and receive
 
 ~~~c
 Sample_t sample = ReadSample();
@@ -907,13 +884,13 @@ if (err == RK_ERR_BUFFER_FULL)
 - `kMesgQueueDestroy()` requires an empty queue with no waiting or broadcast
   receivers. There is no owner state.
 
-#### 10.1.3 Notify callback
+####   Notify callback
 
 When enabled, `kMesgQueueInstallSendCbk()` runs a short, non-blocking callback
 after a successful normal send or jam. The callback is notification, not
 delivery; the queue remains the authority for the message.
 
-### 10.2 Mailboxes
+###    Mailboxes
 
 `RK_MBOX` is an alias for a Message Queue of depth one. Ordinary post and pend
 retain queue semantics. `kMesgQueuePostOvw()` replaces the pending value.
@@ -930,7 +907,7 @@ Mailbox broadcast is a simultaneous handoff to present waiters. It does not
 retain publication for future readers; use MRM for latest-state publication to
 many readers.
 
-#### 10.2.1 One-slot behaviours
+####   One-slot behaviours
 
 | Mailbox form | Use when |
 |---|---|
@@ -941,9 +918,46 @@ Overwrite is not MRM: normal Mailbox receivers compete for one slot. Broadcast
 is not history: with no waiting broadcast receiver it deposits nothing and
 returns `RK_ERR_BUFFER_EMPTY`.
 
+
+###   Mail queue pattern
+
+For variable or larger payloads, combine a Memory Partition with a one-word
+Message Queue of pointers:
+
+1. the sender allocates a block;
+2. the sender fills it and enqueues its pointer;
+3. the receiver dequeues and processes the block;
+4. the receiver returns it to the same partition.
+
+This keeps kernel copy cost bounded to one word while making lifetime and
+ownership explicit. If a non-blocking queue send fails, the sender still owns
+the block and must free or retry it.
+
+A pointer queue and an Asynchronous Direct Message are not identical. The
+pointer queue is an application-composed ownership protocol over a generic
+buffered object. Asynchronous Direct Message records message state, originating
+pool, sender identity, endpoint ownership, and optional pool-ceiling
+contributions as one kernel-visible contract.
+
 ---
 
-## 11. Task-to-task message passing
+## 14. Dynamic kernel objects
+
+Dynamic creation changes an object's storage and lifetime. It does not change
+the service's completion, waiting, or priority semantics. RK0 uses
+fixed-capacity kernel-owned pools rather than a general heap.
+
+~~~mermaid
+stateDiagram-v2
+    [*] --> PoolAvailable
+    PoolAvailable --> Live: matching Create
+    Live --> Quiescent: application stops users
+    Quiescent --> PoolAvailable: matching Destroy
+~~~
+
+---
+
+##   Task-to-task message passing
 
 Direct messages name a task handle. Endpoint state lives in the receiver TCB
 rather than in a standalone queue object.
@@ -1179,7 +1193,7 @@ sequenceDiagram
     P->>H: direct allocation handoff
 ~~~
 
-#### 11.3.3 Allocate, fill, and send
+####   Allocate, fill, and send
 
 ~~~c
 RK_MESG *mesgPtr = NULL;
@@ -1222,7 +1236,7 @@ K_ASSERT(err == RK_ERR_SUCCESS);
 `kMesgSend()` has no timeout and does not wait for receiver endpoint queue
 space. It transfers a pointer; it does not copy application payload bytes.
 
-#### 11.3.4 Receive and free
+####   Receive and free
 
 ~~~c
 RK_MESG *mesgPtr = NULL;
@@ -1269,7 +1283,7 @@ Invocation when a server result is required. Use Asynchronous Direct Message
 when the sender must continue immediately and explicit message-object ownership
 is acceptable.
 
-### 11.5 Endpoint and lifetime rules
+###  Endpoint and lifetime rules
 
 - Synchronous/Invocation and Asynchronous endpoints are mutually exclusive per
   receiver task.
@@ -1310,7 +1324,7 @@ Use MRM when:
 
 MRM is publication, not notification. It does not wake readers.
 
-#### 12.1.1 Configure both pools
+####  Configure both pools
 
 MRM uses two equal-length application-owned pools:
 
@@ -1366,7 +1380,7 @@ payload and makes that buffer the only version visible to new readers.
 `kMRMReserve()` returns `NULL` when no buffer is available. The writer must
 apply an explicit application policy: skip, retry later, or record an overrun.
 
-#### 12.1.3 Reader: get and unget
+####   Reader: get and unget
 
 ~~~c
 PlantState state;
@@ -1452,42 +1466,6 @@ K_ASSERT(err == RK_ERR_SUCCESS);
 Block size is rounded up to a word boundary. The pool must be aligned, sized for
 the rounded block geometry, and contain at least one block. Allocation does not
 clear a reused block; initialise application fields before use.
-
-### 13.2 Mail queue pattern
-
-For variable or larger payloads, combine a Memory Partition with a one-word
-Message Queue of pointers:
-
-1. the sender allocates a block;
-2. the sender fills it and enqueues its pointer;
-3. the receiver dequeues and processes the block;
-4. the receiver returns it to the same partition.
-
-This keeps kernel copy cost bounded to one word while making lifetime and
-ownership explicit. If a non-blocking queue send fails, the sender still owns
-the block and must free or retry it.
-
-A pointer queue and an Asynchronous Direct Message are not identical. The
-pointer queue is an application-composed ownership protocol over a generic
-buffered object. Asynchronous Direct Message records message state, originating
-pool, sender identity, endpoint ownership, and optional pool-ceiling
-contributions as one kernel-visible contract.
-
----
-
-## 14. Dynamic kernel objects
-
-Dynamic creation changes an object's storage and lifetime. It does not change
-the service's completion, waiting, or priority semantics. RK0 uses
-fixed-capacity kernel-owned pools rather than a general heap.
-
-~~~mermaid
-stateDiagram-v2
-    [*] --> PoolAvailable
-    PoolAvailable --> Live: matching Create
-    Live --> Quiescent: application stops users
-    Quiescent --> PoolAvailable: matching Destroy
-~~~
 
 ### 14.1 Configure bounded pools
 
@@ -1611,7 +1589,7 @@ K_ASSERT((err == RK_ERR_SUCCESS) && (workQueue == NULL));
 `workStorage` is not released by Destroy. It is application storage and may be
 reused only after successful destruction.
 
-### 14.3 Destruction requires quiescence
+###  Destruction requires quiescence
 
 Destroy is not a close or broadcast-cancellation operation. The application
 must stop new users and allow current operations to finish.
@@ -1821,7 +1799,7 @@ which priority dependency the kernel can observe.
 | Invoke a server and receive result | Invocation | server replied | none |
 | Publish latest state to many readers | MRM | complete value became current | latest safe version(s) |
 
-### 17.2 Selection questions
+###   Selection questions
 
 Ask these questions in order:
 
@@ -1905,7 +1883,7 @@ kMesgPoolInit(&asyncPool,
 `kMesgPoolInit()` receives payload bytes and a priority ceiling, while
 `RK_MESG_POOL_WORDS()` sizes the complete backing array.
 
-### 18.2 Declaration and initialisation helpers
+### Declaration and initialisation helpers
 
 | Macro | Declares or performs | Follow with |
 |---|---|---|
@@ -1975,7 +1953,7 @@ every task and kernel path that can reference it.
 
 ---
 
-## 19. Compact API index
+##  Compact API index
 
 This index is for orientation. See
 [`core/inc/kapi.h`](https://github.com/antoniogiacomelli/RK0/blob/7d337e1df75ebb9e509ebb511371feafdf38cc1a/core/inc/kapi.h)

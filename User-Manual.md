@@ -1,10 +1,11 @@
 
 # RK0 User Manual
 
-VERSION: 0.72.0
-
+---
+> **V0.72.0-dev**
+>
 > Given updates, some information found here can be contradictory. In such cases:
-#### Authoritative definitions:
+
 - The macro `RK_MS_TO_TICKS(time)` never returns 0. If `time` happens to be less than 1 tick (e.g TICK is 10ms, `RK_MS_TO_TICKS(5) = 1 tick`).
 
 - Sleep Queues/Condition Queues: sleep queues might be referred as condition queues. The important thing here is that they are not condition variables. They are simple waiting queues that do not record any signal token.
@@ -16,7 +17,7 @@ VERSION: 0.72.0
 - There is no difference between Task ID/TID/PID.
 
 - Any type followed by `_HANDLE` is an address. Dynamic creation/destruction should use these types.
-
+---
 ## Contents
 
 1. [About this manual](#1-about-this-manual)

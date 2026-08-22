@@ -210,8 +210,9 @@ RK_TICK a = RK_MS_TO_TICKS(25U); /* 2 ticks: 20 ms */
 
 /** 
 /* @note
-/* If RK_CONF_ROUND_UP_MS_TO_TICKS is `ON` */
-/*
+/* If RK_CONF_ROUND_UP_MS_TO_TICKS is `ON` 
+*/
+
 RK_TICK b = RK_MS_TO_TICKS(5U) /* b = 1 tick -> 10 milliseconds   */
 /* if OFF */
 RK_TICK b = RK_MS_TO_TICKS(5U) /* b = 0  -> as 5milliseconds cannot be represented */

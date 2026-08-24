@@ -224,6 +224,7 @@ After 5 runs:
 
 There was no deviation at all.
 
+> The RK0 version with MPU and privilege/unprivileged domains was 3.33x slower for this benchmark._Still, the deviation was also 0_.
 
 # Context Switch (Minimal) Latency (in cycles)
 

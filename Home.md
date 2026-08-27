@@ -28,7 +28,10 @@ The Execution Image is a _single-process_. Roughly speaking, we enable concurren
 #### 2. [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach) and the [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
 
 RK0 has an architecture roughly expressed as two layers -- an Executive that defines _policy_ and a Low-Level layer that defines the mechanisms. 
-A useful way to describe the architecture is to express the data structures and their relationships:
+
+![Logical layers](https://kernel0.org/wp-content/uploads/2026/02/layeredkernel.png)
+
+It is useful to depict how the data structures connect to each other:
 
 ![RK0 Data Structures](https://kernel0.org/wp-content/uploads/2026/08/rk0-data-arch.png)
 

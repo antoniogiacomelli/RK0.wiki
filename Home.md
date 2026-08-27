@@ -27,13 +27,13 @@ The Execution Image is a _single-process_. Roughly speaking, we enable concurren
 
 #### 2. [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach) and the [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
 
-RK0 has an architecture roughly expressed as two layers -- an Executive that defines _policy_ and a Low-Level layer that defines the mechanisms. 
+RK0 has an architecture roughly expressed as two layers -- an Executive that is purely logical, defining _policy_ and a Low-Level layer that defines the mechanisms and can be seen as a software extension of the CPU. 
 
 ![Logical layers](https://kernel0.org/wp-content/uploads/2026/02/layeredkernel.png)
 
-It is useful to depict how the data structures connect to each other:
+It is useful to depict the kernel centred around the Task as the concurrency unit and its relationship with data structures that control are aggregated to each task controlling execution progress.
 
-![RK0 Data Structures](https://kernel0.org/wp-content/uploads/2026/08/rk0-data-arch.png)
+![RK0 Data Structures](https://kernel0.org/wp-content/uploads/2026/08/rk0_simplified.png)
 
 Most services are optional. Core services are constrained to:  Partition Memory, Task Event Flags and Sleep/Suspension Delays.
 

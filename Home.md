@@ -25,7 +25,14 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run privileged. The rationale for this choice is in the Docbook; to summarise, it is a choice of non-compromising analysability and responsiveness for the given target systems. The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
  
 
-#### 2. [The Design Ethos](https://antoniogiacomelli.github.io/RK0/#design_approach) and the [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
+#### 2. [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach) and the [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
+
+RK0 has an architecture roughly expressed as two layers -- an Executive that defines _policy_ and a Low-Level layer that defines the mechanisms. 
+A useful way to describe the architecture is to express the data structures and their relationships:
+
+![RK0 Data Structures](https://kernel0.org/wp-content/uploads/2026/08/rk0-data-arch.png)
+
+Most services are optional. Core services are constrained to:  Partition Memory, Task Event Flags and Sleep/Suspension Delays.
 
 RK0 design has a clear real-time model, summarised in the diagram below. Further details are available in the links above and the [Service Semantics](https://github.com/antoniogiacomelli/RK0/wiki/Service-Semantics) wiki.
 The main characteristic of the real-time model in RK0 can be summarised as: _there is always a known reason for execution progress_. This is the _“0 surprises”_ guideline. This model is not a minor detail; it underpins every design decision.

@@ -31,7 +31,7 @@ RK0 has an architecture roughly expressed as two layers -- an Executive that is 
 
 ![Logical layers](https://kernel0.org/wp-content/uploads/2026/02/layeredkernel.png)
 
-It is useful to depict the kernel centred around the Task Control Block and how other data structures are aggregated or composed with it to control execution progress.
+It is useful to depict the kernel centred around the Task Control Block and how other data structures are aggregated or composed with it to control execution progress, mediated by the Scheduler Policy.
 
 ![RK0 Data Structures](https://kernel0.org/wp-content/uploads/2026/08/rk0_simplified.png)
 

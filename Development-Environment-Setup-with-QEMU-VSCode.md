@@ -1,6 +1,7 @@
 This page explains how to configure QEMU on macOS, Windows and Linux.
 It also explains how to integrate VSCode with GDB for an integrated development environment.
 
+Note that on a real board, you will basically switch the Makefile. Look at the STM32F103RB repo.
 
 ## Requirements
 

@@ -48,16 +48,38 @@ The real-time model is part of the design; indeed, it guides choices.
 
 ![RK0 Real-Time Model](https://antoniogiacomelli.com/wp-content/uploads/2026/07/rtmodel.jpg) 
 
-In a reactive system an Event is the logical representation of a state change that the software was able to capture. Now this representation will have a control and a data plane. 
-RK0 clearly distinguishes between Pure Signals, Signal Tokens and Messages. The choice is inherent to the Event's nature: the best the kernel can do is be unambiguous about the representation and how it impacts 
-execution.
+##### Events as Pure Signals, Tokens or Messages
 
-Pure signals, tokens and messages
-What differs a 1-bit message from a signal token? A signal is always consumed on reception; 
-the signaller task never blocks by sending a token. Sending a pure signal and sending an unbuffered message
-are two edge cases of how an event can be handled. A pure signal never blocks the sender and registers nothing.
-An unbuffered `send()` will block the sender until it matches a `recv()` operation.
+An Event is a state change that the software could sense. Now it needs to be represented as a logical entity.
+RK0 clearly distinguishes between _Pure Signals, Signal Tokens and Messages_. 
+```
+REAL WORLD / COMPUTATION
+          │
+          ▼
+        EVENT
+    "something changed"
+          │
+          ▼
+          │
+ ┌────────┼──────────┐
+ │        │          │
+ │        │          │
+Pure      Token     Message
+Signal  
 
+
+```
+A pure signal is an operation: it will act on tasks already waiting for that event.
+A token is the register of an occurrence whose meaning is implicit in the contract. It can be a counter or a boolean.
+A message is complex information. Sending a message is different from sending a signal in several aspects. 
+
+Why do we not classify everything as a message, so a token is a 1-bit message?
+
+- A signal is always consumed on reception; the signaller task never blocks.
+- A message can or cannot be consumed on reception. The sender of a message may block as part of the contract. 
+
+The two extreme cases: `signal()` to a sleep queue when no tasks are waiting: no side effects. An unbuffered `send()` 
+for which the receiver has not yet called `recv()` - the sender will block until the receiver matches.
 
 #### 3. Memory Model: Memory is mapped to the physical memory:
 

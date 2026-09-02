@@ -69,14 +69,17 @@ Signal
 
 
 ```
-A pure signal is an operation: it will act on tasks already waiting for that event.
-A token is the register of an occurrence whose meaning is implicit in the contract. It can be a counter or a boolean.
-A message is complex information. Sending a message is different from sending a signal in several aspects. 
+A pure signal is an operation: it will act on tasks already waiting for that event. It does not register anything.
+A token is the register of a signal operation. Meaning is implicit in the contract. It is a bounded counter (if bounded to 1, it is a boolean). The meaning of a signal token is determined solely by the kernel object in which it is registered.
+A message is complex information. Sending a message is different from sending a signal in several aspects. The meaning of a message is
+not completely defined by the object where it is registered.
 
 The two extreme cases: `signal()` to a sleep queue when no tasks are waiting: no side effects. An unbuffered `send()` 
 for which the receiver has not yet called `recv()` - the sender will block until the receiver matches. There are several
-scenarios in between, but two invariants: 
-- signals/tokens are always _consumed_ on reception
+scenarios in between. 
+
+Two invariants: 
+- tokens are always _consumed_ on reception
 - signalling never blocks the sender
 
 Otherwise, we could classify everything as a Message and a Token as a special 1-bit message. This is not true in the RK0 model:

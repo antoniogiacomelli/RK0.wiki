@@ -48,9 +48,8 @@ The real-time model is part of the design; indeed, it guides choices.
 
 ![RK0 Real-Time Model](https://antoniogiacomelli.com/wp-content/uploads/2026/07/rtmodel.jpg) 
 
-If everything is an Event, nothing is an Event. 
-RK0 clearly distinguishes between Pure Signals, Signal Tokens and Messages. The choice is
-inherent to the Event's nature: the best the kernel can do is be unambiguous about the representation and how it impacts 
+In a reactive system an Event is the logical representation of a state change that the software was able to capture. Now this representation will have a control and a data plane. 
+RK0 clearly distinguishes between Pure Signals, Signal Tokens and Messages. The choice is inherent to the Event's nature: the best the kernel can do is be unambiguous about the representation and how it impacts 
 execution.
 
 ```
@@ -61,25 +60,26 @@ REAL WORLD / COMPUTATION
     "something changed"
           │
           ▼
-How much evidence of it must survive?
           │
  ┌────────┼──────────┐
  │        │          │
-none occurrence complex information
+Must    Until       Within a capacity  < How long evidence of it must survive?
+Not     Consumed.   Obeying a policy
  │        │          │
-Signal   Signal      Message
+Signal   Signal      Complex data < data plane
          Token
  │        │          │
  ▼        ▼          ▼
-wake     registered  buffered/unbuffered     
-waiter   boolean     complex information
-if any   bounded counter       
-             
+wake     accumulate  buffered/unbuffered  < control plane
+waiter   up to a limit  
+if any          
+```
+
 What differs a 1-bit message from a signal token? A signal is always consumed on reception; 
 the signaller task never blocks by sending a token. Sending a pure signal and sending an unbuffered message
 are two edge cases of how an event can be handled. A pure signal never blocks the sender and registers nothing.
 An unbuffered `send()` will block the sender until it matches a `recv()` operation.
-```
+
 
 #### 3. Memory Model: Memory is mapped to the physical memory:
 

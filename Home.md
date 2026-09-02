@@ -76,7 +76,9 @@ waiter   boolean     complex information
 if any   bounded counter       
              
 What differs a 1-bit message from a signal token? A signal is always consumed on reception; 
-the signaller task never blocks by sending a token. 
+the signaller task never blocks by sending a token. Sending a pure signal and sending an unbuffered message
+are two edge cases of how an event can be handled. A pure signal never blocks the sender and registers nothing.
+An unbuffered `send()` will block the sender until it matches a `recv()` operation.
 ```
 
 #### 3. Memory Model: Memory is mapped to the physical memory:

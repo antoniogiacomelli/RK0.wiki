@@ -73,17 +73,14 @@ A pure signal is an operation: it will act on tasks already waiting for that eve
 A token is the register of an occurrence whose meaning is implicit in the contract. It can be a counter or a boolean.
 A message is complex information. Sending a message is different from sending a signal in several aspects. 
 
-Why do we not classify everything as a message, so a token is a 1-bit message?
-
-- A signal is always consumed on reception; the signaller task never blocks.
-- A message can or cannot be consumed on reception. The sender of a message may block as part of the contract. 
-
 The two extreme cases: `signal()` to a sleep queue when no tasks are waiting: no side effects. An unbuffered `send()` 
 for which the receiver has not yet called `recv()` - the sender will block until the receiver matches. There are several
 scenarios in between, but two invariants: 
 - signals/tokens are always _consumed_ on reception
 - signalling never blocks the sender
 
+Otherwise, we could classify everything as a Message and a Token as a special 1-bit message. This is not true in the RK0 model:
+Mechanisms that handle signals and that handle messages have different semantics. 
 
 
 #### 3. Memory Model: Memory is mapped to the physical memory:

@@ -65,7 +65,7 @@ How much evidence of it must survive?
           │
  ┌────────┼──────────┐
  │        │          │
-none    token      information
+none occurrence complex information
  │        │          │
 Signal   Signal      Message
          Token
@@ -75,6 +75,8 @@ wake     event      queue
 waiter   flag       mailbox
          semaphore  rendezvous
                     MRM
+
+What differs a 1-bit message from a signal token? A signal is always consumed on reception; the signaller task never blocks by sending a token. 
 ```
 
 #### 3. Memory Model: Memory is mapped to the physical memory:

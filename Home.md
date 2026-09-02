@@ -52,29 +52,7 @@ In a reactive system an Event is the logical representation of a state change th
 RK0 clearly distinguishes between Pure Signals, Signal Tokens and Messages. The choice is inherent to the Event's nature: the best the kernel can do is be unambiguous about the representation and how it impacts 
 execution.
 
-```
-REAL WORLD / COMPUTATION
-          │
-          ▼
-        EVENT
-    "something changed"
-          │
-          ▼
-          │
- ┌────────┼──────────┐
- │        │          │
-Must    Until       Within a capacity  < How long evidence of it must survive?
-Not     Consumed.   Obeying a policy
- │        │          │
-Pure    Save      Savenc complex data
-Notify  Token
- │        │          │
- ▼        ▼          ▼
-wake     accumulate  buffered/unbuffered 
-waiter   up to a limit  
-if any   Until consumed   
-```
-
+Pure signals, tokens and messages
 What differs a 1-bit message from a signal token? A signal is always consumed on reception; 
 the signaller task never blocks by sending a token. Sending a pure signal and sending an unbuffered message
 are two edge cases of how an event can be handled. A pure signal never blocks the sender and registers nothing.

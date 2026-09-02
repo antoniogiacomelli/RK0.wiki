@@ -48,8 +48,10 @@ The real-time model is part of the design; indeed, it guides choices.
 
 ![RK0 Real-Time Model](https://antoniogiacomelli.com/wp-content/uploads/2026/07/rtmodel.jpg) 
 
-This is an important distinction between Signal, Signal Tokens and Messages and how they can represent an Event; the choice is
-inherent to the Event's nature, so it is an application choice. The best the kernel can do is to provide a clear model.
+If everything is an Event, nothing is an Event. 
+RK0 clearly distinguishes between Pure Signals, Signal Tokens and Messages. The choice is
+inherent to the Event's nature: the best the kernel can do is be unambiguous about the representation and how it impacts 
+execution.
 
 ```
 REAL WORLD / COMPUTATION

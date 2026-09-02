@@ -72,7 +72,7 @@ Signal   Signal      Message
  │        │          │
  ▼        ▼          ▼
 wake     registered  buffered/unbuffered     
-waiter   boolean
+waiter   boolean     complex information
 if any   bounded counter       
              
 What differs a 1-bit message from a signal token? A signal is always consumed on reception; 

@@ -66,13 +66,13 @@ REAL WORLD / COMPUTATION
 Must    Until       Within a capacity  < How long evidence of it must survive?
 Not     Consumed.   Obeying a policy
  │        │          │
-Signal   Signal      Complex data < data plane
-         Token
+Pure    Save      Savenc complex data
+Notify  Token
  │        │          │
  ▼        ▼          ▼
-wake     accumulate  buffered/unbuffered  < control plane
+wake     accumulate  buffered/unbuffered 
 waiter   up to a limit  
-if any          
+if any   Until consumed   
 ```
 
 What differs a 1-bit message from a signal token? A signal is always consumed on reception; 

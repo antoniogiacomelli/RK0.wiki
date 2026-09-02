@@ -70,7 +70,7 @@ Signal
 
 ```
 A pure signal is an operation: it will act on tasks already waiting for that event. It does not register anything.
-A token is the register of a signal operation. Meaning is implicit in the contract. It is a bounded counter (if bounded to 1, it is a boolean). The meaning of a signal token is determined solely by the kernel object in which it is registered.
+A token is the register of a signal operation. Meaning is implicit in the contract. It is a bounded counter (if bounded to 1, it is a boolean). The meaning of a signal token is sometimes fully determined by the kernel object in which it is registered.
 A message is complex information. Sending a message is different from sending a signal in several aspects. The meaning of a message is
 not completely defined by the object where it is registered.
 

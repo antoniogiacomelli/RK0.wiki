@@ -48,6 +48,33 @@ The real-time model is part of the design; indeed, it guides choices.
 
 ![RK0 Real-Time Model](https://antoniogiacomelli.com/wp-content/uploads/2026/07/rtmodel.jpg) 
 
+This is an important distinction between Signal, Signal Tokens and Messages and how they can represent an Event; the choice is
+inherent to the Event's nature, so it is an application choice. The best the kernel can do is to provide a clear model.
+
+```
+REAL WORLD / COMPUTATION
+          │
+          ▼
+        EVENT
+    "something changed"
+          │
+          ▼
+How much evidence of it must survive?
+          │
+ ┌────────┼──────────┐
+ │        │          │
+none    token      information
+ │        │          │
+Signal   Signal      Message
+         Token
+ │        │          │
+ ▼        ▼          ▼
+wake     event      queue
+waiter   flag       mailbox
+         semaphore  rendezvous
+                    MRM
+```
+
 #### 3. Memory Model: Memory is mapped to the physical memory:
 
 We are talking about CPUs with 8-256 KiB of RAM. Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an [allocator](https://antoniogiacomelli.github.io/RK0/#memory_allocator) that suits real-time demands: fixed-size blocks, word-aligned, O(1). 

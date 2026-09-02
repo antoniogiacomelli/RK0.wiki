@@ -73,7 +73,7 @@ Signal   Signal      Message
  ▼        ▼          ▼
 wake     registered  buffered/unbuffered     
 waiter   boolean
-         bounded counter       
+if any   bounded counter       
              
 What differs a 1-bit message from a signal token? A signal is always consumed on reception; 
 the signaller task never blocks by sending a token. 

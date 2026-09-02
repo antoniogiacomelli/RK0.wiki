@@ -79,7 +79,12 @@ Why do we not classify everything as a message, so a token is a 1-bit message?
 - A message can or cannot be consumed on reception. The sender of a message may block as part of the contract. 
 
 The two extreme cases: `signal()` to a sleep queue when no tasks are waiting: no side effects. An unbuffered `send()` 
-for which the receiver has not yet called `recv()` - the sender will block until the receiver matches.
+for which the receiver has not yet called `recv()` - the sender will block until the receiver matches. There are several
+scenarios in between, but two invariants: 
+- signals/tokens are always _consumed_ on reception
+- signalling never blocks the sender
+
+
 
 #### 3. Memory Model: Memory is mapped to the physical memory:
 

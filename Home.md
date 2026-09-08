@@ -81,8 +81,9 @@ The crucial difference between a Signal Token and a Message, though, is that a S
 
 The rationale for that in RK0 is that otherwise, we could classify everything as a Message: a Token would be a special 1-bit message.
 
-Therefore, there are well-defined semantics for the side effects of sending and receiving _Pure Signals_, _Signal Tokens_, and _Messages_. This is very important for interaction-based service design RK0 aims for. 
+Therefore, sending and receiving _Pure Signals_, _Signal Tokens_, and _Messages_have well-defined side effects. This is very important for interaction-based service design RK0 aims for. 
 
+How it matters when choosing a service is analysed in this blog: [Four similar coordination models, but not really](https://rkernel0.org/four-similar-coordination-models-but-not-really-2)
 
 
 #### 3. Memory Model: Memory is mapped to the physical memory:

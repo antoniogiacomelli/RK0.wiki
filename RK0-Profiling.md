@@ -224,7 +224,7 @@ After 5 runs:
 
 There was no deviation at all.
 
-> The RK0 version with MPU and privilege/unprivileged domains was 3.33x slower for this benchmark._Still, the deviation was also 0_.
+> RK01 that uses MPU and privilege/unprivileged domains was 3.7x slower for this benchmark when tasks shared the same domain and 5x slower when tasks were all in different domains. Importantly, deterministic behaviour was kept.
 
 # Context Switch (Minimal) Latency (in cycles)
 

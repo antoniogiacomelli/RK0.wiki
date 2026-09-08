@@ -71,19 +71,17 @@ Signal
 ```
 A pure signal is an operation: it will act on tasks already waiting for that event. It does not register anything.
 A token is the register of a signal operation. Meaning is implicit in the contract. It is a bounded counter (if bounded to 1, it is a boolean). The meaning of a signal token is sometimes fully determined by the kernel object in which it is registered.
-A message is complex information. Sending a message is different from sending a signal in several aspects. The meaning of a message is
-not completely defined by the object where it is registered.
+A message is complex information. Sending a message differs from sending a signal in several ways. The meaning of a message is
+normally somehow attached to the object it is registered to, but it might not be the case -- that is to say, a message can never be completely defined by the object where it is registered. It needs to be interpreted. 
 
-The two extreme cases: `signal()` to a sleep queue when no tasks are waiting: no side effects. An unbuffered `send()` 
-for which the receiver has not yet called `recv()` - the sender will block until the receiver matches. There are several
-scenarios in between. 
+For example, a Mailbox might be associated with a specific sensor read (e.g., `pressurePascalMbox`) or might convey arbitrary sensor reads following a message protocol `sensedDataMbox` that must be parsed to identify what the former already made implicit (a pressure and its units).
 
-Two invariants: 
-- tokens are always _consumed_ on reception
-- signalling never blocks the sender
+The crucial difference between a Signal Token and a Message, though, is that a Signal Token, when received, _is always consumed_. This differs from most kernels, which typically provide some kind of service where you might receive a registered event (a Signal Token) react to the notification and KEEP it. 
 
-Otherwise, we could classify everything as a Message and a Token as a special 1-bit message. This is not true in the RK0 model:
-Mechanisms that handle signals and that handle messages have different semantics. 
+The rationale for that in RK0 is that otherwise, we could classify everything as a Message: a Token would be a special 1-bit message.
+
+Therefore, there are well-defined semantics for the side effects of sending and receiving _Pure Signals_, _Signal Tokens_, and _Messages_. This is very important for interaction-based service design RK0 aims for. 
+
 
 
 #### 3. Memory Model: Memory is mapped to the physical memory:

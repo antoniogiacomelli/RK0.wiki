@@ -34,7 +34,8 @@ RK0 has an architecture roughly expressed as two layers -- an Executive that is 
 
 It is useful to depict the kernel centred around the Task Control Block and how other data structures are aggregated or composed with it to control execution progress, mediated by the Scheduler Policy.
 
-![RK0 Data Structures](https://kernel0.org/wp-content/uploads/2026/08/rk0_simplified.png)
+![RK0 Data Structures](https://rkernel0.org/wp-content/uploads/2026/08/rk0_simplified.png)
+
 
 > A full-blown UML diagram can be seen [here](https://kernel0.org/wp-content/uploads/2026/08/rk0-class.png) (too much information)
 

@@ -1,4 +1,4 @@
-= RK0 Functional Specification Document
+== RK0 Functional Specification Documenthttps://github.com/antoniogiacomelli/RK0/wiki/_new
 
 [colophon]
 ==== Last Rev: V0.80.1 / 11 Sep 2026

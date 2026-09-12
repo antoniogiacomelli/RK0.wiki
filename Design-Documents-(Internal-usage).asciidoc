@@ -3,7 +3,7 @@
 [colophon]
 ==== Last Rev: V0.80.1 / 11 Sep 2026
 
-== 1. Purpose and reading convention
+=== 1. Purpose and reading convention
 
 This specification defines the externally meaningful behaviour of RK0: what makes a task eligible to run, what each interaction retains, when an operation completes, and how time, ownership and priority affect that interaction. It is intended for application designers, kernel maintainers and reviewers assessing a proposed change.
 

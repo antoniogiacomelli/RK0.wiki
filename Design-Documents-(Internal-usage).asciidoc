@@ -1,7 +1,4 @@
 = RK0 Functional Specification Document
-:toc:
-:toclevels: 2
-:sectanchors:
 
 [colophon]
 ==== Last Rev: V0.80.1 / 11 Sep 2026

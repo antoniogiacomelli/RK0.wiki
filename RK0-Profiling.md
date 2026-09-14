@@ -1,38 +1,60 @@
-# Preemptive test
+## Test bench code
 
-The following test was performed on an **ARM Cortex-M4F @ 80MHz (Nucleo STM32F401RE)**
-
-It has been compiled as follows:
-
-```bash
-  OPT      := -O2
-  DEBUG    :=  -DNDEBUG 
-  CFLAGS_EXTRA := -g -fstack-usage
-  ASFLAGS_EXTRA := -g -D__FPU_PRESENT=0 -DNDEBUG
-  STRIPFLAGS :=
-
-COMMON_WARN := -Wall -Wextra -Wsign-compare -Wsign-conversion -pedantic
-CFLAGS  := -std=gnu11 $(MCU_FLAGS)  $(DEBUG) \
-           $(COMMON_WARN) -ffunction-sections -fdata-sections \
-           $(CFLAGS_EXTRA) $(OPT) $(INC_DIRS)
-
-ASFLAGS := $(MCU_FLAGS) -x assembler-with-cpp $(ASFLAGS_EXTRA) -ffunction-sections -fdata-sections
-LDFLAGS := -nostartfiles -T $(LINKER_SCRIPT) $(MCU_FLAGS) \
-           -Wl,-Map=$(BUILD_DIR)/rk0_demo.map,--cref -Wl,--gc-sections \
-           -specs=nano.specs -lc
-
-```
-What it means: 
+RK0 has been profiled using the [ThreadX test-suit](https://github.com/eclipse-threadx/threadx/blob/master/utility/benchmarks/thread_metric/thread_metric_readme.txt)
+ 
+### Configurations
 - `NDEBUG` flag (error checking is disabled)
 - FPU is disabled
 - Stack overflow checking is disabled
 - Optmisation level: -O2 (adequate for release, not strictly optimised for speed)
 - Debug symbols _were not stripped off_ (`-g` flags ) so we can inspect symbols for the running test.
 
-## Test bench code
 
-This test is based on the [ThreadX test-suit](https://github.com/eclipse-threadx/threadx/blob/master/utility/benchmarks/thread_metric/thread_metric_readme.txt)
 
+## Result summary using the ThreadX benchmarks 
+
+For a discussion, and well exposed tables, check the [blog](https://rkernel0.org/blog)
+
+
+```
+RK0 Thread-Metric F103RB summary
+serial      : /dev/tty.usbmodem0007736309351
+baud        : 115200
+duration_ms : 30000
+cycles      : 1
+timeout_sec : 60
+
+benchmark                                status       results
+basic-processing                         PASS         period=117097 total=117097 errors=0 cycles=1 tick_ms=10 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=72000000
+cooperative-scheduling                   PASS         period=4806600 total=4806600 average=961320 max_delta=0 errors=0 cycles=1 tick_ms=10 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=72000000
+preemptive-scheduling                    PASS         period=3000840 total=3000840 average=600168 max_delta=0 errors=0 cycles=1 tick_ms=10 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=72000000
+interrupt-processing                     PASS         period=13412567 total=13412567 irq_total=13412568 errors=0 irq_errors=0 cycles=1 tick_ms=10 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=72000000
+interrupt-preemption-processing          PASS         period=2282677 total=2282677 irq_total=2282678 errors=0 irq_errors=0 cycles=1 tick_ms=10 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=72000000
+message-processing                       PASS         period=5384998 total=5384998 errors=0 cycles=1 tick_ms=10 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=72000000
+synchronization-processing               PASS         period=17414619 total=17414619 errors=0 cycles=1 tick_ms=10 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=72000000
+memory-allocation                        PASS         period=27334145 total=27334145 errors=0 cycles=1 tick_ms=10 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=72000000
+```
+```
+RK0 Thread-Metric F401RE summary
+platform    : stm32f401re
+serial      : /dev/tty.usbmodem1203
+baud        : 115200
+duration_ms : 30000
+cycles      : 1
+timeout_sec : 60
+
+benchmark                                status       results
+basic-processing                         PASS         period=179882 total=179882 errors=0 cycles=1 tick_ms=1 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=80000000
+cooperative-scheduling                   PASS         period=7044544 total=7044544 average=1408908 max_delta=1 errors=0 cycles=1 tick_ms=1 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=80000000
+preemptive-scheduling                    PASS         period=4456575 total=4456575 average=891315 max_delta=0 errors=0 cycles=1 tick_ms=1 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=80000000
+interrupt-processing                     PASS         period=18866245 total=18866245 irq_total=18866246 errors=0 irq_errors=0 cycles=1 tick_ms=1 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=80000000
+interrupt-preemption-processing          PASS         period=3357953 total=3357953 irq_total=3357954 errors=0 irq_errors=0 cycles=1 tick_ms=1 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=80000000
+message-processing                       PASS         period=7906664 total=7906664 errors=0 cycles=1 tick_ms=1 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=80000000
+synchronization-processing               PASS         period=26618993 total=26618993 errors=0 cycles=1 tick_ms=1 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=80000000
+memory-allocation                        PASS         period=46974988 total=46974988 errors=0 cycles=1 tick_ms=1 RK_CONF_SYSCORECLK=0 RK_gSysCoreClock=80000000
+```
+
+# Preemptive test
 Reproducing the description:
 
 >1.3. Preemptive Scheduling Test

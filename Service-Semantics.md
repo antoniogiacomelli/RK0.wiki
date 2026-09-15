@@ -19,6 +19,7 @@ The purpose is not to restate the API. It is to answer:
 | **Sleep Delay** | Relative delay from the point where the call is made. | Non-compensated. `kSleep`/`kSleepDelay` is not suitable for periodic tasks because lateness accumulates as drift. | Core |
 | **Sleep Until** | Compensated periodic sleep using a task-local anchor. | Returns immediately when the task is late. Prioritises execution count over phase alignment. | Core |
 | **Sleep Release** | Compensated phase-aligned periodic sleep. | Uses the scheduler-start phase grid. If overrun prevents the next release, the missed release is skipped and the next phase is targeted. | Core |
+| **Self-Suspension | A task suspends itself _indefinetely_ until receiving a _pure signal_. | Prone to lost wake-ups. Intentionally stripped-down aiming tasks that handle deferred ISRs and always start suspended. | Core |   
 | **Task Event Register** | Private consumable bitwise occurrence set for one task. | 32-bit, no payload, task-local. Similar to a private array of binary signal tokens. | Core |
 | **Partition Memory** | Deterministic allocator for homogeneous fixed-size blocks. | Each control block is associated with one static pool. No heap fragmentation semantics. | Core |
 | **Semaphore** | Unsigned count of availability or occurrences. | Public signalling/waiting mechanism. In binary form it can model limited mutual exclusion, but it has no ownership. | Optional |

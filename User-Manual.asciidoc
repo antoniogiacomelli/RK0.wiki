@@ -10,7 +10,7 @@
 :stem: latexmath
 
 ---
-**Kernel Version: V0.73.0-dev**
+**Kernel Version: V0.81.0-dev**
 
 Given updates, some information found here can be contradictory. In such cases:
 
@@ -74,15 +74,7 @@ Core Services are always enabled. Optional Services are turned `ON`/`OFF` in `kc
 * Task Delays (Busy/Sleep Until/Sleep Release)
 * Task Event Register
 * Partition Memory
-
-==== Optional Services 
-
-Although highly modular, two dependencies exist:
-
-- Asynchronous Task-to-task Message uses Message Queue infrastructure 
-- Condition Variables/Monitors (Mesa Semantics) are treated as a usage pattern (not a service) that composes `Sleep Queues` and `Mutex Locks`, providing helper functions. So it needs both Sleep Queues and Mutex Locks enabled.
-
-
+* Task Self-Suspension
 
 '''''
 
@@ -646,6 +638,46 @@ a semaphore, then let an application task do the work.
 
 Signals express occurrence or availability. They do not carry an application
 payload.
+
+=== Task Self-suspension/Resume
+
+A task calls kTaskSelfSuspend() and _is indefinitely suspended_ until another task or ISR calls kTaskResume(taskHandle). Note there is no control block, no timeout associated and the only correct effect is suspending the task.
+
+The resume call only checks for the target task status. If it matches the SELF_SUSPENDED state, it triggers the regular wake path.
+
+```
+Interrupt occurs
+      ↓
+Top half: ISR for peripheral
+  - acknowledge/clear interrupt
+  - capture minimal data
+  - signal TaskD
+      ↓ <<--------------|---
+Bottom half: TaskD      | latency from signal-to-wake
+  - wake up <-----------|---
+  - do the longer processing ---> make output avaialable
+```
+
+And a common problem we face in the industry: no mechanism can cope with the latency needed for that peripheral. At the worst case the IRQ will do most or all of the work.
+
+When no mechanism is fast enough, we can’t defer most of the work for a Task that the Scheduler governs, we end up doing more work on the interrupt service routine, or bypassing the scheduler as a whole.
+
+
+Say an interrupt defer work to a task through ring buffer as is common:
+```
+[][][]...[][]
+ x x S . ......
+
+ x->lost signal (task was not suspend yet)
+ S->success
+
+```
+
+A lost signal is a problem because you have to retry. What neeeds to be clear, is that in this case you are not giving up on  by using a pure signal and not a token if IRQ→Task latency is the problem.
+
+The pure signal is fine because the signalling does not need to encode the information 'we are at index 2' — task implictly knows: I must check the ring buffer.
+
+If the interrupt has to finish so fast that checking for a return a couple times is prohibitive and we are better off registering the occurrence, the requirement we care the most is not IRQ→Task→Output Available latency. It is probably the ISR lenght itself, what would make sense in non-real time very permissive environment requests.
 
 === Task Event Register
 

@@ -637,13 +637,15 @@ a semaphore, then let an application task do the work.
 == Signals and waiting
 
 Signals express occurrence or availability. They do not carry an application
-payload.
+payload. Pure signals are sent and only take effect if the task is waiting for it.
+Signal Tokens are registered so a task can catch up later, in case it is not on a waiting state.
 
 === Task Self-suspension/Resume
 
-A task calls kTaskSelfSuspend() and _is indefinitely suspended_ until another task or ISR calls kTaskResume(taskHandle). Note there is no control block, no timeout associated and the only correct effect is suspending the task.
+A task calls kTaskSelfSuspend() and _is indefinitely suspended_ until another task or ISR calls _kTaskResume(taskHandle)._ 
+The resume call only checks for the target task status. If it matches the SELF_SUSPENDED state, it triggers the regular wake path. This is very stripped down and limited.
 
-The resume call only checks for the target task status. If it matches the SELF_SUSPENDED state, it triggers the regular wake path.
+It exists because of this common pattern and a problem we face:
 
 ```
 Interrupt occurs
@@ -655,17 +657,17 @@ Top half: ISR for peripheral
       ↓ <<--------------|---
 Bottom half: TaskD      | latency from signal-to-wake
   - wake up <-----------|---
-  - do the longer processing ---> make output avaialable
+  - do the longer processing ---> make output available.
 ```
 
-And a common problem we face in the industry: no mechanism can cope with the latency needed for that peripheral. At the worst case the IRQ will do most or all of the work.
+For several reasons we want to defer the work for a Task. If no mechanism is able to cope with the latency from signal to wake, at extreme cases we bypass the scheduler as a whole.
 
-When no mechanism is fast enough, we can’t defer most of the work for a Task that the Scheduler governs, we end up doing more work on the interrupt service routine, or bypassing the scheduler as a whole.
+In many cases, the absence of a token is not a real loss. First, because these tasks are dedicated and start self-suspended. If an interrupt happens again before the task has finished, problem. 
+Let's compare with registering tokens. Say an interrupt delivers data to a  ring buffer and signal the task:
 
-
-Say an interrupt defer work to a task through ring buffer as is common:
 ```
 [][][]...[][]
+------------->
  x x S . ......
 
  x->lost signal (task was not suspend yet)
@@ -673,11 +675,8 @@ Say an interrupt defer work to a task through ring buffer as is common:
 
 ```
 
-A lost signal is a problem because you have to retry. What neeeds to be clear, is that in this case you are not giving up on  by using a pure signal and not a token if IRQ→Task latency is the problem.
-
-The pure signal is fine because the signalling does not need to encode the information 'we are at index 2' — task implictly knows: I must check the ring buffer.
-
-If the interrupt has to finish so fast that checking for a return a couple times is prohibitive and we are better off registering the occurrence, the requirement we care the most is not IRQ→Task→Output Available latency. It is probably the ISR lenght itself, what would make sense in non-real time very permissive environment requests.
+If the task is not waiting the IRQ might retry. This is not good, but having a token (a bit, an integer our a bit-string) would not make any difference
+The pure signal is fine because the signalling does not need to encode any information — task implictly knows: I must check the ring buffer.
 
 === Task Event Register
 

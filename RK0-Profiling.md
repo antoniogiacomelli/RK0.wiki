@@ -2,18 +2,10 @@
 
 RK0 has been profiled using the [ThreadX test-suit](https://github.com/eclipse-threadx/threadx/blob/master/utility/benchmarks/thread_metric/thread_metric_readme.txt)
  
-### Configurations
-- `NDEBUG` flag (error checking is disabled)
-- FPU is disabled
-- Stack overflow checking is disabled
-- Optmisation level: -O2 (adequate for release, not strictly optimised for speed)
-- Debug symbols _were not stripped off_ (`-g` flags ) so we can inspect symbols for the running test.
-
-
 
 ## Result summary using the ThreadX benchmarks 
 
-For a discussion, and well exposed tables, check the [blog](https://rkernel0.org/blog)
+For a discussion check the [blog](https://rkernel0.org/benchmarking-rk0-2-7-million-equals/)
 
 
 ```

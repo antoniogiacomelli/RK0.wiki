@@ -2115,34 +2115,6 @@ every task and kernel path that can reference it.
 
 '''''
 
-== Compact API index
-
-This index is for orientation. See
-https://github.com/antoniogiacomelli/RK0/blob/7d337e1df75ebb9e509ebb511371feafdf38cc1a/core/inc/kapi.h[`+core/inc/kapi.h+`]
-for exact parameters, conditional compilation, and return values.
-
-[cols=",",options="header",]
-|===
-|Family |Principal operations
-|Kernel and tasks |`+kInit+`, `+kTaskInit+` / `+kCreateTask+`, `+kYield+`, task accessors
-|Dynamic objects and tasks |`+RK_INIT_OBJ_PARTITIONS+`, `+kObjPartitionsInit+`, `+kTaskSpawn+`, `+kTaskTerminate+`
-|Scheduler and time |`+kSchLock+` / `+kSchUnlock+`, `+kSleepDelay+`, `+kSleepRelease+`, `+kSleepUntil+`, `+kTickGet+`
-|Application Timer |`+kTimerInit+` / `+kTimerCreate+`, `+kTimerCancel+`, `+kTimerDestroy+`
-|Task Event Register |`+kEventSet+`, `+kEventGet+`, `+kEventQuery+`, `+kEventClear+`
-|Semaphore |`+kSemaphoreInit+` / `+Create+`, `+Pend+`, `+Post+`, `+Query+`, `+Destroy+`
-|Sleep Queue |`+kSleepQueueInit+` / `+Create+`, `+Sleep+`, `+Signal+`, `+Wake+`, `+Ready+`, `+Unready+`, `+Query+`, `+Destroy+`
-|Mutex |`+kMutexInit+` / `+Create+`, `+Lock+`, `+Unlock+`, `+Query+`, `+Destroy+`
-|Condition Variable |`+kCondVarInit+`, `+kCondVarWait+`, `+kCondVarSignal+`, `+kCondVarBroadcast+`
-|Message Queue |`+kMesgQueueInit+` / `+Create+`, `+Send+`, `+Recv+`, `+Jam+`, `+Peek+`, `+Reset+`, `+Query+`, `+Destroy+`
-|Mailbox |`+kMboxInit+` / `+Create+`, `+Post+`, `+Pend+`, overwrite, broadcast, `+Destroy+`
-|Synchronous Message |`+kSynchMesgInit+`, `+kSynchMesgSend+` / `+kSynchSendWait+`, `+kSynchMesgRecv+` / `+kSyncRecv+`
-|Invocation |`+kSynchMesgCall+` / `+kSynchMesgInvoke+`, `+kSynchMesgAccept+`, `+kSynchMesgReply+`
-|Asynchronous Direct Message |`+kMesgEndpointInit+`, `+kMesgPoolInit+`, `+kMesgAlloc+`, `+kMesgSend+`, `+kMesgWait+`, `+kMesgFree+`
-|MRM |`+kMRMInit+` / `+Create+`, `+kMRMReserve+`, `+kMRMPublish+`, `+kMRMGet+`, `+kMRMUnget+`, `+Destroy+`
-|Memory Partition |`+kMemPartitionInit+`, `+kMemPartitionAlloc+`, `+kMemPartitionFree+`
-|Trace |`+kTraceInit+`, `+kTraceNameObject+`, snapshot and history APIs
-|===
-
 '''''
 
 Copyright (C) 2026 Antonio Giacomelli. RK0 source code is distributed under the

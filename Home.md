@@ -20,12 +20,12 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 
 ## Getting Acquainted
 
-### 1. The [Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/): 
+### The [Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/): 
 
 The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run privileged. The rationale for this choice is in the Docbook; to summarise, it is a choice of non-compromising analysability and responsiveness for the given target systems. The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
  
 
-### 2. [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
+### [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
 
 RK0 has an architecture roughly expressed as two layers -- an Executive that is purely logical, defining _policy_ and a Low-Level layer that defines the mechanisms and can be seen as a software extension of the CPU. 
 
@@ -41,7 +41,7 @@ It is useful to depict the kernel centred around the Task Control Block and how 
 
 Most services are optional. Core services are constrained to:  Partition Memory, Task Event Flags and Sleep/Suspension Delays.
 
-### 3. [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
+### [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
 
 The real-time model is part of the design; indeed, it guides choices.  
 
@@ -86,7 +86,7 @@ Therefore, sending and receiving _Pure Signals_, _Signal Tokens_, and _Messages_
 How it matters when choosing a service is analysed in this blog: [Four similar coordination models, but not really](https://rkernel0.org/four-similar-coordination-models-but-not-really-2)
 
 
-### 3. Memory Model: Memory is mapped to the physical memory:
+###  Memory Model: Memory is mapped to the physical memory:
 
 We are talking about CPUs with 8-256 KiB of RAM. Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an [allocator](https://antoniogiacomelli.github.io/RK0/#memory_allocator) that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
 
@@ -97,7 +97,7 @@ Shared-state and message-passing are supported. In theory, you could use both, b
 ***
 
 
-### 4. Target applications (and non-target):
+### Target applications (and non-target):
 
 * RK0 is a suitable system whose quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed model that most real-time critical applications fit. 
  
@@ -105,13 +105,13 @@ Shared-state and message-passing are supported. In theory, you could use both, b
 
 ***
 
-### 5. Functional [Requirements mapping to test cases](https://github.com/antoniogiacomelli/RK0/wiki/Requirements-Mapping) 
+### Functional [Requirements mapping to test cases](https://github.com/antoniogiacomelli/RK0/wiki/Requirements-Mapping) 
 
 Every modular mechanism has a list of requirements identified by a unique ID, along with a unit test case.
 
 ***
 
-### 6. Q&A
+### Q&A
 
 *Q: Why is there no release yet?*
 

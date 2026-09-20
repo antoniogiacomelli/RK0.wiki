@@ -39,20 +39,25 @@ It is useful to depict the kernel centred around the Task Control Block and how 
 
 > A full-blown UML diagram can be seen [here](https://rkernel0.org/wp-content/uploads/2026/08/rk0-class.png) (too much information)
 
-Most services are optional. Core services are constrained to:  Partition Memory, Task Event Flags and Sleep/Suspension Delays.
+Most services are optional. Core services are limited to: Partition Memory, Task Event Flags, and Sleep/Suspension Delays.
 
 ### [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
 
 The real-time model is part of the design; indeed, it guides choices.  
 
-> Model invariant from which everything else derives: _execution progress is expressed in the application code._
+> The model should enable that: _Execution progress is expressed in the application code._
 
 ![RK0 Real-Time Model](https://rkernel0.org/wp-content/uploads/2026/07/rtmodel.jpg) 
 
-### Events as Pure Signals, Tokens or Messages
+
+In particular, RK0 clearly distinguishes between time and control and/or data planes.
+
+
+### Events: Pure Signals, Signal Tokens and Messages
 
 An Event is a state change that the software could sense. Now it needs to be represented as a logical entity.
 RK0 clearly distinguishes between _Pure Signals, Signal Tokens and Messages_. 
+
 ```
 REAL WORLD / COMPUTATION
           │
@@ -70,9 +75,11 @@ Signal
 
 
 ```
-A pure signal is an operation: it will act on tasks already waiting for that event. It does not register anything.
-A token is the register of a signal operation. Meaning is implicit in the contract. It is a bounded counter (if bounded to 1, it is a boolean). The meaning of a signal token is sometimes fully determined by the kernel object in which it is registered.
-A message is complex information. Sending a message differs from sending a signal in several ways. The meaning of a message is
+- A Pure Signal is an operation: it will act on tasks already waiting for that event. It does not register anything.
+
+- A Signal Token is some type of information (a counter, a boolean, or a set of bits) that works as a record that a signal has happened. Meaning is implicit in the contract. The meaning of a signal token is sometimes fully determined by the kernel object in which it is registered.
+
+- A message is complex information. Sending a message differs from sending a signal in several ways. The meaning of a message is
 normally somehow attached to the object it is registered to, but it might not be the case -- that is to say, a message can never be completely defined by the object where it is registered. It needs to be interpreted. 
 
 For example, a Mailbox might be associated with a specific sensor read (e.g., `pressurePascalMbox`) or might convey arbitrary sensor reads following a message protocol `sensedDataMbox` that must be parsed to identify what the former already made implicit (a pressure and its units).
@@ -81,7 +88,7 @@ The crucial difference between a Signal Token and a Message, though, is that a S
 
 The rationale for that in RK0 is that otherwise, we could classify everything as a Message: a Token would be a special 1-bit message.
 
-Therefore, sending and receiving _Pure Signals_, _Signal Tokens_, and _Messages_have well-defined side effects. This is very important for interaction-based service design RK0 aims for. 
+Therefore, sending and receiving _Pure Signals_, _Signal Tokens_, and _Messages_ are not prone to blurring. This is very important for interaction-based service design RK0 aims for. 
 
 How it matters when choosing a service is analysed in this blog: [Four similar coordination models, but not really](https://rkernel0.org/four-similar-coordination-models-but-not-really-2)
 
@@ -117,7 +124,7 @@ Every modular mechanism has a list of requirements identified by a unique ID, al
 
 _A: A release is serious stuff. v1.0.0 will come when I can push:_
 
-* _a good Trace mechanism (a UART trace is operational but I am targeting something better)_
+* _a good Trace mechanism (a UART trace is operational, but I am targeting something better)_
 
 * _can provide meaningful and honest system characterisation (the Wiki has meaningful measurements, although I want to raise the bar)_
 

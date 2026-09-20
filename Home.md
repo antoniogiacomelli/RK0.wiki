@@ -47,7 +47,7 @@ The real-time model is part of the design; indeed, it guides choices.
 
 > Model invariant from which everything else derives: _execution progress is expressed in the application code._
 
-![RK0 Real-Time Model](https://antoniogiacomelli.com/wp-content/uploads/2026/07/rtmodel.jpg) 
+![RK0 Real-Time Model](https://rkernel0.org/wp-content/uploads/2026/07/rtmodel.jpg) 
 
 ### Events as Pure Signals, Tokens or Messages
 

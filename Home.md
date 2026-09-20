@@ -75,7 +75,7 @@ Signal
 
 
 ```
-- A Pure Signal is an operation: it will act on tasks already waiting for that event. It does not register anything. A task does not 'test' for a pure signal: it switches to waiting state.
+- A Pure Signal is an operation: it will act on tasks already waiting for that event. It does not register anything. A task does not 'test' for a pure signal: it switches to a waiting state until another task/ISR issues the signal. Thus, pure signals can be lost if the signaller races ahead of the waiting task. 
 
 - A Signal Token is some type of information (a counter, a boolean, or a set of bits) that works as a record that a signal has happened. Meaning is implicit in the contract. The meaning of a signal token is sometimes fully determined by the kernel object in which it is registered. A task tests for a signal token. If it has happened, _it is consumed_. If it has not happened yet, the task chooses to wait or not.
 

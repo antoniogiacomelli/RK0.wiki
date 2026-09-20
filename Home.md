@@ -75,9 +75,9 @@ Signal
 
 
 ```
-- A Pure Signal is an operation: it will act on tasks already waiting for that event. It does not register anything.
+- A Pure Signal is an operation: it will act on tasks already waiting for that event. It does not register anything. A task does not 'test' for a pure signal: it switches to waiting state.
 
-- A Signal Token is some type of information (a counter, a boolean, or a set of bits) that works as a record that a signal has happened. Meaning is implicit in the contract. The meaning of a signal token is sometimes fully determined by the kernel object in which it is registered.
+- A Signal Token is some type of information (a counter, a boolean, or a set of bits) that works as a record that a signal has happened. Meaning is implicit in the contract. The meaning of a signal token is sometimes fully determined by the kernel object in which it is registered. A task tests for a signal token. If it has happened, _it is consumed_. If it has not happened yet, the task chooses to wait or not.
 
 - A message is complex information. Sending a message differs from sending a signal in several ways. The meaning of a message is
 normally somehow attached to the object it is registered to, but it might not be the case -- that is to say, a message can never be completely defined by the object where it is registered. It needs to be interpreted. 
@@ -86,11 +86,11 @@ For example, a Mailbox might be associated with a specific sensor read (e.g., `p
 
 The crucial difference between a Signal Token and a Message, though, is that a Signal Token, when received, _is always consumed_. This differs from most kernels, which typically provide some kind of service where you might receive a registered event (a Signal Token) react to the notification and KEEP it. 
 
-The rationale for that in RK0 is that otherwise, we could classify everything as a Message: a Token would be a special 1-bit message.
+The rationale in RK0 is that otherwise we could classify everything as a Message: a Token would be a degenerated 1-bit message.
 
-Therefore, sending and receiving _Pure Signals_, _Signal Tokens_, and _Messages_ are not prone to blurring. This is very important for interaction-based service design RK0 aims for. 
+Therefore, sending and receiving _Pure Signals_, _Signal Tokens_, and _Messages_ are not prone to blurring. This is very important for the interaction-based service design RK0 aims for. 
 
-How it matters when choosing a service is analysed in this blog: [Four similar coordination models, but not really](https://rkernel0.org/four-similar-coordination-models-but-not-really-2)
+ 
 
 
 ###  Memory Model: Memory is mapped to the physical memory:

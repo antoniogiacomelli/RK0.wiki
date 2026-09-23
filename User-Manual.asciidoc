@@ -10,16 +10,16 @@
 :stem: latexmath
 
 ---
-**Kernel Version: V0.81.0-dev**
+**Kernel Version: V0.82.2-dev**
 
 Given updates, some information found here can be contradictory. In such cases:
 
 . Sleep Queues/Condition Queues: sleep queues might be referred as condition queues. The important thing here is that they are not condition variables. They are simple waiting queues that do not record any signal token.
 . Mutex Semaphores and Mutex Locks: Mutex Semaphores are *Binary Semaphores* being used for mutual exclusion. Semaphores do not have ownership of a property and do not handle priority inversion. The purpose of *Mutex Locks* is specifically to acquire a critical region (you cannot use a Mutex Lock to signal a task) and handle fully transitive priority inheritance. Binary Semaphores are to be an option in very controlled scenarios -- when priority inversion is guaranteed to not be an issue.
-. Priority Ceiling: Priority ceiling is exclusively used on asynchronous direct message passing, not on Mutex Locks. While a task owns at least one message from that pool, its effective priority is raised to at least the configured ceiling until ownership moves to another task or the message is freed. Choose the ceiling as the highest-priority task that may wait for that pool. Pass `+RK_MESG_PRIO_CEILING_NONE+` to initialise a pool with no ceiling protocol.
+. Priority Ceiling: Priority ceiling is exclusively used on asynchronous direct message passing, not on Mutex Locks. This message passing is backed by a memory partition. While a task owns at least one message from that pool, its effective priority is raised to at least the configured ceiling until ownership moves to another task or the message is freed. Choose the ceiling as the highest-priority task that may wait for that pool. Pass `+RK_MESG_PRIO_CEILING_NONE+` to initialise a pool with no ceiling protocol.
 . There is no difference between Task ID/TID/PID.
 . Any type followed by `+_HANDLE+` is an address. Dynamic creation/destruction should use these types.
-
+. Configuring System Core Clock to `0` _is always valid_, there is rollback mechanism to the maximum clock value of that target, with or without CMSIS.
 ---
 
 
@@ -39,7 +39,9 @@ For each service, the manual asks:
 === Notation
 
 Priority 0 is the highest user priority. A smaller number means a more urgent
-task.
+task. 
+Importantly, the System Task _PostProc_ can be considered as having priority '-1', it is always on placed on the _head_ of the queue with priority 0 when made _READY_. Note that its common status is _WAITING_. 
+
 
 [cols=",",options="header",]
 |===
@@ -71,49 +73,28 @@ Core Services are always enabled. Optional Services are turned `ON`/`OFF` in `kc
 
 ==== Core Services are:
 
-* Task Delays (Busy/Sleep Until/Sleep Release)
-* Task Event Register
-* Partition Memory
-* Task Self-Suspension
+* Task Self-Suspension  (Suspend indefinitely until receiving a pure signal)
+* Self-Suspension Delay (Sleep for a given number of ticks)
+* Task Event Register (a 32-bit string of signal tokens) 
+* Partition Memory (a pool of homogenous fixed-size blocks of memory)
 
 '''''
+Optional services comprise both shared-memory and message-passing mechanisms. One shall not need every service enabled. On small MCUs with a few KiB of RAM, avoid direct message-passing mechanisms (those which messages are directly sent to a task) as they will occupy more RAM.
 
-== Run RK0 on QEMU
+== Run RK0 
 
-RK0 builds with the GNU Arm Embedded toolchain. The repository demonstration
-runs on QEMU.
+Use `make help` to see the options. As of version 0.82.2 RK0 has built-in support for:
 
-=== Build and run
+- ARMv6M 
+QEMU microbit Cortex-M0
+ST-Nucleo F030R8 Cortex-M0 
 
-[source,sh]
-----
-git clone https://github.com/antoniogiacomelli/RK0.git
-cd RK0
-make ARCH=armv7m qemu
-----
+- ARMv7M
+QEMU Texas Stellaris Cortex-M3
+ST-Nucleo F103RB Cortex-M3
+ST-Nucelo F401RE Cortex-M4F 
 
-Use `+ARCH=armv6m+` for the Cortex-M0 QEMU target. The Makefile also accepts the
-lower-case compatibility form `+arch=...+`.
-
-The default application is
-https://github.com/antoniogiacomelli/RK0/blob/7d337e1df75ebb9e509ebb511371feafdf38cc1a/app/src/application.c[`+app/src/application.c+`].
-Its selectable examples act as executable documentation.
-
-The principal build outputs are placed under `+build/<architecture>/+`:
-
-* `+rk0_demo.elf+` - executable and debugger image;
-* `+rk0_demo.bin+` - raw binary;
-* `+rk0_demo.hex+` - Intel HEX image;
-* `+rk0_demo.map+` - linker map.
-
-=== Start a debug server
-
-[source,sh]
-----
-make ARCH=armv7m qemu-debug
-----
-
-QEMU waits for GDB on TCP port 1234.
+FPU is supported by compiling with `-D__FPU_PRESENT=1`
 
 '''''
 
@@ -137,14 +118,7 @@ analysis.
 === Clock and kernel tick (`+RK_CONF_SYSTICK_DIV+`)
 
 `+RK_CONF_SYSCORECLK+` is the processor clock in hertz. A non-zero value is used
-directly. 
-
-[NOTE]
-====
-⚠️ On supported hardware builds, `0UL` requests the CMSIS-Core
-`+SystemCoreClock+` value. CMSIS-Core is not bundled with RK0, `0UL` is not
-valid for the QEMU build.
-====
+directly. A `0UL` value is the default, falling back to the target maximum clock.
 
 `+RK_CONF_SYSTICK_DIV+` is the number of kernel ticks generated per second.
 Despite its name, it is a frequency divisor applied to the core clock, not the

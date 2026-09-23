@@ -637,8 +637,8 @@ Bottom half: TaskD      | latency from signal-to-wake
 
 For several reasons we want to defer the work for a Task. If no mechanism is able to cope with the latency from signal to wake, at extreme cases we bypass the scheduler as a whole.
 
-In many cases, the absence of a token is not a real loss. First, because these tasks are dedicated and start self-suspended. If an interrupt happens again before the task has finished, problem. 
-Let's compare with registering tokens. Say an interrupt delivers data to a  ring buffer and signal the task:
+In many cases, the absence of a token is not a real loss. First, because these tasks are dedicated and start self-suspended. If an interrupt happens again before the task has finished that is a problem. 
+But signal tokens might not be a solution to catch-up. Say an interrupt delivers data to a  ring buffer and signal the task:
 
 ```
 [][][]...[][]
@@ -651,7 +651,7 @@ Let's compare with registering tokens. Say an interrupt delivers data to a  ring
 ```
 
 If the task is not waiting the IRQ might retry. This is not good, but having a token (a bit, an integer our a bit-string) would not make any difference
-The pure signal is fine because the signalling does not need to encode any information — task implictly knows: I must check the ring buffer.
+The pure signal is fine because the signalling does not necessarily need to encode any information, just it needs to check the ring buffer structure.
 
 === Task Event Register
 

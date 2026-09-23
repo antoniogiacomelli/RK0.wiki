@@ -19,7 +19,8 @@ Given updates, some information found here can be contradictory. In such cases:
 . Priority Ceiling: Priority ceiling is exclusively used on asynchronous direct message passing, not on Mutex Locks. This message passing is backed by a memory partition. While a task owns at least one message from that pool, its effective priority is raised to at least the configured ceiling until ownership moves to another task or the message is freed. Choose the ceiling as the highest-priority task that may wait for that pool. Pass `+RK_MESG_PRIO_CEILING_NONE+` to initialise a pool with no ceiling protocol.
 . There is no difference between Task ID/TID/PID.
 . Any type followed by `+_HANDLE+` is an address. Dynamic creation/destruction should use these types.
-. Configuring System Core Clock to `0` _is always valid_, there is rollback mechanism to the maximum clock value of that target, with or without CMSIS.
+. Configuring System Core Clock to `0` _is always valid_, there is rollback mechanism to the maximum clock value of that target.  
+
 ---
 
 

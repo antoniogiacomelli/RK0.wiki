@@ -2,7 +2,7 @@
 <h1 align="left"><em>RK0: The Real-Time Kernel '0'</em></h1>
 
 
-> _"Every Universe of Discourse has its logical structure." (Langer, 1929)_
+> _Electronics Technology Delivers Timeliness and the overlaying software abstractions discard it. (Lee, 2006)_
 
 “Real-time” has become a catch-all term, often used to describe online interactive or simply fast systems. However, this isn’t a correct definition. With so many loose terms, at least this one is solid:
 

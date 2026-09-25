@@ -609,11 +609,28 @@ a semaphore, then let an application task do the work.
 
 '''''
 
-== Signals and waiting
+== Pure Signals, Signal Tokens and Messages
 
-Signals express occurrence or availability. They do not carry an application
-payload. Pure signals are sent and only take effect if the task is waiting for it.
-Signal Tokens are registered so a task can catch up later, in case it is not on a waiting state.
+In Petri Nets, formally: an _Event_ happens. _Conditions_ are either satisfied or not. A Flow Relation describes which _conditions_ must be satisfied before an _event_ can happen.
+
+In the RK0 vocabulary, we keep the same essence as follows:
+
+A Pure Signal translates as an operation that take effects if the receiver is already waiting/sleeping/suspended for that event. It does not register anything, so there is no Token. A Pure Signal therefore is prone to lost wake-ups, as a task has no means to 'test' if a signal has happened (or a condition was satisfied) to catch up with. Pending for a pure signal _always causes the task to block_.
+
+A Signal Token is represented as an integer, a boolean or a bit string. A Task might test for a condition. Pending on a signal token is different from pending on a Pure signal:
+
+- the token does not exist; the task either blocks or returns immediately. If blocking, when the condition is satisfied the token is consumed and the task unblocks.
+
+- the token exists: it is consumed and the task keeps running.
+
+A Message is complex information. Sending a message differs from sending a signal in several ways. The meaning of a message is somehow attached to the object it is registered to, but it might not be the case — that is to say, you can make a case that a message container does not define at all what might be transmitted. For instance, an abstraction PORT.
+
+The difference between Pure Signal and Signal Token is straightforward. The crucial difference between a Signal Token and a Message in RK0 is that a Signal Token, when received, is always consumed. A message can be received and NOT destroyed. Importantly, sending a signal never causes any side effect on the sender alone — that is, the `signal()`-like operation alone is not able to block/change the signaller flow. The `send()`-like operation for a message can itself block the sender.
+ 
+The rationale for that is otherwise, we could classify everything as a Message: a Token would be a degenerated kind of Message.
+
+Therefore, sending and receiving Pure Signals, Signal Tokens, and Messages have well-defined side effects. This is very important for interaction-based service design RK0 aims for.
+
 
 === Task Self-suspension/Resume
 

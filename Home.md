@@ -22,7 +22,7 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 
 ### The [Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/): 
 
-The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run privileged. The rationale for this choice is in the Docbook; to summarise, it is a choice of non-compromising analysability and responsiveness for the given target systems. The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
+The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run in privileged mode. The rationale for this choice is in the Docbook; to summarise, it balances analysability and responsiveness for the given target systems. The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
  
 
 ### [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
@@ -50,32 +50,10 @@ The real-time model is part of the design; indeed, it guides choices.
 ![RK0 Real-Time Model](https://rkernel0.org/wp-content/uploads/2026/07/rtmodel.jpg) 
 
 
-In particular, RK0 clearly distinguishes between time and control and/or data planes.
+1. An Event happens.
+2. A Condition is satisfied.
+3. A relation might exist that defines which conditions should be satisfied before an event can be properly handled.
 
-
-### Events: Pure Signals, Signal Tokens and Messages
-
-An Event is a state change that the software could sense. Now it needs to be represented as a logical entity.
-RK0 clearly distinguishes between _Pure Signals, Signal Tokens and Messages_. 
-
-- A _Pure Event_, in RK0 we call a **_Pure Signal_**, is realised as an operation of _signalling_: it has an 
-effect on tasks already waiting for that signal. As it does not record anything, a task does not 'test' for 
-a pure signal; it switches to a WAITING state until another task/ISR wakes it (or it times out). Thus, 
-pure signals can be lost if the signaller races ahead of the waiting task. 
-
-- A _Condition_ or a _Predicate_, which we call a **_Signal Token_**, is a _mark_
-that keeps track that an event has happened. The meaning of a signal token 
-is sometimes fully determined by the kernel object in which it is registered. A task tests for a 
-signal token. If it has happened, **_it is consumed_.** If it has not happened yet, in most cases 
-the task chooses to wait using `FOREVER` or a given `N` ticks -- or to give up using `NO_WAIT`.
-A person walks by, the lights turn on. The person takes distance; the lights turn off.
-
-
-- A **_Message_** is complex information. Sending a message differs from sending a signal in several 
-ways. The meaning of a message is
-normally somehow attached to the object it is registered to, but it might not be the case -- 
-that is to say, a message can never be completely defined by the object where it is registered. 
-It needs to be interpreted. 
 
 ```
 REAL WORLD / COMPUTATION
@@ -92,16 +70,11 @@ REAL WORLD / COMPUTATION
 Pure      Token     Message
 Signal  
 ```
+- Pure Signal: an operation that assumes no conditions need to be checked or are already satisfied to signal a task. A task will transition to a sleeping state when pending for a pure signal.
+- Signal Token: it registers that a condition is true. Represented by an integer, boolean or bit string. A task tests a signal token when pending on an object that carries a token. If the token exists, it is consumed. If not the task either blocks or returns an error, depending on the call.
+- Message: complex information. The main difference from a token is not only the payload size, is that the operation of sending a message can affect the sender, while signalling does not alone change the flow of the task which signals. Receiving a message can be non-destructive. 
 
-For example, a Mailbox might be associated with a specific sensor read (e.g., `pressurePascalMbox`) or might convey arbitrary sensor reads following a message protocol `sensedDataMbox` that must be parsed to identify what the former already made implicit (a pressure and its units). A counter semaphore `messagesWaiting` must be `3` when 3 messages are pending. An Event Register might have the 5th and 8th bits high to indicate airflow is below a certain range and humidity is above the desired. 
-
-The crucial difference between a Signal Token and a Message, though, is that a Signal Token, when received, _is always consumed_. This differs from most kernels, which typically provide some kind of service where you might receive a registered event (a Signal Token) react to the notification and KEEP it. 
-
-The rationale in RK0 is that otherwise we could classify everything as a Message: a Token would be a degenerated 1-bit message.
-
-Therefore, sending and receiving _Pure Signals_, _Signal Tokens_, and _Messages_ are not prone to blurring. This is very important for the interaction-based service design RK0 aims for. 
-
- 
+These definitions are to be taken for granted. They impact the meaning of operations.
 
 
 ###  Memory Model: Memory is mapped to the physical memory:

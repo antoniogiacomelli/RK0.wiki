@@ -44,7 +44,7 @@ ISR-deferred tasks are normally higher priority and are most of the time blocked
 
 When a task yields, it has finished its cycle and goes to the tail of its ready queue. That's how tests of the same priority round-robin. When a task is preempted bu more urgent task it placed back on the head of its ready queue, so it is resumed as soon as it is the most urgent task again. When a task blocks for a condition, when it is ready again, it goes to the tail of its ready queue.
 
-```
+
 
 ### [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
 

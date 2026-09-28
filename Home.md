@@ -26,7 +26,11 @@ The Execution Image is a _single-process_. Roughly speaking, we enable concurren
 
 #### Scheduling Policy
 
-The scheduler dispatches the most urgent task, and it runs until it is preempted by a higher priority task, blocks on a condition, or yields. There is no built-in timeslice. The most urgent task is the one at the head of its priority ready queue.
+The scheduler dispatches the most urgent task, and it runs until it is pre-empted by a higher priority task, blocks on a condition, or yields. There is no built-in time-slice. The most urgent task is the one at the head of the lowest nominal index of the priority ready table. (A Ready Table is an array of Task Queues, indexed by priority; the lowest the value the higher the priority).
+The scheduler chooses the next task to run in constant time O(1). 
+
+The number of tasks is theoretically unlimited. The number of priorities is 32. 
+
 
 ```
 Priority 
@@ -35,7 +39,7 @@ HEAD                   TAIL
 [32]                    |
                         |
                         | CPU Intensive
-[0]                     |
+[0] [T00]       ...[T0K]|
   <---------------------
 HEAD  I/O intensive  TAIL   
 ```

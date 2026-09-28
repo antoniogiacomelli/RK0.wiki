@@ -3,7 +3,7 @@
 This page collects independent RK0 examples.
 
 API version: 0.84.0
-
+ 
 ## Common Boot Sequence
 
 ```c
@@ -2074,7 +2074,7 @@ This controller-style example shows immediate priority ceiling on an
 asynchronous message pool. The producer owns the pool block while preparing
 it, ownership moves to the receiver on send, and the ceiling follows that
 ownership until the block is freed. Set `RK_CONF_ASYNCH_MESG` and
-`RK_CONF_MESG_QUEUE` to `ON`.
+
 
 ```c
 #define STACKSIZ 256U

@@ -10,13 +10,13 @@
 :stem: latexmath
 
 ---
-**Kernel Version: V0.82.2-dev**
+**Kernel Version: V0.84.0**
 
 Given updates, some information found here can be contradictory. In such cases:
 
 . Sleep Queues/Condition Queues: sleep queues might be referred as condition queues. The important thing here is that they are not condition variables. They are simple waiting queues that do not record any signal token.
-. Mutex Semaphores and Mutex Locks: Mutex Semaphores are *Binary Semaphores* being used for mutual exclusion. Semaphores do not have ownership of a property and do not handle priority inversion. The purpose of *Mutex Locks* is specifically to acquire a critical region (you cannot use a Mutex Lock to signal a task) and handle fully transitive priority inheritance. Binary Semaphores are to be an option in very controlled scenarios -- when priority inversion is guaranteed to not be an issue.
-. Priority Ceiling: Priority ceiling is exclusively used on asynchronous direct message passing, not on Mutex Locks. This message passing is backed by a memory partition. While a task owns at least one message from that pool, its effective priority is raised to at least the configured ceiling until ownership moves to another task or the message is freed. Choose the ceiling as the highest-priority task that may wait for that pool. Pass `+RK_MESG_PRIO_CEILING_NONE+` to initialise a pool with no ceiling protocol.
+. Mutex Semaphores and Mutex Locks: Mutex Semaphores are *Binary Semaphores* being used for mutual exclusion. Semaphores do not have ownership of a property and do not handle priority inversion. The purpose of *Mutex Locks* is specifically to acquire a critical region (you cannot use a Mutex Lock to signal a task) and optionally handle fully transitive priority inheritance or immediate priority ceiling. Binary Semaphores are an option only in controlled scenarios where priority inversion is guaranteed not to be an issue.
+. Priority Ceilings: Mutex IPCP and Asynchronous Direct Message pool ceilings are separate mechanisms. Mutexes use `+RK_PRIO_CEILING+` and a static ceiling; pass `+RK_NO_CEILING+` when another Mutex protocol is selected. Message pools use `+RK_MESG_PRIO_CEILING_NONE+` to disable their ownership ceiling.
 . There is no difference between Task ID/TID/PID.
 . Any type followed by `+_HANDLE+` is an address. Dynamic creation/destruction should use these types.
 . Configuring System Core Clock to `0` _is always valid_, there is rollback mechanism to the maximum clock value of that target.  
@@ -84,7 +84,7 @@ Optional services comprise both shared-memory and message-passing mechanisms. On
 
 == Run RK0 
 
-Use `make help` to see the options. As of version 0.82.2 RK0 has built-in support for:
+Use `make help` to see the options. As of version 0.84.0 RK0 has built-in support for:
 
 - ARMv6M 
 QEMU microbit Cortex-M0
@@ -102,7 +102,7 @@ FPU is supported by compiling with `-D__FPU_PRESENT=1`
 [[build-time-configuration-kconfigh]]
 == Build-time configuration (`+kconfig.h+`)
 
-https://github.com/antoniogiacomelli/RK0/blob/7d337e1df75ebb9e509ebb511371feafdf38cc1a/core/inc/kconfig.h[`+core/inc/kconfig.h+`]
+https://github.com/antoniogiacomelli/RK0/blob/main/core/inc/kconfig.h[`+core/inc/kconfig.h+`]
 defines the kernel instance built into the application. It is included by the
 common kernel headers, so its values affect kernel sources, public
 declarations, and application code at compile time.
@@ -213,7 +213,7 @@ the target correctly.
 
 === Dynamic-object pools
 
-`+RK_CONF_DYNAMIC_OBJECTS+` defaults to `+ON+` independently of
+`+RK_CONF_DYNAMIC_OBJECTS+` defaults to `+OFF+` independently of
 `+RK_CONF_DYNAMIC_TASK+`. It enables bounded runtime creation for supported
 non-task control objects.
 
@@ -240,9 +240,9 @@ Initialise the dynamic control-block pools once with
 [cols=",",options="header",]
 |===
 |Area |Configuration symbols
-|Time |`+RK_CONF_CALLOUT_TIMER+`
-|Shared state |`+RK_CONF_SEMAPHORE+`, `+RK_CONF_MUTEX+`, `+RK_CONF_SLEEP_QUEUE+`, `+RK_CONF_CONDVAR+`
-|Buffered messages |`+RK_CONF_MESG_QUEUE+`, `+RK_CONF_MESG_QUEUE_SEND_CALLBACK+`
+|Time |`+RK_CONF_SLEEP_RELEASE+`, `+RK_CONF_SLEEP_UNTIL+`, `+RK_CONF_BUSY_DELAY+`, `+RK_CONF_CALLOUT_TIMER+`
+|Shared state |`+RK_CONF_SEMAPHORE+`, `+RK_CONF_MUTEX+`, `+RK_CONF_SLEEP_QUEUE+`, `+RK_CONF_BARRIER+`, `+RK_CONF_CONDVAR+`
+|Buffered messages |`+RK_CONF_MESG_QUEUE+`, `+RK_CONF_MESG_QUEUE_SEND_CALLBACK+`, `+RK_CONF_EXCHG+`, `+RK_CONF_EXCHG_BROADCAST+`
 |Direct task messages |`+RK_CONF_SYNCH_MESG+`, `+RK_CONF_ASYNCH_MESG+`
 |Latest-state publication |`+RK_CONF_MRM+`
 |===
@@ -250,7 +250,7 @@ Initialise the dynamic control-block pools once with
 Condition-variable helpers require Mutex and Sleep Queue support. Mailboxes use
 `+RK_CONF_MESG_QUEUE+`. `+RK_CONF_ASYNCH_MESG+` also requires
 `+RK_CONF_MESG_QUEUE+` because direct-message endpoints use queue
-infrastructure.
+infrastructure. Exchange broadcast requires `+RK_CONF_EXCHG+`.
 
 Disabling a service is an architectural decision. Rebuild every translation
 unit against the same `+kconfig.h+`.
@@ -789,7 +789,8 @@ static RK_MUTEX stateLock;
 VOID kApplicationInit(VOID)
 {
     RK_ERR err = kMutexInit(&stateLock,
-                            RK_PRIO_INHERITANCE);
+                            RK_PRIO_INHERITANCE,
+                            RK_NO_CEILING);
     K_ASSERT(err == RK_ERR_SUCCESS);
 }
 
@@ -807,8 +808,13 @@ VOID UpdateState(VOID)
 
 The protocol is selected at initialisation:
 
-* `+RK_PRIO_NONE+` - mutual exclusion only;
-* `+RK_PRIO_INHERITANCE+` - fully transitive priority inheritance.
+* `+RK_NO_PROTOCOL+` - mutual exclusion only;
+* `+RK_PRIO_INHERITANCE+` - fully transitive priority inheritance;
+* `+RK_PRIO_CEILING+` - Immediate Ceiling Priority Protocol (IPCP).
+
+`+kMutexInit()+` and `+kMutexCreate()+` always take a third, ceiling-priority
+argument. Pass `+RK_NO_CEILING+` for `+RK_NO_PROTOCOL+` or
+`+RK_PRIO_INHERITANCE+`; it is ignored for those protocols.
 
 The dynamic form uses `+RK_MUTEX_HANDLE+`, `+kMutexCreate()+`, and
 `+kMutexDestroy()+`. Before destruction, the Mutex must be unlocked, unowned,
@@ -837,6 +843,30 @@ through the dependency chain.
 Priority inheritance bounds interference; it does not make long critical
 sections inexpensive. Keep protected regions bounded and avoid unrelated
 blocking operations while owning a Mutex.
+
+==== Immediate priority ceiling
+
+For an IPCP Mutex, configure the highest urgency, numerically smallest
+priority, of every task allowed to lock it:
+
+[source,c]
+----
+RK_ERR err = kMutexInit(&busLock,
+                        RK_PRIO_CEILING,
+                        2U);
+----
+
+The owner is raised to the ceiling immediately on acquisition. Unlock and
+ownership handoff recompute the effective priority across all Mutexes the task
+still owns. A task whose nominal priority is more urgent than the configured
+ceiling is rejected with `+RK_ERR_INVALID_PRIO+`; this indicates an incorrect
+ceiling or an invalid caller.
+
+IPCP is cheaper than transitive PIP because it does not need to propagate a
+waiter's priority through a dependency chain. It prevents circular-wait
+deadlocks only when every Mutex in a possible lock cycle uses IPCP with a
+correct static ceiling, and critical sections are bounded and do not
+voluntarily suspend.
 
 ==== Mutex versus binary Semaphore
 
@@ -906,6 +936,61 @@ invariant.
 '''''
 
 == Buffered message passing
+
+=== Exchange (single-pointer Mailbox)
+
+[NOTE]
+The Exchange is provided because RK0 should run on constrained CPUs,
+and the Message Queue (to be presented) can be quite expensive.
+You do not need to enable both though as you can have the same functionality
+using a single-slot message queue.
+If on really small budget, Exchanges can mimick Binary Semaphores.
+
+
+An Exchange is a one-slot Mailbox that stores a pointer rather than copying a
+payload. Its stored pointer is `+NULL+` while the Exchange is empty, so
+`+kExchangeInit(&exchange, NULL)+` creates an empty Exchange. A post requires a
+non-`+NULL+` pointer. The pointed object's lifetime, ownership, and any shared
+access remain application responsibilities. It is distinct from `+RK_MBOX+`,
+which copies a value into a one-slot Message Queue.
+
+[source,c]
+----
+typedef struct
+{
+    UINT command;
+} Command_t;
+
+static Command_t command;
+RK_DECLARE_EXCHG(commandExchange)
+
+kExchangeInit(&commandExchange, NULL);
+
+/* Producer: store the address, or deliver it directly to a waiting receiver. */
+kExchangePost(&commandExchange, &command, RK_NO_WAIT);
+
+VOID *mailPtr = NULL;
+/* Inspect the stored address without removing it. */
+kExchangePeek(&commandExchange, &mailPtr);
+
+/* Consumer: remove the address from the Exchange. */
+kExchangePend(&commandExchange, &mailPtr, RK_WAIT_FOREVER);
+----
+
+`+kExchangePost()+` and `+kExchangePend()+` may use no-wait, finite, or forever
+timeouts. A post to a full Exchange may wait until the slot becomes available.
+`+kExchangeAccept()+` is the no-wait receive form;
+`+kExchangeOverwrite()+` (also `+kExchangePostOvw()+`) replaces the stored
+pointer or delivers directly to a waiter. `+kExchangePeek()+` is
+non-destructive; when empty it clears the output and returns
+`+RK_ERR_BUFFER_EMPTY+`. `+kExchangeQuery()+` reports the current pointer and
+the number of waiting receivers.
+
+When `+RK_CONF_EXCHG_BROADCAST+` is enabled, `+kExchangeBroadcast()+` delivers
+the same pointer to every receiver already waiting. If none waits, it stores
+the pointer only when the Exchange is empty. All awakened receivers obtain the
+same address, so mutable access requires application coordination. The Exchange
+has no dynamic Create/Destroy form.
 
 === Message Queues
 
@@ -1589,6 +1674,20 @@ RK_ERR err = kMemPartitionFree(&logMemory, recordPtr);
 K_ASSERT(err == RK_ERR_SUCCESS);
 ----
 
+Inspect one partition property without changing it:
+
+[source,c]
+----
+UINT freeBlocks;
+RK_ERR err = kMemPartitionQuery(&logMemory,
+                                RK_MEM_COUNT_FREE,
+                                &freeBlocks);
+----
+
+The selector may be `+RK_MEM_COUNT_FREE+`, `+RK_MEM_COUNT_TOTAL+`, or
+`+RK_MEM_BLKSIZE+`. The last returns the actual word-rounded block size in
+bytes.
+
 Block size is rounded up to a word boundary. The pool must be aligned, sized for
 the rounded block geometry, and contain at least one block. Allocation does not
 clear a reused block; initialise application fields before use.
@@ -1617,7 +1716,7 @@ are enabled.
 Exhausting a family returns `+RK_ERR_BUFFER_EMPTY+`. It does not fall back to a
 heap and does not wait for another object to be destroyed.
 
-`+RK_CONF_DYNAMIC_OBJECTS+` defaults to `+ON+` independently of
+`+RK_CONF_DYNAMIC_OBJECTS+` defaults to `+OFF+` independently of
 `+RK_CONF_DYNAMIC_TASK+`. The two facilities use separate pools and may be
 configured independently.
 
@@ -1670,7 +1769,8 @@ Example with a dynamically allocated Mutex:
 static RK_MUTEX_HANDLE stateLock = NULL;
 
 RK_ERR err = kMutexCreate(&stateLock,
-                          RK_PRIO_INHERITANCE);
+                          RK_PRIO_INHERITANCE,
+                          RK_NO_CEILING);
 K_ASSERT((err == RK_ERR_SUCCESS) && (stateLock != NULL));
 
 err = kMutexLock(stateLock, RK_WAIT_FOREVER);
@@ -1839,7 +1939,7 @@ Synchronous/Invocation or Asynchronous Direct Message endpoint state.
 The kernel clears the handle variable supplied to termination. Copied aliases
 remain the application's responsibility.
 
-There are no dynamic-object APIs for Memory Partitions or Task Event Registers.
+There are no dynamic-object APIs for Exchanges, Memory Partitions, or Task Event Registers.
 Synchronous/Invocation and Asynchronous Direct Message endpoints remain
 task-backed. Direct-message pools remain application-owned Memory Partitions.
 
@@ -1935,6 +2035,7 @@ which priority dependency the kernel can observe.
 |Wait for a future notification |Sleep Queue |the task was signalled after waiting began |no latch
 |Guard shared state |Mutex |caller owns the lock |ownership until unlock
 |Wait on shared-state predicate |Condition Variable |wake completed and Mutex was reacquired |predicate remains application state
+|Hand off one pointer through one slot |Exchange |pointer was delivered or stored |one pointer
 |Preserve bounded message history |Message Queue |message copied to receiver or queue |bounded FIFO
 |Keep one pending newest value |overwrite Mailbox |one-slot value replaced or delivered |newest slot
 |Deliver to present waiters |broadcast Mailbox |waiting receivers obtained copies |none for future readers
@@ -2042,6 +2143,7 @@ kMesgPoolInit(&asyncPool,
 |`+RK_DECLARE_DYNAMIC_STACK_POOL+` |stack Memory Partition and blocks |`+kMemPartitionInit()+`
 |`+RK_DECLARE_MESG_QUEUE_BUF+` / `+RK_DECLARE_MESG_QUEUE+` |Queue storage; optionally control block |`+kMesgQueueInit()+`
 |`+RK_DECLARE_MBOX_BUF+` / `+RK_DECLARE_MBOX+` |one-slot Queue storage; optionally Mailbox |`+kMboxInit()+`
+|`+RK_DECLARE_EXCHG+` |single-pointer Exchange control block |`+kExchangeInit()+`
 |`+RK_DECLARE_MESG_POOL_BUF+` / `+RK_DECLARE_MESG_POOL+` |direct-message blocks; optionally partition |`+kMesgPoolInit()+`
 |`+RK_DECLARE_MEM_POOL+` |word-aligned fixed blocks |`+kMemPartitionInit()+`
 |`+RK_INIT_OBJ_PARTITIONS+` |bounded dynamic control-block pools |once before Create calls
@@ -2093,7 +2195,7 @@ every task and kernel path that can reference it.
 [cols=",,",options="header",]
 |===
 |Macro |Meaning |Important constraint
-|`+RK_MS_TO_TICKS(ms)+` |milliseconds divided by tick interval |sub-tick becomes 1
+|`+RK_MS_TO_TICKS(ms)+` |milliseconds divided by tick interval |truncates by default; optional switch rounds a positive sub-tick value to 1
 |`+RK_TICKS_TO_MS(ticks)+` |ticks multiplied by tick interval |does not saturate on overflow
 |`+RK_RUNNING_TID+` |ID of running task |use after scheduling starts
 |`+RK_RUNNING_PRIO+` |current effective priority |may include inheritance or ceiling

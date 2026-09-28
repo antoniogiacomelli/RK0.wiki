@@ -26,7 +26,7 @@ The Execution Image is a _single-process_. Roughly speaking, we enable concurren
 
 #### Scheduling Policy
 
-The Scheduler has no built-in time-sharing mechanisms. The scheduler dispatches the most urgent task, and it runs until it is preempted, blocks, or yields. The most urgent task is the one at the head of its priority ready queue.
+The scheduler dispatches the most urgent task, and it runs until it is preempted by a higher priority task, blocks on a condition, or yields. There is no built-in timeslice. The most urgent task is the one at the head of its priority ready queue.
 
 ```
 Priority 
@@ -42,9 +42,9 @@ HEAD  I/O intensive  TAIL
 A good way to organise tasks is to split them between CPU-intensive and I/O-intensive. 
 ISR-deferred tasks are normally higher priority and are most of the time blocked.
 
-When a task yields, it has finished its cycle and goes to the tail of its ready queue. That's how tests of the same priority round-robin. When a task is preempted bu more urgent task it placed back on the head of its ready queue, so it is resumed as soon as it is the most urgent task again. When a task blocks for a condition, when it is ready again, it goes to the tail of its ready queue.
+When a task yields, it is telling the scheduler it has finished its cycle. It is then placed at the tail of its ready queue. On the other hand, when a task is preempted by bu more urgent task, it is placed back at the head of its ready queue, so it resumes as soon as it is the most urgent task again. When a task blocks for a condition, when it is ready again, it goes to the tail of its ready queue.
 
-
+To round-robin between tasks of the same priority, you should explicitly yield or wait.
 
 ### [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
 

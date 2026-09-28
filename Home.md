@@ -20,10 +20,28 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 
 ## Getting Acquainted
 
-### The [Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/): 
+### The [Execution model](https://rkernel0.org/2025/05/16/about-processes-tasks-and-threads/): 
 
 The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run in privileged mode. The rationale for this choice is in the Docbook; to summarise, it balances analysability and responsiveness for the given target systems. The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
- 
+
+The Scheduler does not have built-in time-sharing mechanisms. The most urgent task is dispatched and will keep running until preempted, blocking or yielding. The most urgent task is the one at the head of its priority ready queue.
+
+```
+Priority
+                    TAIL                     
+[31]                    ^ Less Urgent
+[32]                    |
+                        |
+                        | CPU Intensive
+[0]                     |
+  <---------------------
+HEAD  I/O intensive     
+
+A good way to organise tasks is to split them between CPU-intensive and I/O-intensive. ISR deferred tasks normally are higher priority, and are most of the time blocked.
+
+When a task yields, it has finished its cycle and goes to the tail of its ready queue. That's how tests of the same priority round-robin. When a task is preempted bu more urgent task it placed back on the head of its ready queue, so it is resumed as soon as it is the most urgent task again. When a task blocks for a condition, when it is ready again, it goes to the tail of its ready queue.
+
+```
 
 ### [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
 

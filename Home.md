@@ -1,788 +1,146 @@
-This page explains how to configure QEMU on macOS, Windows and Linux.
-It also explains how to integrate VSCode with GDB for an integrated development environment.
 
-Note that on a real board, you will basically switch the Makefile. Look at the STM32F103RB repo.
-
-## Requirements
-
-- QEMU for ARM (`qemu-system-arm`)
-- ARM GCC Toolchain (`arm-none-eabi-gcc`)
-- ARM GDB 
-   - `arm-none-eabi-gdb`, for most Unixes 
-   - `arm-gdb-multi-arch` for Debian-based Linux (including Win Ubuntu subsystem.)
-
-## Target platform
-
-- `lm3s6965evb` (TI Stellaris LM3S Cortex M3)
-- `microbit` (BBC micro:bit Cortex-M0)
+<h1 align="left"><em>RK0: The Real-Time Kernel '0'</em></h1>
 
 
-> ⚠️ The BBC micro:bit Cortex-M0 QEMU machine has not been
->     extensively tested.
-> For QEMU-only experimenting, recommend using Cortex-M3.
+> _Electronics Technology Delivers Timeliness and the overlaying software abstractions discard it. (Lee, 2006)_
 
-## File Structure
+“Real-time” has become a catch-all term, often used to describe online interactive or simply fast systems. However, this isn’t a correct definition. With so many loose terms, at least this one is solid:
 
-```text
+>**_A system is real-time if any of its responses must be completed within a guaranteed time frame, regardless of execution time, considering interference from other tasks, if it is concurrent._** 
 
-├── arch/
-│   ├── armv6m/           # ARMv6M port
-│   │   └── kernel/
-│   │       ├── inc/
-│   │       └── src/
-|   |
-│   └── armv7m/           # ARMv7M port
-│        └──kernel/
-│           ├── inc/
-│           └── src/
-├── core/                # System core  
-│   ├── inc/
-│   └── src/
-|
-├── app/                 # Application  
-│   ├── inc/
-│   └── src/
-|
-├── build/               # Output directory 
-└── Makefile             # Build system for QEMU target
-```
-
-## Building and Running
-
-To build and run 
-
-```bash
-make ARCH=armv7m|armv6m qemu
-```
-
-To start in debug mode:
-
-```bash
-make ARCH=armv7m qemu-debug  
-```
-
-Then connect with GDB in a second terminal:
-
-```bash
-arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234" 
-# for a Debian-based OS, use `gdb-multiarch`
-```
-
-## Screenshots
-
-Here’s RK0 running on QEMU, showing UART output via GDB semihosting (QEMU 9.2.0 / macOS 15.2):
-
-![UART output shown in GDB TUI mode](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos2-1.png)
-
-Debugging from VSCodium:
-
-![GDB session in VSCodium using Cortex-Debug](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
-
-
-## 🍎 macOS: VSCode+QEMU+GDB
----
-
-### Installing Dependencies
-
-#### ARM Embedded Toolchain
-
-```bash
-brew install arm-none-eabi-gcc
-```
-
-#### QEMU
-
-```bash
-brew install qemu
-```
+So, if concurrency is already difficult, when you need to bind it to real-time responsiveness, you will eventually start asking yourself whether we have the right tools for the job. The crude answer is: _we don't_. Response time _emerges_ from implementation. To increase our chances of getting it right, we need a simple mental model.
 
 ---
-
-### Building RK0
-
-Run from the RK0 project root:
-
-```bash
-make ARCH=armv7m   
-```
-
-To debug:
-
-```bash
-make qemu-debug
-```
-
-This will start QEMU and open a GDB server on `localhost:1234`.
-
+>
+> **The [Docbook](https://antoniogiacomelli.github.io/RK0/) provides design internals, rationale for design choices, some theory, and rich usage examples.**
+>
+>**The [User manual](https://github.com/antoniogiacomelli/RK0/wiki/User-Manual) is a streamlined description of the services (no kernel internals or rationales are exposed).**
+>
 ---
 
-## Configure VS Code / VSCodium
+## Getting Acquainted
 
-### `tasks.json`
+### The [Execution model](https://kernel0.org/2025/05/16/about-processes-tasks-and-threads/): 
 
-```json
-{
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "Build RK0 for ARMv7-M",
-      "type": "shell",
-      "command": "make ARCH=armv7m",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      }
-    },
-    {
-      "label": "Start QEMU in Debug Mode",
-      "type": "shell",
-      "command": "make qemu-debug",
-      "isBackground": true,
-      "problemMatcher": {
-        "pattern": {
-          "regexp": "."
-        },
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": "Start GDB with:",
-          "endsPattern": "localhost:1234"
-        }
-      }
-    }
-  ]
-}
-```
-
-#### `launch.json`
-
-> PS: On macOS, the `cppdbg` debugger type often fails to attach to GDB/LLDB. I use the `cortex-debug` only. I can't say if using pure VSCode (and not VSCodium as I do) would solve the issue.
-
-
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Debug RK0 - ARMv7M",
-      "cwd": "${workspaceFolder}",
-      "executable": "${workspaceFolder}/build/armv7m/rk0_demo.elf",
-      "request": "attach",
-      "type": "cortex-debug",
-      "servertype": "external",
-      "gdbTarget": "localhost:1234",
-      "gdbPath": "arm-none-eabi-gdb",
-      "device": "Cortex-M3",
-      "runToEntryPoint": "main",
-      "preLaunchTask": "Start QEMU in Debug Mode"
-    }
-  ]
-}
-```
-
-
----
-
-### Running
-
-1. Build and start QEMU in the background using the Run Panel.
-2. Launch the **Debug** configuration — VSCodium will attach to GDB server.
-
-![image](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
-
----
-
-##  🟦 Windows (WSL/MSYS2): VSCode+QEMU+GDB
-
-
-
-The build system assumes a Unix-like environment and uses make.
-
-On Windows use either WSL or [MSYS2](https://www.msys2.org/wiki/MSYS2-introduction/) platform.
-If you are using Cygwin or something else, you likely already know what to do.
-
-### Using WSL
-
-- I guess it is the easiest.
-- In this case, I prefer connecting VSCode to the WSL (and having the source code in the subsystem instead of accessing a /mnt/ partition in Win). 
-
-- The standard WSL distro is Ubuntu. Install the same packages as described for [Debian-based Linux](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU%E2%80%90Linux%5D-Debugging-on-Linux-(Debian%E2%80%90based))
-
-- For .json files, follow the same [setup for macOS](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode), replacing `arm-none-eabi-gdb` for `gdb-multi-arch`.
-
-- You call `code` from the WSL bash terminal. It will dispatch the VSCode installed on your Windows:
-```bash
-antonio@winbox:~$ uname -a
-Linux winbox 5.15.167.4-microsoft-standard-WSL2 #1 SMP Tue Nov 5 00:21:55 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
-antonio@winbox:~$ which code
-/mnt/c/Users/anton/AppData/Local/Programs/Microsoft VS Code/bin/code
-```
-
-![image](https://github.com/user-attachments/assets/3588341c-4af5-4894-a050-9c8a6985ca4d)
-*VSCode forwarded to WSL and GDB server*
-
-### Using MSYS2
-
-1. **Install Chocolatey**
-
-At a _Win PowerShell_:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; `
-[System.Net.ServicePointManager]::SecurityProtocol = `
-[System.Net.ServicePointManager]::SecurityProtocol -bor 3072; `
-iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
-```
-
-2. **Install toolchain and QEMU**
-
-```bash
-choco install gcc-arm-embedded
-choco install msys2
-choco install qemu
-```
-
----
-
-## Configure MSYS2 as the VS Code Terminal
-
-In VS Code:
-
-1. Open **Settings**
-2. Search for: `terminal.integrated.profiles.windows`
-3. Edit your `settings.json`:
-
-```json
-"terminal.integrated.profiles.windows": {
-  "MSYS2 Bash": {
-    "path": "C:\\msys64\\usr\\bin\\bash.exe",
-    "args": ["--login", "-i"],
-    "env": {
-      "MSYSTEM": "MINGW64",
-      "CHERE_INVOKING": "1"
-    }
-  }
-},
-"terminal.integrated.defaultProfile.windows": "MSYS2 Bash"
-```
-
----
-
-### Set PATH for ARM Toolchain in MSYS2
-
-Edit your MSYS2 `~/.bashrc`:
-
-```bash
-export PATH=$PATH:/c/ProgramData/chocolatey/bin  # adjust path if needed
-```
-
-Then reload:
-
-```bash
-source ~/.bashrc
-```
-
----
-
-### Configure Debugging in VS Code
-
-_Install the extensions `cortex-debug` and `C/C++`._
-
-
-### Option 1: Using Cortex-Debug
-
-Create `.vscode/launch.json`:
-
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Debug RK0 (QEMU ARMv7-M)",
-      "type": "cortex-debug",
-      "request": "launch",
-      "servertype": "external",
-      "gdbPath": "arm-none-eabi-gdb", 
-      "cwd": "${workspaceRoot}",
-      "executable": "${workspaceRoot}/build/armv7m/rk0_demo.elf",
-      "armToolchainPath": "C:/ProgramData/chocolatey/bin",
-      "device": "Cortex-M3"
-    }
-  ]
-}
-```
-
----
-
-#### Option 2: Using `cppdbg`
-
-```json
-{
-  "name": "Debug RK0 (cppdbg - ARMv7M)",
-  "type": "cppdbg",
-  "request": "launch",
-  "program": "${workspaceRoot}/build/armv7m/rk0_demo.elf",
-  "miDebuggerPath": "arm-none-eabi-gdb",
-  "miDebuggerServerAddress": "localhost:1234",
-  "cwd": "${workspaceRoot}",
-  "stopAtEntry": false,
-  "environment": [],
-  "MIMode": "gdb",
-  "setupCommands": [
-    {
-      "description": "Enable pretty-printing for GDB",
-      "text": "-enable-pretty-printing",
-      "ignoreFailures": true
-    }
-  ]
-}
-```
-
-## Running
-
-1. **Start QEMU in Debug Mode**
-
-```bash
-make qemu-debug
-```
-
-2. **Launch Debugger in VS Code**
-
-Open the Run panel and press `F5`.
-
----
-
-![UART + GDB integration](https://github.com/user-attachments/assets/791f90e7-09e5-4269-81eb-f3b2fe26ea8c)
-*VS Code attached to QEMU GDB server, UART output visible.*
-
----
-
-## 🐧 Linux (Debian-based): QEMU and text-mode debugging  
-
-For the record: if you are using VSCode on Linux, besides not telling anyone -- follow the same procedures for WSL.
-
-### Dependencies
-
-```bash
-sudo apt install gcc-arm-none-eabi qemu-system-arm 
-```
-
->For Debian-based you install and use:
-
-```bash
-sudo apt install gdb-multiarch # not gdb-arm-none-eabi
-```
+The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run privileged. The rationale for this choice is in the Docbook; to summarise, it is a choice of non-compromising analysability and responsiveness for the given target systems. The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
  
----
 
-### Text Debug Flow
+### [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
 
-```bash
-make qemu-debug   # starts QEMU and waits for GDB
+RK0 has an architecture roughly expressed as two layers -- an Executive that is purely logical, defining _policy_ and a Low-Level layer that defines the mechanisms and can be seen as a software extension of the CPU. 
+
+![Logical layers](https://rkernel0.org/wp-content/uploads/2026/02/layeredkernel.png)
+
+
+It is useful to depict the kernel centred around the Task Control Block and how other data structures are aggregated or composed with it to control execution progress, mediated by the Scheduler Policy.
+
+![RK0 Data Structures](https://rkernel0.org/wp-content/uploads/2026/08/rk0_simplified.png)
+
+
+> A full-blown UML diagram can be seen [here](https://rkernel0.org/wp-content/uploads/2026/08/rk0-class.png) (too much information)
+
+Most services are optional. Core services are limited to: Partition Memory, Task Event Flags, and Sleep/Suspension Delays.
+
+### [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
+
+The real-time model is part of the design; indeed, it guides choices.  
+
+> The model should enable that: _Execution progress is expressed in the application code._
+
+![RK0 Real-Time Model](https://rkernel0.org/wp-content/uploads/2026/07/rtmodel.jpg) 
+
+
+In particular, RK0 clearly distinguishes between time and control and/or data planes.
+
+
+### Events: Pure Signals, Signal Tokens and Messages
+
+An Event is a state change that the software could sense. Now it needs to be represented as a logical entity.
+RK0 clearly distinguishes between _Pure Signals, Signal Tokens and Messages_. 
+
+- A _Pure Event_, in RK0 we call a **_Pure Signal_**, is realised as an operation of _signalling_: it has an 
+effect on tasks already waiting for that signal. As it does not record anything, a task does not 'test' for 
+a pure signal; it switches to a WAITING state until another task/ISR wakes it (or it times out). Thus, 
+pure signals can be lost if the signaller races ahead of the waiting task. 
+
+- A _Condition_ or a _Predicate_, which we call a **_Signal Token_**, is a _mark_
+that keeps track that an event has happened. The meaning of a signal token 
+is sometimes fully determined by the kernel object in which it is registered. A task tests for a 
+signal token. If it has happened, **_it is consumed_.** If it has not happened yet, in most cases 
+the task chooses to wait using `FOREVER` or a given `N` ticks -- or to give up using `NO_WAIT`.
+A person walks by, the lights turn on. The person takes distance; the lights turn off.
+
+
+- A **_Message_** is complex information. Sending a message differs from sending a signal in several 
+ways. The meaning of a message is
+normally somehow attached to the object it is registered to, but it might not be the case -- 
+that is to say, a message can never be completely defined by the object where it is registered. 
+It needs to be interpreted. 
+
+```
+REAL WORLD / COMPUTATION
+          │
+          ▼
+        EVENT
+    "something changed"
+          │
+          ▼
+          │
+ ┌────────┼──────────┐
+ │        │          │
+ │        │          │
+Pure      Token     Message
+Signal  
 ```
 
-Open another terminal 
+For example, a Mailbox might be associated with a specific sensor read (e.g., `pressurePascalMbox`) or might convey arbitrary sensor reads following a message protocol `sensedDataMbox` that must be parsed to identify what the former already made implicit (a pressure and its units). A counter semaphore `messagesWaiting` must be `3` when 3 messages are pending. An Event Register might have the 5th and 8th bits high to indicate airflow is below a certain range and humidity is above the desired. 
 
-```bash
-# within the project directory
-gdb-multiarch  build/armv7m/rk0_demo.elf -ex 'target remote localhost:1234' 
+The crucial difference between a Signal Token and a Message, though, is that a Signal Token, when received, _is always consumed_. This differs from most kernels, which typically provide some kind of service where you might receive a registered event (a Signal Token) react to the notification and KEEP it. 
 
-```
+The rationale in RK0 is that otherwise we could classify everything as a Message: a Token would be a degenerated 1-bit message.
 
-![image](https://github.com/user-attachments/assets/3508f919-06d1-4f9a-ab24-71ae270275c3)
-_Debugging on pure text mode on a Gnome terminal._
+Therefore, sending and receiving _Pure Signals_, _Signal Tokens_, and _Messages_ are not prone to blurring. This is very important for the interaction-based service design RK0 aims for. 
 
-
-This page explains how to configure QEMU on macOS, Windows and Linux.
-It also explains how to integrate VSCode with GDB for an integrated development environment.
-
-Note that on a real board, you will basically switch the Makefile. Look at the STM32F103RB repo.
-
-## Requirements
-
-- QEMU for ARM (`qemu-system-arm`)
-- ARM GCC Toolchain (`arm-none-eabi-gcc`)
-- ARM GDB 
-   - `arm-none-eabi-gdb`, for most Unixes 
-   - `arm-gdb-multi-arch` for Debian-based Linux (including Win Ubuntu subsystem.)
-
-## Target platform
-
-- `lm3s6965evb` (TI Stellaris LM3S Cortex M3)
-- `microbit` (BBC micro:bit Cortex-M0)
-
-
-> ⚠️ The BBC micro:bit Cortex-M0 QEMU machine has not been
->     extensively tested.
-> For QEMU-only experimenting, recommend using Cortex-M3.
-
-## File Structure
-
-```text
-
-├── arch/
-│   ├── armv6m/           # ARMv6M port
-│   │   └── kernel/
-│   │       ├── inc/
-│   │       └── src/
-|   |
-│   └── armv7m/           # ARMv7M port
-│        └──kernel/
-│           ├── inc/
-│           └── src/
-├── core/                # System core  
-│   ├── inc/
-│   └── src/
-|
-├── app/                 # Application  
-│   ├── inc/
-│   └── src/
-|
-├── build/               # Output directory 
-└── Makefile             # Build system for QEMU target
-```
-
-## Building and Running
-
-To build and run 
-
-```bash
-make ARCH=armv7m|armv6m qemu
-```
-
-To start in debug mode:
-
-```bash
-make ARCH=armv7m qemu-debug  
-```
-
-Then connect with GDB in a second terminal:
-
-```bash
-arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234" 
-# for a Debian-based OS, use `gdb-multiarch`
-```
-
-## Screenshots
-
-Here’s RK0 running on QEMU, showing UART output via GDB semihosting (QEMU 9.2.0 / macOS 15.2):
-
-![UART output shown in GDB TUI mode](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos2-1.png)
-
-Debugging from VSCodium:
-
-![GDB session in VSCodium using Cortex-Debug](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
-
-
-## 🍎 macOS: VSCode+QEMU+GDB
----
-
-### Installing Dependencies
-
-#### ARM Embedded Toolchain
-
-```bash
-brew install arm-none-eabi-gcc
-```
-
-#### QEMU
-
-```bash
-brew install qemu
-```
-
----
-
-### Building RK0
-
-Run from the RK0 project root:
-
-```bash
-make ARCH=armv7m   
-```
-
-To debug:
-
-```bash
-make qemu-debug
-```
-
-This will start QEMU and open a GDB server on `localhost:1234`.
-
----
-
-## Configure VS Code / VSCodium
-
-### `tasks.json`
-
-```json
-{
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "Build RK0 for ARMv7-M",
-      "type": "shell",
-      "command": "make ARCH=armv7m",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      }
-    },
-    {
-      "label": "Start QEMU in Debug Mode",
-      "type": "shell",
-      "command": "make qemu-debug",
-      "isBackground": true,
-      "problemMatcher": {
-        "pattern": {
-          "regexp": "."
-        },
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": "Start GDB with:",
-          "endsPattern": "localhost:1234"
-        }
-      }
-    }
-  ]
-}
-```
-
-#### `launch.json`
-
-> PS: On macOS, the `cppdbg` debugger type often fails to attach to GDB/LLDB. I use the `cortex-debug` only. I can't say if using pure VSCode (and not VSCodium as I do) would solve the issue.
-
-
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Debug RK0 - ARMv7M",
-      "cwd": "${workspaceFolder}",
-      "executable": "${workspaceFolder}/build/armv7m/rk0_demo.elf",
-      "request": "attach",
-      "type": "cortex-debug",
-      "servertype": "external",
-      "gdbTarget": "localhost:1234",
-      "gdbPath": "arm-none-eabi-gdb",
-      "device": "Cortex-M3",
-      "runToEntryPoint": "main",
-      "preLaunchTask": "Start QEMU in Debug Mode"
-    }
-  ]
-}
-```
-
-
----
-
-### Running
-
-1. Build and start QEMU in the background using the Run Panel.
-2. Launch the **Debug** configuration — VSCodium will attach to GDB server.
-
-![image](https://kernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
-
----
-
-##  🟦 Windows (WSL/MSYS2): VSCode+QEMU+GDB
-
-
-
-The build system assumes a Unix-like environment and uses make.
-
-On Windows use either WSL or [MSYS2](https://www.msys2.org/wiki/MSYS2-introduction/) platform.
-If you are using Cygwin or something else, you likely already know what to do.
-
-### Using WSL
-
-- I guess it is the easiest.
-- In this case, I prefer connecting VSCode to the WSL (and having the source code in the subsystem instead of accessing a /mnt/ partition in Win). 
-
-- The standard WSL distro is Ubuntu. Install the same packages as described for [Debian-based Linux](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU%E2%80%90Linux%5D-Debugging-on-Linux-(Debian%E2%80%90based))
-
-- For .json files, follow the same [setup for macOS](https://github.com/antoniogiacomelli/RK0/wiki/%5BQEMU-macOS%5D-Integrating-to-VSCode), replacing `arm-none-eabi-gdb` for `gdb-multi-arch`.
-
-- You call `code` from the WSL bash terminal. It will dispatch the VSCode installed on your Windows:
-```bash
-antonio@winbox:~$ uname -a
-Linux winbox 5.15.167.4-microsoft-standard-WSL2 #1 SMP Tue Nov 5 00:21:55 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
-antonio@winbox:~$ which code
-/mnt/c/Users/anton/AppData/Local/Programs/Microsoft VS Code/bin/code
-```
-
-![image](https://github.com/user-attachments/assets/3588341c-4af5-4894-a050-9c8a6985ca4d)
-*VSCode forwarded to WSL and GDB server*
-
-### Using MSYS2
-
-1. **Install Chocolatey**
-
-At a _Win PowerShell_:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; `
-[System.Net.ServicePointManager]::SecurityProtocol = `
-[System.Net.ServicePointManager]::SecurityProtocol -bor 3072; `
-iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
-```
-
-2. **Install toolchain and QEMU**
-
-```bash
-choco install gcc-arm-embedded
-choco install msys2
-choco install qemu
-```
-
----
-
-## Configure MSYS2 as the VS Code Terminal
-
-In VS Code:
-
-1. Open **Settings**
-2. Search for: `terminal.integrated.profiles.windows`
-3. Edit your `settings.json`:
-
-```json
-"terminal.integrated.profiles.windows": {
-  "MSYS2 Bash": {
-    "path": "C:\\msys64\\usr\\bin\\bash.exe",
-    "args": ["--login", "-i"],
-    "env": {
-      "MSYSTEM": "MINGW64",
-      "CHERE_INVOKING": "1"
-    }
-  }
-},
-"terminal.integrated.defaultProfile.windows": "MSYS2 Bash"
-```
-
----
-
-### Set PATH for ARM Toolchain in MSYS2
-
-Edit your MSYS2 `~/.bashrc`:
-
-```bash
-export PATH=$PATH:/c/ProgramData/chocolatey/bin  # adjust path if needed
-```
-
-Then reload:
-
-```bash
-source ~/.bashrc
-```
-
----
-
-### Configure Debugging in VS Code
-
-_Install the extensions `cortex-debug` and `C/C++`._
-
-
-### Option 1: Using Cortex-Debug
-
-Create `.vscode/launch.json`:
-
-```json
-{
-  "version": "0.2.0",
-  "configurations": [
-    {
-      "name": "Debug RK0 (QEMU ARMv7-M)",
-      "type": "cortex-debug",
-      "request": "launch",
-      "servertype": "external",
-      "gdbPath": "arm-none-eabi-gdb", 
-      "cwd": "${workspaceRoot}",
-      "executable": "${workspaceRoot}/build/armv7m/rk0_demo.elf",
-      "armToolchainPath": "C:/ProgramData/chocolatey/bin",
-      "device": "Cortex-M3"
-    }
-  ]
-}
-```
-
----
-
-#### Option 2: Using `cppdbg`
-
-```json
-{
-  "name": "Debug RK0 (cppdbg - ARMv7M)",
-  "type": "cppdbg",
-  "request": "launch",
-  "program": "${workspaceRoot}/build/armv7m/rk0_demo.elf",
-  "miDebuggerPath": "arm-none-eabi-gdb",
-  "miDebuggerServerAddress": "localhost:1234",
-  "cwd": "${workspaceRoot}",
-  "stopAtEntry": false,
-  "environment": [],
-  "MIMode": "gdb",
-  "setupCommands": [
-    {
-      "description": "Enable pretty-printing for GDB",
-      "text": "-enable-pretty-printing",
-      "ignoreFailures": true
-    }
-  ]
-}
-```
-
-## Running
-
-1. **Start QEMU in Debug Mode**
-
-```bash
-make qemu-debug
-```
-
-2. **Launch Debugger in VS Code**
-
-Open the Run panel and press `F5`.
-
----
-
-![UART + GDB integration](https://github.com/user-attachments/assets/791f90e7-09e5-4269-81eb-f3b2fe26ea8c)
-*VS Code attached to QEMU GDB server, UART output visible.*
-
----
-
-## 🐧 Linux (Debian-based): QEMU and text-mode debugging  
-
-For the record: if you are using VSCode on Linux, besides not telling anyone -- follow the same procedures for WSL.
-
-### Dependencies
-
-```bash
-sudo apt install gcc-arm-none-eabi qemu-system-arm 
-```
-
->For Debian-based you install and use:
-
-```bash
-sudo apt install gdb-multiarch # not gdb-arm-none-eabi
-```
  
----
-
-### Text Debug Flow
-
-```bash
-make qemu-debug   # starts QEMU and waits for GDB
-```
-
-Open another terminal 
-
-```bash
-# within the project directory
-gdb-multiarch  build/armv7m/rk0_demo.elf -ex 'target remote localhost:1234' 
-
-```
-
-![image](https://github.com/user-attachments/assets/3508f919-06d1-4f9a-ab24-71ae270275c3)
-_Debugging on pure text mode on a Gnome terminal._
 
 
+###  Memory Model: Memory is mapped to the physical memory:
+
+We are talking about CPUs with 8-256 KiB of RAM. Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an [allocator](https://antoniogiacomelli.github.io/RK0/#memory_allocator) that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
+
+#### 4. Programming with RK0: 
+
+Shared-state and message-passing are supported. In theory, you could use both, but that would be counterintuitive, as they are different ways of thinking of an application design and would probably just complicate things, mainly when ownership is a matter. The application.c in the repo has many examples.
+
+***
+
+
+### Target applications (and non-target):
+
+* RK0 is a suitable system whose quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed model that most real-time critical applications fit. 
+ 
+* It doesn't target any solution that until recently was handled by MMU-equipped, moderately powerful devices, running tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that faces it on the web, exposing to a high attack surface.
+
+***
+
+### Functional [Requirements mapping to test cases](https://github.com/antoniogiacomelli/RK0/wiki/Requirements-Mapping) 
+
+Every modular mechanism has a list of requirements identified by a unique ID, along with a unit test case.
+
+***
+
+### Q&A
+
+*Q: Why is there no release yet?*
+
+_A: A release is serious stuff. v1.0.0 will come when I can push:_
+
+* _a good Trace mechanism (a UART trace is operational, but I am targeting something better)_
+
+* _can provide meaningful and honest system characterisation (the Wiki has meaningful measurements, although I want to raise the bar)_
+
+* _the test harness in a way it works for any potential contributors (it [works](https://github.com/antoniogiacomelli/RK0/actions/workflows/ci.yml) on my computer)_
+
+*Q: Why only Cortex-M?*
+
+_A: This is a one-person project. I chose the industry workhorse. Ports to other architectures are **very welcome**._

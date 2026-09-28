@@ -1193,17 +1193,13 @@ VOID NcServerTask(VOID *args)
 
 Senders allocate fixed-size pool blocks and transfer ownership to one receiver
 endpoint. The receiver can wait for any sender or one named sender, then
-returns each block to its originating pool. Set `RK_CONF_ASYNCH_MESG` and
-`RK_CONF_MESG_QUEUE` to `ON`.
-
+returns each block to its originating pool. Set `RK_CONF_ASYNCH_MESG`.
 ```c
 /*** ASYNCHRONOUS DIRECT MESSAGE SHOWCASE ***/
 #if (RK_CONF_ASYNCH_MESG != ON)
 #error "APP_ASYNCH_DIRECT_MESG requires RK_CONF_ASYNCH_MESG"
 #endif
-#if (RK_CONF_MESG_QUEUE != ON)
-#error "APP_ASYNCH_DIRECT_MESG requires RK_CONF_MESG_QUEUE"
-#endif
+
 /*
  * Pattern:
  *

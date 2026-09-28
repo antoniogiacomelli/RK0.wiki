@@ -29,9 +29,9 @@ The Execution Image is a _single-process_. Roughly speaking, we enable concurren
 The Scheduler has no built-in time-sharing mechanisms. The scheduler dispatches the most urgent task, and it runs until it is preempted, blocks, or yields. The most urgent task is the one at the head of its priority ready queue.
 
 ```
-Priority (Higher number, lower urgency)
+Priority 
 HEAD                   TAIL                     
-[31]                    ^ Less Urgent
+[31]                    ^  (Higher number, lower urgency)
 [32]                    |
                         |
                         | CPU Intensive

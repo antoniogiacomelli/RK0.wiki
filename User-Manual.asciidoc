@@ -2135,15 +2135,17 @@ kMesgPoolInit(&asyncPool,
 
 === Declaration and initialisation helpers
 
+
+
 [cols=",,",options="header",]
 |===
 |Macro |Declares or performs |Follow with
-|`+RK_DECLARE_TASK+` |entry prototype, aligned static stack, handle |`+kTaskInit()+` / `+kCreateTask()+`
+|`+RK_DECLARE_TASK(...)+` |entry prototype, aligned static stack, handle |`+kTaskInit()+` / `+kCreateTask()+`
 |`+RK_DECLARE_DYNAMIC_TASK+` |entry prototype and handle |`+kTaskSpawn()+`
 |`+RK_DECLARE_DYNAMIC_STACK_POOL+` |stack Memory Partition and blocks |`+kMemPartitionInit()+`
-|`+RK_DECLARE_MESG_QUEUE_BUF+` / `+RK_DECLARE_MESG_QUEUE+` |Queue storage; optionally control block |`+kMesgQueueInit()+`
-|`+RK_DECLARE_MBOX_BUF+` / `+RK_DECLARE_MBOX+` |one-slot Queue storage; optionally Mailbox |`+kMboxInit()+`
-|`+RK_DECLARE_EXCHG+` |single-pointer Exchange control block |`+kExchangeInit()+`
+|`+RK_DECLARE_MESG_QUEUE(...)` | Declare a Message Queue, its back storage, number of slots and the type of message. |`+kMesgQueueInit()+`
+|`+RK_DECLARE_EXCHG+` | single-pointer Exchange control block |`+kExchangeInit()+`
+|`RK_DECLARE_MAIL_QUEUE(...)` | Declare a Mail Queue, its back storage of `count` messages of type `VOID*` | `kMesgQueueInit()`
 |`+RK_DECLARE_MESG_POOL_BUF+` / `+RK_DECLARE_MESG_POOL+` |direct-message blocks; optionally partition |`+kMesgPoolInit()+`
 |`+RK_DECLARE_MEM_POOL+` |word-aligned fixed blocks |`+kMemPartitionInit()+`
 |`+RK_INIT_OBJ_PARTITIONS+` |bounded dynamic control-block pools |once before Create calls

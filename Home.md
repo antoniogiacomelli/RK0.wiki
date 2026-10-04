@@ -127,6 +127,45 @@ Every modular mechanism has a list of requirements identified by a unique ID, al
 
 ***
 
+### Simulating with Pthreads or Win32 API
+
+#### Pthreads 
+Linux and macOS can run RK0 as a native process using the Pthreads simulator.
+Each RK task runs in a host thread while RK0 retains control of priorities,
+blocking, timeouts, and tick preemption.
+
+```bash
+make pthread-test
+make pthread
+./build/pthread/debug/rk0_demo
+```
+
+See `arch/pthread/README.md` for make variables,
+configuration, and host API constraints.
+
+#### Quick Start: Visual Studio / Win32
+
+RK0 also runs as a native Windows console application, using the Win32 API to
+simulate task contexts, interrupt masking, and tick interrupts. Install Visual
+Studio 2022 with Desktop development with C++, including its Windows SDK and
+CMake tools. Double-click win32.cmd to generate and open a Visual Studio
+solution.
+
+From a developer command prompt, generate and test an x86 solution with:
+
+```shell
+cmake -S . -B build/win32/vs -G "Visual Studio 17 2022" -A Win32
+cmake --build build/win32/vs --config Debug
+ctest --test-dir build/win32/vs -C Debug --output-on-failure
+build\win32\vs\Debug\rk0_demo.exe
+```
+This port targets x86 / Win32, including on 64-bit Windows. RK0's current
+kernel data layout requires 32-bit pointers. See
+[the Win32 port guide](https://github.com/antoniogiacomelli/RK0/wiki/Home/arch/win32/README.md) for configuration, debugging, and
+host API constraints.
+
+***
+
 ### Q&A
 
 *Q: Why is there no release yet?*

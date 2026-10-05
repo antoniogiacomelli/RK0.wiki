@@ -95,9 +95,11 @@ REAL WORLD / COMPUTATION
 Pure      Token     Message
 Signal  
 ```
-- Pure Signal: an operation that assumes no conditions need to be checked or are already satisfied to signal a task. A task will transition to a sleeping state when pending for a pure signal.
-- Signal Token: it registers that a condition is true. Represented by an integer, boolean or bit string. A task tests a signal token when pending on an object that carries a token. If the token exists, it is consumed. If not the task either blocks or returns an error, depending on the call.
-- Message: complex information. The main difference from a token is not only the payload size, is that the operation of sending a message can affect the sender, while signalling does not alone change the flow of the task which signals. Receiving a message can be non-destructive. 
+**- Pure Signal**: an operation that assumes no conditions need to be checked or are already satisfied to signal a task. A task will transition to a sleeping state when pending for a pure signal. A pure signal sent directly or indirectly to a task is not sleeping has no effect and 'is lost'.
+
+**- Signal Token**: it registers that a condition is true. Represented by an integer, Boolean or bit string. A task tests a signal token when pending on an object that carries a token. If the token exists, it is consumed. If not the task either blocks or returns an error, depending on the call.
+
+**- Message**: complex information. The main difference from a token is not only the payload size, is that the operation of sending a message can affect the sender, while signalling does not alone change the flow of the task which signals. Receiving a message can be non-destructive. 
 
 These definitions are not details. They impact the meaning of operations and should be understood. 
 

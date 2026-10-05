@@ -99,7 +99,7 @@ Signal
 - Signal Token: it registers that a condition is true. Represented by an integer, boolean or bit string. A task tests a signal token when pending on an object that carries a token. If the token exists, it is consumed. If not the task either blocks or returns an error, depending on the call.
 - Message: complex information. The main difference from a token is not only the payload size, is that the operation of sending a message can affect the sender, while signalling does not alone change the flow of the task which signals. Receiving a message can be non-destructive. 
 
-These definitions are to be taken for granted. They impact the meaning of operations.
+These definitions are not details. They impact the meaning of operations and should be understood. 
 
 
 ###  Memory Model: Memory is mapped to the physical memory:

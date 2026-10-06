@@ -10,7 +10,7 @@
 :stem: latexmath
 
 ---
-**Kernel Version: V0.84.0**
+**Kernel Version: V0.90.0**
 
 Given updates, some information found here can be contradictory. In such cases:
 
@@ -84,7 +84,7 @@ Optional services comprise both shared-memory and message-passing mechanisms. On
 
 == Run RK0 
 
-Use `make help` to see the options. As of version 0.84.0 RK0 has built-in support for:
+Use `make help` to see the options. As of version 0.90.0 RK0 has built-in support for:
 
 - ARMv6M 
 QEMU microbit Cortex-M0
@@ -248,9 +248,9 @@ Initialise the dynamic control-block pools once with
 |===
 
 Condition-variable helpers require Mutex and Sleep Queue support. Mailboxes use
-`+RK_CONF_MESG_QUEUE+`. `+RK_CONF_ASYNCH_MESG+` also requires
-`+RK_CONF_MESG_QUEUE+` because direct-message endpoints use queue
-infrastructure. Exchange broadcast requires `+RK_CONF_EXCHG+`.
+`+RK_CONF_MESG_QUEUE+`. Asynchronous Direct Message is controlled by
+`+RK_CONF_ASYNCH_MESG+` and remains available when `+RK_CONF_MESG_QUEUE+` is
+disabled. Exchange broadcast requires `+RK_CONF_EXCHG+`.
 
 Disabling a service is an architectural decision. Rebuild every translation
 unit against the same `+kconfig.h+`.
@@ -485,7 +485,9 @@ For Synchronous Invocation:
 * a timeout before server acceptance removes the pending call;
 * a timeout after acceptance abandons the reply from the caller's perspective;
 * the server must still close the accepted rendezvous with
-`+kSynchMesgReply()+`, but no reply is copied to the timed-out caller.
+`+kChannelReply()+`, but no reply is copied to the timed-out caller;
+* the abandoned caller cannot start another send or call, or be terminated,
+until the server closes that invocation.
 
 For Asynchronous Direct Message, `+kMesgAlloc()+` may wait for a pool block.
 `+kMesgSend()+` has no timeout because it does not wait for endpoint queue
@@ -498,10 +500,15 @@ non-blocking ISR paths, including `+kEventSet()+`, `+kSemaphorePost()+`, and
 documented no-wait Message Queue calls. Work that wakes several tasks may be
 deferred to PostProc.
 
-Synchronous/Invocation and Asynchronous Direct Message endpoints are
-task-context services. `+kMesgSend()+` is non-blocking, but is still rejected
+Channel operations and Asynchronous Direct Message endpoints are task-context
+services. Channel initialisation and destruction may also run during
+application initialisation. `+kMesgSend()+` is non-blocking, but is still rejected
 from ISR context. Check `+kapi.h+` for the exact allowed context instead of
 inferring ISR safety from the absence of a timeout argument.
+
+`+kMesgAlloc()+` has one ISR exception: `+RK_NO_WAIT+` allocation is permitted
+from a pool whose priority ceiling is disabled. It does not require an
+Asynchronous Direct Message receive endpoint.
 
 '''''
 
@@ -721,16 +728,21 @@ VOID kApplicationInit(VOID)
 {
     RK_ERR err = kSemaphoreInit(&samplesReady,
                                 0U, /* initially no sample */
-                                8U  /* retain up to 8 */);
+                                8U, /* retain up to 8 */
+                                RK_WAIT_PRIORITY);
     K_ASSERT(err == RK_ERR_SUCCESS);
 }
 ----
 
 `+kSemaphorePend()+` consumes a stored count. If the count is zero, it returns
-immediately for `+RK_NO_WAIT+` or places the task in the priority-ordered wait
-queue.
+immediately for `+RK_NO_WAIT+` or joins the configured wait queue.
 
-`+kSemaphorePost()+` first satisfies the most urgent waiting task. With no
+Choose `+RK_WAIT_PRIORITY+` to select the highest effective priority first,
+with FIFO order among equal priorities. Choose `+RK_WAIT_FIFO+` to select by
+arrival order, regardless of later priority changes. The selected policy is
+stored in the object and is also required by `+kSemaphoreCreate()+`.
+
+`+kSemaphorePost()+` first satisfies the next task in that order. With no
 waiter, it increments the count up to the configured maximum. Posting at the
 maximum leaves the count unchanged and returns `+RK_ERR_SEMA_FULL+`.
 
@@ -738,12 +750,12 @@ Convenience initialisers are available:
 
 [source,c]
 ----
-kSemaBinInit(&doorbell, 0U);  /* maximum 1 */
-kSemaCountInit(&credits, 12U); /* maximum sizeof(UINT) */
+kSemaBinInit(&doorbell, 0U, RK_WAIT_FIFO); /* maximum 1 */
+kSemaCountInit(&credits, 12U, RK_WAIT_PRIORITY); /* maximum 0xFFFFFFFFU */
 ----
 
 A binary Semaphore can guard a simple region only by application convention.
-It is not a Mutex Lock so it has no ownershio: any task may post it, it has no owner, and priority inversion
+It is not a Mutex Lock: any task may post it, it has no owner, and priority inversion
 is not handled.
 
 The dynamic form uses `+RK_SEMAPHORE_HANDLE+` with
@@ -755,6 +767,17 @@ waiters; a stored count is discarded.
 A Sleep Queue is a pure, non-latching waiting relation. It stores waiting
 tasks, not a condition and not an occurrence token.
 
+[source,c]
+----
+static RK_SLEEP_QUEUE condition;
+
+RK_ERR err = kSleepQueueInit(&condition, RK_WAIT_FIFO);
+K_ASSERT(err == RK_ERR_SUCCESS);
+----
+
+Initialisation selects `+RK_WAIT_FIFO+` or `+RK_WAIT_PRIORITY+`, using the same
+ordering rules as Semaphores. `+kSleepQueueCreate()+` also takes this policy.
+
 [source,mermaid]
 ----
 flowchart LR
@@ -765,7 +788,7 @@ flowchart LR
 ----
 
 * `+kSleepQueueSleep()+` waits for a future signal.
-* `+kSleepQueueSignal()+` wakes the highest-priority waiter.
+* `+kSleepQueueSignal()+` wakes the next waiter in the selected order.
 * `+kSleepQueueWake(q, n, left)+` wakes up to `+n+` waiters; zero means all.
 * `+kSleepQueueReady()+` wakes a named task from that queue.
 * `+kSleepQueueUnready()+` moves a non-running ready task into the queue.
@@ -895,7 +918,7 @@ static RK_SLEEP_QUEUE condition;
 
 VOID InitStateMonitor(VOID)
 {
-    RK_ERR err = kCondVarInit(&condition, &stateLock);
+    RK_ERR err = kCondVarInit(&condition, &stateLock, RK_WAIT_PRIORITY);
     K_ASSERT(err == RK_ERR_SUCCESS);
 }
 
@@ -938,14 +961,6 @@ invariant.
 == Buffered message passing
 
 === Exchange (single-pointer Mailbox)
-
-[NOTE]
-The Exchange is provided because RK0 should run on constrained CPUs,
-and the Message Queue (to be presented) can be quite expensive.
-You do not need to enable both though as you can have the same functionality
-using a single-slot message queue.
-If on really small budget, Exchanges can mimick Binary Semaphores.
-
 
 An Exchange is a one-slot Mailbox that stores a pointer rather than copying a
 payload. Its stored pointer is `+NULL+` while the Exchange is empty, so
@@ -1148,27 +1163,44 @@ stateDiagram-v2
 
 == Task-to-task message passing
 
-Direct messages name a task handle. Endpoint state lives in the receiver TCB
-rather than in a standalone queue object.
+Synchronous Message and Invocation use an application-owned `+RK_CHANNEL+`
+bound only to a receiving task or server. Callers pass the channel address;
+they need no binding. Asynchronous Direct Message names a task handle whose
+application-owned `+RK_MESG_ENDPOINT+` receives the message object.
+
+Channel transaction state and asynchronous endpoint lists live outside the
+TCB. The TCB keeps channel references and a pointer to its asynchronous
+endpoint rather than embedding that message state.
 
 [cols=",,",options="header",]
 |===
 |Contract |Successful sender/caller means |Receiver operation
-|Synchronous Message |receiver copied the offered payload |`+kSynchMesgRecv()+`
-|Invocation |server copied the request and replied |`+kSynchMesgAccept()+` / `+kSynchMesgReply()+`
+|Synchronous Message |receiver copied the offered payload |`+kChannelRecv()+`
+|Invocation |server copied the request and replied |`+kChannelAccept()+` / `+kChannelReply()+`
 |Asynchronous Direct Message |receiver endpoint owns the `+RK_MESG+` |`+kMesgWait()+`
 |===
 
-A task may initialise a Synchronous endpoint, which also supports Invocation,
-or an Asynchronous Direct Message endpoint, but not both. This gives each task
-one unambiguous direct-message receive policy.
+A server may have several channels, all in the same mode: `+SYNCH_SEND+` or
+`+SYNCH_INVOCATION+`. Combining those flags is invalid. A server binding cannot
+coexist with an `+RK_MESG_SEND_RECV+` endpoint, but may coexist with an
+`+RK_MESG_SEND_ONLY+` endpoint. A channel caller may use either asynchronous
+endpoint mode and may serve a different channel mode itself.
 
 Task roles no longer exist. Any ordinary task may act as receiver or server
-when its endpoint and application protocol require it.
+when its channel binding or endpoint and application protocol require it.
+
+Each channel holds one transaction, rather than a queue of arbitrary callers.
+Another send or call returns `+RK_ERR_CHANNEL_BUSY+` while that transaction is
+pending. Several tasks may use the same channel at different times. The running
+task is recorded as the sender or caller only for the current transaction.
+
+All channel operations are task-context services, including `+RK_NO_WAIT+`
+calls. Initialisation and destruction may also run during application
+initialisation. A server cannot send to or invoke its own channel.
 
 === Synchronous Message (rendezvous)
 
-The sender offers one bounded payload and blocks until the named receiver
+The sender offers one bounded payload and blocks until the bound receiver
 copies it into receiver-owned storage. No application payload is deposited in
 kernel queue storage.
 
@@ -1176,7 +1208,7 @@ kernel queue storage.
 ----
 sequenceDiagram
     participant S as Sender
-    participant E as Receiver endpoint
+    participant E as Channel
     participant R as Receiver
     S->>E: offer pointer and byte count
     S-->>S: WAITING
@@ -1186,18 +1218,19 @@ sequenceDiagram
 ----
 
 Success means the receiver copied the payload. It does not mean the receiver
-processed it or produced a reply. Multiple senders may wait and are selected by
-effective priority.
+processed it or produced a reply. Senders on separate channels may wait for
+the same receiver and donate priority to it; each channel retains one sender.
 
 [source,c]
 ----
-/* Startup: configure the receiver endpoint maximum. */
-RK_ERR err = kSynchMesgInit(controllerHandle,
-                            sizeof(Sample_t));
+static RK_CHANNEL sampleChannel = {0};
+
+/* Startup: controllerHandle already names an initialised task. */
+RK_ERR err = kChannelInit(&sampleChannel, &controllerHandle, SYNCH_SEND);
 K_ASSERT(err == RK_ERR_SUCCESS);
 
 /* Sender: source remains valid until this call returns. */
-err = kSynchMesgSend(controllerHandle,
+err = kChannelSend(&sampleChannel,
                      &sample,
                      sizeof(sample),
                      RK_WAIT_FOREVER);
@@ -1207,7 +1240,8 @@ K_ASSERT(err == RK_ERR_SUCCESS);
 Sample_t received;
 ULONG copiedBytes = 0UL;
 
-err = kSynchMesgRecv(&received,
+err = kChannelRecv(&sampleChannel,
+                     &received, sizeof(received),
                      &copiedBytes,
                      RK_WAIT_FOREVER);
 K_ASSERT(err == RK_ERR_SUCCESS);
@@ -1215,9 +1249,15 @@ K_ASSERT(err == RK_ERR_SUCCESS);
 
 Rules:
 
-* The endpoint maximum is non-zero and a multiple of `+RK_WORD_SIZE+`.
-* Each handoff supplies its actual byte count, no larger than the endpoint
-maximum.
+* Message lengths and receive capacities are non-zero multiples of
+`+RK_WORD_SIZE+`. Each receive supplies its destination capacity explicitly.
+* Only the bound receiver may receive. Any other task may send.
+* An oversized message returns `+RK_ERR_INVALID_MSG_SIZE+`. A queued message
+remains pending for a receive with adequate capacity; a failed oversized send
+leaves an already-waiting receiver waiting.
+* `+RK_NO_WAIT+` send succeeds only when the receiver is already waiting with
+adequate capacity; otherwise an idle channel returns `+RK_ERR_NOWAIT+`.
+`+RK_NO_WAIT+` receive returns `+RK_ERR_BUFFER_EMPTY+` when no sender is pending.
 * If a sender times out, its source pointer is invalidated for the receiver. A
 later receive cannot consume stale data.
 * A high-priority blocked sender contributes priority to a lower-priority
@@ -1227,8 +1267,9 @@ coordination authority.
 
 === Invocation (extended rendezvous)
 
-Invocation uses the same Synchronous endpoint but extends request copy with
-server acceptance, processing, and a reply copied back to the caller.
+Invocation uses a channel initialised with `+SYNCH_INVOCATION+`. It extends
+request copy with server acceptance, processing, and a reply copied back to
+the caller. A `+SYNCH_SEND+` channel cannot be used for Invocation.
 
 [source,mermaid]
 ----
@@ -1242,23 +1283,28 @@ sequenceDiagram
     S->>C: reply copied to caller buffer
 ----
 
-`+kSynchMesgSend()+` completes on receive copy.
-`+kSynchMesgCall()+`, also named `+kSynchMesgInvoke()+`, completes only when the
-server replies or the caller's timeout expires.
+`+kChannelSend()+` completes on receive copy. `+kChannelCall()+` completes
+only when the server replies or the caller's timeout expires.
 
 [source,c]
 ----
+static RK_CHANNEL serviceChannel = {0};
+
+/* Startup: bind only the server, after its task has been initialised. */
+RK_ERR err = kChannelInit(&serviceChannel, &serverHandle, SYNCH_INVOCATION);
+K_ASSERT(err == RK_ERR_SUCCESS);
+
 Request_t req = {1U, value};
 Reply_t reply = {RK_ERR_SUCCESS, 0UL};
 ULONG replyBytes = 0UL;
 
-RK_SYNCH_ATTR attr = {
+RK_CHANNEL_ATTR attr = {
     &req, sizeof(req),
     &reply, sizeof(reply),
     &replyBytes
 };
 
-RK_ERR err = kSynchMesgCall(serverHandle,
+err = kChannelCall(&serviceChannel,
                             &attr,
                             RK_WAIT_FOREVER);
 K_ASSERT(err == RK_ERR_SUCCESS);
@@ -1268,12 +1314,12 @@ Server side:
 
 [source,c]
 ----
-RK_SYNCH_CALL_DATA call = {0};
+RK_CHANNEL_CALL_DATA call = {0};
 Request_t accepted;
 ULONG reqBytes = 0UL;
 
-RK_ERR err = kSynchMesgAccept(&call,
-                              &accepted,
+RK_ERR err = kChannelAccept(&serviceChannel, &call,
+                              &accepted, sizeof(accepted),
                               &reqBytes,
                               RK_WAIT_FOREVER);
 K_ASSERT(err == RK_ERR_SUCCESS);
@@ -1283,7 +1329,7 @@ Reply_t result = {
     accepted.value + 1UL
 };
 
-err = kSynchMesgReply(&call,
+err = kChannelReply(&call,
                       &result,
                       sizeof(result));
 K_ASSERT(err == RK_ERR_SUCCESS);
@@ -1293,19 +1339,50 @@ Rules:
 
 * The request pointer remains valid until accept.
 * The caller-owned reply buffer remains valid until the call returns.
+* Only the bound server may accept or reply. Accept supplies a non-zero,
+word-multiple request-buffer capacity; an oversized request remains pending.
+* The server may have only one accepted invocation across all its channels.
+Accepting another returns `+RK_ERR_SYNCH_CALL_BUSY+`.
 * A timeout before accept removes the pending caller.
 * After accept, a caller timeout abandons the reply, but the server must still
 close the active call.
-* The server receives the active caller's priority contribution until reply or
-abandoned-call completion.
-* `+RK_NO_WAIT+` is invalid for `+kSynchMesgCall()+`. Use bounded ticks or
+* Before accept, the caller donates priority to the server. After accept, the
+server adopts the caller's effective priority at acceptance, which may raise
+or lower it relative to its nominal priority. Callers queued on other server
+channels may still raise it. Reply or caller timeout removes the adoption.
+* `+kChannelReply()+` uses the channel and transaction identity returned by
+accept. A stale or completed call is rejected. A zero-byte reply may use
+`+NULL+`; other replies must be word multiples within the caller's capacity.
+* Reply data, actual length, and timeout cancellation commit before the caller
+is released. Closing an abandoned invocation copies no reply.
+* `+RK_NO_WAIT+` is invalid for `+kChannelCall()+`. Use bounded ticks or
 `+RK_WAIT_FOREVER+`.
+* Tasks owning Mutexes cannot call, accept, or reply.
+
+==== Channel lifetime
+
+Declare the channel in zero-initialised application storage. Its lifetime
+covers the server binding and every pending operation. The handle value is
+copied by `+kChannelInit()+`; changing the handle variable does not rebind it.
+
+`+kChannelDestroy()+` unbinds an idle channel. It returns
+`+RK_ERR_CHANNEL_BUSY+` while a sender or receiver is waiting, an invocation
+is active or abandoned, or a woken task has not yet returned from its operation.
+A bound server cannot be terminated until its channels have been destroyed.
+Callers are retained only during their transactions; an abandoned caller
+remains retained until the server closes the invocation.
 
 === Asynchronous Direct Message
 
 An `+RK_MESG+` is allocated from an application-provided fixed-block pool.
 `+kMesgSend()+` transfers ownership to a named task endpoint without waiting for
 the receiver to copy or process it.
+
+The application supplies an `+RK_MESG_ENDPOINT+` for every participating task,
+including tasks that only allocate and send. The endpoint holds the inbox,
+owned-message list, and allocation/receive wait state; the TCB retains one
+pointer to it. `+RK_MESG_SEND_ONLY+` enables allocation and sending;
+`+RK_MESG_SEND_RECV+` additionally enables `+kMesgWait()+`.
 
 [source,mermaid]
 ----
@@ -1320,7 +1397,7 @@ A successful send means the receiver endpoint owns the message object. The
 sender must not touch it again. If a receiver is waiting, it becomes ready with
 the pointer; otherwise the message remains queued at the endpoint.
 
-==== Declare and initialise a pool
+==== Initialise an endpoint and a pool
 
 [source,c]
 ----
@@ -1339,19 +1416,37 @@ RK_DECLARE_MESG_POOL(asyncPool,
                      AsyncPayload_t,
                      ASYNC_POOL_DEPTH)
 
-RK_ERR err = kMesgPoolInit(&asyncPool,
-                           asyncPoolBuf,
-                           sizeof(AsyncPayload_t),
-                           ASYNC_POOL_DEPTH,
-                           ASYNC_POOL_CEILING);
+static RK_MESG_ENDPOINT senderEndpoint = {0};
+static RK_MESG_ENDPOINT receiverEndpoint = {0};
+
+/* Call after both task handles have been initialised. */
+RK_ERR err = kMesgEndpointInit(&senderEndpoint, senderHandle,
+                               RK_MESG_SEND_ONLY);
+K_ASSERT(err == RK_ERR_SUCCESS);
+err = kMesgEndpointInit(&receiverEndpoint, receiverHandle,
+                        RK_MESG_SEND_RECV);
 K_ASSERT(err == RK_ERR_SUCCESS);
 
-err = kMesgEndpointInit(receiverHandle);
+err = kMesgPoolInit(&asyncPool,
+                    asyncPoolBuf,
+                    sizeof(AsyncPayload_t),
+                    ASYNC_POOL_DEPTH,
+                    ASYNC_POOL_CEILING);
 K_ASSERT(err == RK_ERR_SUCCESS);
 ----
 
 Each pool block consists of an `+RK_MESG+` header followed by the fixed-capacity
 application payload.
+
+Initialise each endpoint from zero-initialised storage with
+`+kMesgEndpointInit(endpointPtr, taskHandle, mode)+`. A task and an endpoint
+each have one binding. Endpoint names set with `+kTraceNameObject()+` are
+diagnostic labels; delivery still uses task handles.
+
+`+kMesgEndpointDestroy()+` detaches an idle endpoint without freeing application
+storage. Queued or owned messages and pending allocation/receive waits return
+`+RK_ERR_HAS_OWNER+`. Successful dynamic-task termination detaches its idle
+endpoint automatically; endpoint storage must remain alive until detachment.
 
 Pass `+RK_MESG_PRIO_CEILING_NONE+` as the fifth argument when the pool does not
 need a priority ceiling.
@@ -1374,6 +1469,11 @@ without changing the owning task;
 
 Choose the ceiling as the highest priority, numerically smallest priority
 value, of any task that may wait for that pool.
+
+Every task that may own a pool message, including receivers, must have an
+effective priority no higher than the pool ceiling when acquiring ownership;
+otherwise acquisition returns `+RK_ERR_INVALID_PRIO+`. An admitted allocator
+also receives the ceiling boost while waiting for a free block.
 
 A timeout on `+kMesgAlloc()+` bounds how long the caller waits. The ceiling bounds
 the priority inversion caused by lower-priority owners of the scarce blocks.
@@ -1468,8 +1568,9 @@ Sender identity is available through `+kMesgGetSenderHandle()+` and
 `+kMesgGetSenderID()+`. Payload accessors include `+kMesgPayload()+`,
 `+kMesgPayloadConst()+`, and `+RK_MESG_PAYLOAD(message, Type)+`.
 
-`+RK_CONF_ASYNCH_MESG+` requires `+RK_CONF_MESG_QUEUE+`. Endpoint queues are
-task-backed; the message pool remains an application-owned Memory Partition.
+Asynchronous Direct Message requires `+RK_CONF_ASYNCH_MESG+` and is independent
+of `+RK_CONF_MESG_QUEUE+`. Endpoint state lives in application-owned endpoint
+objects; the message pool remains an application-owned Memory Partition.
 
 === Completion and ownership summary
 
@@ -1488,8 +1589,11 @@ is acceptable.
 
 === Endpoint and lifetime rules
 
-* Synchronous/Invocation and Asynchronous endpoints are mutually exclusive per
-receiver task.
+* Server channel bindings cannot coexist with an `+RK_MESG_SEND_RECV+`
+endpoint. A server may bind an `+RK_MESG_SEND_ONLY+` endpoint to allocate and
+send asynchronous messages. Channel callers may use either endpoint mode.
+* Task-context `+kMesgAlloc()+` and `+kMesgSend()+` use the task's bound
+endpoint. `+kMesgWait()+` requires `+RK_MESG_SEND_RECV+`.
 * Pool storage remains application-owned for its entire use.
 * An allocated async message remains owned by the allocator until a successful
 send.
@@ -1497,8 +1601,12 @@ send.
 contribution.
 * A failed async send leaves ownership with the sender, which must retry or
 free.
-* Direct endpoints are task-context services.
-* Direct endpoint state appears in Trace `+list kipc+` output.
+* Dynamic-task termination is rejected while async messages, waits, or task
+references remain.
+* Channel and endpoint operations are task-context services. Non-blocking
+allocation before dispatch or from an ISR needs no endpoint; the pool ceiling
+must be disabled for ISR allocation.
+* Channel and endpoint state appears in Trace `+list kipc+` output.
 
 '''''
 
@@ -1933,15 +2041,18 @@ terminates another eligible dynamic task and clears that handle variable.
 cannot reclaim its own active stack.
 
 Termination is rejected while the task owns or waits for a resource, remains in
-an unsupported blocking state, or has dependants through
-Synchronous/Invocation or Asynchronous Direct Message endpoint state.
+an unsupported blocking state, or has dependants through channel bindings,
+pending channel transactions, or Asynchronous Direct Message endpoint state.
 
 The kernel clears the handle variable supplied to termination. Copied aliases
 remain the application's responsibility.
 
 There are no dynamic-object APIs for Exchanges, Memory Partitions, or Task Event Registers.
-Synchronous/Invocation and Asynchronous Direct Message endpoints remain
-task-backed. Direct-message pools remain application-owned Memory Partitions.
+Channels and Asynchronous Direct Message endpoints use application-owned
+storage outside their TCBs, with explicit binding and destruction APIs.
+Channels must be unbound before their server is terminated; idle asynchronous
+endpoints are detached automatically on successful termination. Direct-message
+pools remain application-owned Memory Partitions.
 
 Real-time rule: runtime creation changes the active task set. Bound when and how
 many tasks may exist. A spawned periodic task should normally use
@@ -2082,6 +2193,7 @@ task is waiting.
 
 '''''
 
+
 == Application helper macros
 
 `+kapi.h+` exposes compile-time helpers for aligned storage, sizing, task access,
@@ -2135,17 +2247,15 @@ kMesgPoolInit(&asyncPool,
 
 === Declaration and initialisation helpers
 
-
-
 [cols=",,",options="header",]
 |===
 |Macro |Declares or performs |Follow with
-|`+RK_DECLARE_TASK(...)+` |entry prototype, aligned static stack, handle |`+kTaskInit()+` / `+kCreateTask()+`
+|`+RK_DECLARE_TASK+` |entry prototype, aligned static stack, handle |`+kTaskInit()+` / `+kCreateTask()+`
 |`+RK_DECLARE_DYNAMIC_TASK+` |entry prototype and handle |`+kTaskSpawn()+`
 |`+RK_DECLARE_DYNAMIC_STACK_POOL+` |stack Memory Partition and blocks |`+kMemPartitionInit()+`
-|`+RK_DECLARE_MESG_QUEUE(...)` | Declare a Message Queue, its back storage, number of slots and the type of message. |`+kMesgQueueInit()+`
-|`+RK_DECLARE_EXCHG+` | single-pointer Exchange control block |`+kExchangeInit()+`
-|`RK_DECLARE_MAIL_QUEUE(...)` | Declare a Mail Queue, its back storage of `count` messages of type `VOID*` | `kMesgQueueInit()`
+|`+RK_DECLARE_MESG_QUEUE_BUF+` / `+RK_DECLARE_MESG_QUEUE+` |Queue storage; optionally control block |`+kMesgQueueInit()+`
+|`+RK_DECLARE_MBOX_BUF+` / `+RK_DECLARE_MBOX+` |one-slot Queue storage; optionally Mailbox |`+kMboxInit()+`
+|`+RK_DECLARE_EXCHG+` |single-pointer Exchange control block |`+kExchangeInit()+`
 |`+RK_DECLARE_MESG_POOL_BUF+` / `+RK_DECLARE_MESG_POOL+` |direct-message blocks; optionally partition |`+kMesgPoolInit()+`
 |`+RK_DECLARE_MEM_POOL+` |word-aligned fixed blocks |`+kMemPartitionInit()+`
 |`+RK_INIT_OBJ_PARTITIONS+` |bounded dynamic control-block pools |once before Create calls
@@ -2211,7 +2321,6 @@ every task and kernel path that can reference it.
 
 '''''
 
-'''''
-
+ 
 Copyright (C) 2026 Antonio Giacomelli. RK0 source code is distributed under the
 licence stated by the repository.

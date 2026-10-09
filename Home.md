@@ -108,12 +108,6 @@ These definitions are not details. They impact the meaning of operations and sho
 
 We are talking about CPUs with 8-256 KiB of RAM. Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an [allocator](https://antoniogiacomelli.github.io/RK0/#memory_allocator) that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
 
-#### 4. Programming with RK0: 
-
-Shared-state and message-passing are supported. In theory, you could use both, but that would be counterintuitive, as they are different ways of thinking of an application design and would probably just complicate things, mainly when ownership is a matter. The application.c in the repo has many examples.
-
-***
-
 
 ### Target applications (and non-target):
 

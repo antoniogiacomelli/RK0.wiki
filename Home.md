@@ -66,13 +66,11 @@ It is useful to depict the kernel centred around the Task Control Block and how 
 
 Most services are optional. Core services are limited to: Partition Memory, Task Event Flags, and Sleep/Suspension Delays.
 
-### [Real-Time Model](https://antoniogiacomelli.github.io/RK0/#real_time_and_communication_model):
+### Real-Time Model
 
 The real-time model is part of the design; indeed, it guides choices.  
 
 > The model should enable that: _Execution progress is expressed in the application code._
-
-![RK0 Real-Time Model](https://rkernel0.org/wp-content/uploads/2026/07/rtmodel.jpg) 
 
 
 1. An Event happens.

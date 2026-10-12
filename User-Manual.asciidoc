@@ -981,18 +981,136 @@ have changed; it is not proof that this particular task may proceed.
 The application decides which signalling discipline preserves its monitor
 invariant.
 
+=== Cyclic barrier (`+RK_BARRIER+`)
+
+`+RK_BARRIER+` is the dedicated reusable barrier service. Use it when a fixed
+number of tasks must all reach the same phase boundary before any of them may
+continue. It is built when `+RK_CONF_BARRIER == ON+`.
+
+A barrier is initialised with the number of arrivals required for each round:
+
+[source,c]
+----
+#define WORKERS 3U
+
+static RK_BARRIER frameBarrier;
+
+VOID kApplicationInit(VOID)
+{
+    RK_ERR err = kBarrierInit(&frameBarrier, WORKERS);
+    K_ASSERT(err == RK_ERR_SUCCESS);
+}
+----
+
+Each participant calls `+kBarrierWait()+` once per round. The first
+`+parties - 1+` callers block in the barrier wait queue. The last caller does
+not block; it releases the waiters, resets the arrival count, advances the
+internal generation, and the same object is ready for the next round.
+
+[source,c]
+----
+VOID WorkerTask(VOID *args)
+{
+    RK_UNUSEARGS
+
+    while (1)
+    {
+        ProduceLocalPart();
+
+        RK_ERR err = kBarrierWait(&frameBarrier);
+        K_ASSERT(err == RK_ERR_SUCCESS);
+
+        ConsumeCompleteRound();
+    }
+}
+----
+
+`+kBarrierWait()+` has no timeout argument. If fewer than `+parties+` tasks
+arrive in a round, the waiting tasks remain blocked. The barrier counts
+arrivals, not task identity; the application must ensure that exactly the
+intended participants call it once per round.
+
+Waiters are queued by effective priority and readied directly when the round is
+released. Compared with a barrier built from a Mutex plus Condition Variable,
+there is no external monitor Mutex to reacquire after broadcast, so released
+tasks do not wake just to contend for that lock.
+
+==== Barrier priority ceiling
+
+`+kBarrierInitCeiling()+` enables a phase priority ceiling for a cyclic
+barrier:
+
+[source,c]
+----
+#define WORKERS              3U
+#define FRAME_CEILING_PRIO   1U
+
+static RK_BARRIER frameBarrier;
+
+RK_ERR err = kBarrierInitCeiling(&frameBarrier,
+                                 WORKERS,
+                                 FRAME_CEILING_PRIO);
+K_ASSERT(err == RK_ERR_SUCCESS);
+----
+
+When a task joins a ceiling-enabled barrier, its effective priority is raised
+to the barrier ceiling until it leaves. `+kBarrierWait()+` joins the current
+task lazily before waiting, so the work after the first successful wait is
+protected. If work before the first wait must also run at the barrier ceiling,
+join explicitly before entering the phase loop:
+
+[source,c]
+----
+VOID WorkerTask(VOID *args)
+{
+    RK_UNUSEARGS
+
+    RK_ERR err = kBarrierJoin(&frameBarrier);
+    K_ASSERT(err == RK_ERR_SUCCESS);
+
+    while (ShouldRun())
+    {
+        ProduceLocalPart();
+
+        err = kBarrierWait(&frameBarrier);
+        K_ASSERT(err == RK_ERR_SUCCESS);
+
+        ConsumeCompleteRound();
+    }
+
+    err = kBarrierLeave(&frameBarrier);
+    K_ASSERT(err == RK_ERR_SUCCESS);
+}
+----
+
+If no ceiling was configured, `+kBarrierJoin()+` and `+kBarrierLeave()+` are
+no-ops. With a ceiling configured, a task may be joined to only one barrier
+ceiling at a time. The ceiling priority must be at least as urgent as every
+participant that joins it: lower numeric `+RK_PRIO+` values are higher
+scheduler priorities.
+
+`+kBarrierJoin()+`, `+kBarrierWait()+`, and `+kBarrierLeave()+` are task-context
+APIs. They cannot be called from ISRs.
+
 '''''
 
 == Buffered message passing
 
-=== Exchange (single-pointer Mailbox)
+=== Exchange Mailbox (single-pointer Message box)
 
-An Exchange is a one-slot Mailbox that stores a pointer rather than copying a
-payload. Its stored pointer is `+NULL+` while the Exchange is empty, so
-`+kExchangeInit(&exchange, NULL)+` creates an empty Exchange. A post requires a
-non-`+NULL+` pointer. The pointed object's lifetime, ownership, and any shared
-access remain application responsibilities. It is distinct from `+RK_MBOX+`,
-which copies a value into a one-slot Message Queue.
+An Exchange is a classic one-slot Mailbox that stores a pointer rather than copying a
+payload. It exists to provide a lightweight mechanism, as RK0 is supposed to run on very tiny
+chips, for which the cost of a Message Queue must be too much. If you are using message queues,
+you can use a 1-slot message queue when needing an Exchange Mailbox. _Note a message queue still
+uses copy semantics._ 
+
+A successful `post` and the Exchange is `FULL`. A successful `pend` and it is empty. 
+Empty means it is holding a `NULL` pointer. So you can initialise an Exchange either `FULL`
+or `EMPTY`, which gives you the ability to use it as a binary semaphore -- if you are really
+on a small budget. 
+
+The pointed object's lifetime, ownership, and any shared
+access remain application responsibilities. 
 
 [source,c]
 ----

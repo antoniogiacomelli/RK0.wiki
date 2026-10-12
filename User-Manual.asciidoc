@@ -10,7 +10,7 @@
 :stem: latexmath
 
 ---
-**Kernel Version: V0.90.0**
+**Kernel Version: V0.90.1**
 
 Given updates, some information found here can be contradictory. In such cases:
 
@@ -84,7 +84,7 @@ Optional services comprise both shared-memory and message-passing mechanisms. On
 
 == Run RK0 
 
-Use `make help` to see the options. As of version 0.90.0 RK0 has built-in support for:
+Use `make help` to see the options. As of version 0.90.1 RK0 has built-in support for:
 
 - ARMv6M 
 QEMU microbit Cortex-M0
@@ -644,6 +644,17 @@ Therefore, sending and receiving Pure Signals, Signal Tokens, and Messages have 
 A task calls kTaskSelfSuspend() and _is indefinitely suspended_ until another task or ISR calls _kTaskResume(taskHandle)._ 
 The resume call only checks for the target task status. If it matches the SELF_SUSPENDED state, it triggers the regular wake path. This is very stripped down and limited.
 
+Each task has an `+ULONG lostSignals+` counter in its TCB, initialised to
+zero. A resume request to an initialised task that is not
+`+RK_SELF_SUSPENDED+` increments it once and leaves the task's state,
+waiting queue, and timeout unchanged. The request returns
+`+RK_ERR_TASK_NOT_SUSPENDED+` (positive), including a resume request to the
+running task. A lost resume signal is unsuccessful but valid, not faulty,
+and does not invoke the error handler. Counting and state checks apply
+even when error checking is disabled. Successful resumes do
+not reset the count. `+kTraceTaskSnapshot()+` reports `+lostSignals+`, and
+the trace console shows it in the `+LOST+` column of `+top+`.
+
 It exists because of this common pattern and a problem we face:
 
 ```
@@ -794,6 +805,20 @@ flowchart LR
 * `+kSleepQueueUnready()+` moves a non-running ready task into the queue.
 
 A wake sent while nobody is waiting is not remembered.
+
+The queue's `+ULONG lostSignals+` counter starts at zero on initialisation
+and increments once for each signal, limited wake, named wake, or broadcast
+sent to an empty queue. These calls still return
+`+RK_ERR_EMPTY_WAITING_QUEUE+`. An empty broadcast counts as one lost signal,
+regardless of the requested number of recipients. `+kCondVarSignal()+` and
+`+kCondVarBroadcast()+` use their underlying Sleep Queue's counter.
+Successful wakes leave the count unchanged; the counter never becomes a
+signal token. Task and ISR calls both count. If an ISR wake is deferred,
+an empty queue at post-processing time counts as a lost signal.
+
+The trace console's `+list ksleepq+` command displays the `+LOST+` count.
+Direct inspection of `+condition.lostSignals+` should use a kernel critical
+section when reading it alongside mutable queue state.
 
 '''''
 
@@ -998,8 +1023,21 @@ timeouts. A post to a full Exchange may wait until the slot becomes available.
 `+kExchangeOverwrite()+` (also `+kExchangePostOvw()+`) replaces the stored
 pointer or delivers directly to a waiter. `+kExchangePeek()+` is
 non-destructive; when empty it clears the output and returns
-`+RK_ERR_BUFFER_EMPTY+`. `+kExchangeQuery()+` reports the current pointer and
-the number of waiting receivers.
+`+RK_ERR_BUFFER_EMPTY+`. `+kExchangeQuery()+` reports one snapshot of the current
+pointer and the numbers of waiting receivers and senders:
+
+[source,c]
+----
+UINT waitingReceivers = 0U;
+UINT waitingSenders = 0U;
+RK_ERR err = kExchangeQuery(&commandExchange, &mailPtr,
+                            &waitingReceivers, &waitingSenders);
+K_ASSERT(err == RK_ERR_SUCCESS);
+----
+
+Any output may be `+NULL+`, but at least one must be supplied. To inspect only
+blocked posters, use `+kExchangeQuery(&commandExchange, NULL, NULL,
+&waitingSenders)+`. Query does not remove the stored pointer or wake waiters.
 
 When `+RK_CONF_EXCHG_BROADCAST+` is enabled, `+kExchangeBroadcast()+` delivers
 the same pointer to every receiver already waiting. If none waits, it stores
@@ -1169,8 +1207,9 @@ they need no binding. Asynchronous Direct Message names a task handle whose
 application-owned `+RK_MESG_ENDPOINT+` receives the message object.
 
 Channel transaction state and asynchronous endpoint lists live outside the
-TCB. The TCB keeps channel references and a pointer to its asynchronous
-endpoint rather than embedding that message state.
+TCB. The TCB keeps its server-channel binding, temporary references from
+outgoing transactions, and a pointer to its asynchronous endpoint rather than
+embedding that message state.
 
 [cols=",,",options="header",]
 |===
@@ -1180,11 +1219,14 @@ endpoint rather than embedding that message state.
 |Asynchronous Direct Message |receiver endpoint owns the `+RK_MESG+` |`+kMesgWait()+`
 |===
 
-A server may have several channels, all in the same mode: `+SYNCH_SEND+` or
-`+SYNCH_INVOCATION+`. Combining those flags is invalid. A server binding cannot
+Each task may be bound as server to at most one synchronous channel, using
+either `+SYNCH_SEND+` or `+SYNCH_INVOCATION+`. Combining those flags is invalid.
+A second server binding returns `+RK_ERR_HAS_OWNER+`, even in the same mode.
+Destroy the existing channel before binding another. A server binding cannot
 coexist with an `+RK_MESG_SEND_RECV+` endpoint, but may coexist with an
 `+RK_MESG_SEND_ONLY+` endpoint. A channel caller may use either asynchronous
-endpoint mode and may serve a different channel mode itself.
+endpoint mode. A task may still send to or invoke other servers whilst owning
+its own server channel; those servers' channels may use a different mode.
 
 Task roles no longer exist. Any ordinary task may act as receiver or server
 when its channel binding or endpoint and application protocol require it.
@@ -1218,8 +1260,9 @@ sequenceDiagram
 ----
 
 Success means the receiver copied the payload. It does not mean the receiver
-processed it or produced a reply. Senders on separate channels may wait for
-the same receiver and donate priority to it; each channel retains one sender.
+processed it or produced a reply. The receiver's sole server channel retains
+one pending sender, which may donate priority to the receiver. Competing
+senders receive `+RK_ERR_CHANNEL_BUSY+` rather than joining a wait queue.
 
 [source,c]
 ----
@@ -1341,15 +1384,16 @@ Rules:
 * The caller-owned reply buffer remains valid until the call returns.
 * Only the bound server may accept or reply. Accept supplies a non-zero,
 word-multiple request-buffer capacity; an oversized request remains pending.
-* The server may have only one accepted invocation across all its channels.
+* The server may have only one accepted invocation on its server channel.
 Accepting another returns `+RK_ERR_SYNCH_CALL_BUSY+`.
 * A timeout before accept removes the pending caller.
 * After accept, a caller timeout abandons the reply, but the server must still
 close the active call.
 * Before accept, the caller donates priority to the server. After accept, the
 server adopts the caller's effective priority at acceptance, which may raise
-or lower it relative to its nominal priority. Callers queued on other server
-channels may still raise it. Reply or caller timeout removes the adoption.
+or lower it relative to its nominal priority. Competing callers receive
+`+RK_ERR_CHANNEL_BUSY+`; the channel retains only the current transaction.
+Reply or caller timeout removes the adoption.
 * `+kChannelReply()+` uses the channel and transaction identity returned by
 accept. A stale or completed call is rejected. A zero-byte reply may use
 `+NULL+`; other replies must be word multiples within the caller's capacity.
@@ -1364,11 +1408,14 @@ is released. Closing an abandoned invocation copies no reply.
 Declare the channel in zero-initialised application storage. Its lifetime
 covers the server binding and every pending operation. The handle value is
 copied by `+kChannelInit()+`; changing the handle variable does not rebind it.
+Initialising a second channel for that server returns `+RK_ERR_HAS_OWNER+`,
+regardless of mode. Destroy the existing channel first to release the binding
+before initialising a replacement.
 
 `+kChannelDestroy()+` unbinds an idle channel. It returns
 `+RK_ERR_CHANNEL_BUSY+` while a sender or receiver is waiting, an invocation
 is active or abandoned, or a woken task has not yet returned from its operation.
-A bound server cannot be terminated until its channels have been destroyed.
+A bound server cannot be terminated until its server channel has been destroyed.
 Callers are retained only during their transactions; an abandoned caller
 remains retained until the server closes the invocation.
 
@@ -2050,7 +2097,7 @@ remain the application's responsibility.
 There are no dynamic-object APIs for Exchanges, Memory Partitions, or Task Event Registers.
 Channels and Asynchronous Direct Message endpoints use application-owned
 storage outside their TCBs, with explicit binding and destruction APIs.
-Channels must be unbound before their server is terminated; idle asynchronous
+A task's server channel must be destroyed before the task is terminated; idle asynchronous
 endpoints are detached automatically on successful termination. Direct-message
 pools remain application-owned Memory Partitions.
 
@@ -2193,7 +2240,6 @@ task is waiting.
 
 '''''
 
-
 == Application helper macros
 
 `+kapi.h+` exposes compile-time helpers for aligned storage, sizing, task access,
@@ -2321,6 +2367,7 @@ every task and kernel path that can reference it.
 
 '''''
 
- 
+'''''
+
 Copyright (C) 2026 Antonio Giacomelli. RK0 source code is distributed under the
 licence stated by the repository.

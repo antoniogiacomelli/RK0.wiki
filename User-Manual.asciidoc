@@ -15,7 +15,7 @@
 Given updates, some information found here can be contradictory. In such cases:
 
 . Sleep Queues/Condition Queues: sleep queues might be referred as condition queues. The important thing here is that they are not condition variables. They are simple waiting queues that do not record any signal token.
-. Mutex Semaphores and Mutex Locks: Mutex Semaphores are *Binary Semaphores* being used for mutual exclusion. Semaphores do not have ownership of a property and do not handle priority inversion. The purpose of *Mutex Locks* is specifically to acquire a critical region (you cannot use a Mutex Lock to signal a task) and optionally handle fully transitive priority inheritance or immediate priority ceiling. Binary Semaphores are an option only in controlled scenarios where priority inversion is guaranteed not to be an issue.
+. Mutex Semaphores are Binary Semaphores unless stated otherwise. They are not Mutex Locks with ownership and priority inheritance.
 . Priority Ceilings: Mutex IPCP and Asynchronous Direct Message pool ceilings are separate mechanisms. Mutexes use `+RK_PRIO_CEILING+` and a static ceiling; pass `+RK_NO_CEILING+` when another Mutex protocol is selected. Message pools use `+RK_MESG_PRIO_CEILING_NONE+` to disable their ownership ceiling.
 . There is no difference between Task ID/TID/PID.
 . Any type followed by `+_HANDLE+` is an address. Dynamic creation/destruction should use these types.

@@ -51,7 +51,7 @@ ISR-deferred tasks are normally higher priority and are usually blocked.
 
 When a task yields, it is telling the scheduler it has finished its cycle. The scheduler then places it at the tail of its ready queue. On the other hand, when a task is preempted by a more urgent task, it returns to the head of its ready queue so it can resume as soon as it is the most urgent task again. When a task blocks on a condition, it goes to the tail of its ready queue when it becomes ready again.
 
-To round-robin between tasks of the same priority, you should explicitly yield or wait.
+> ⚠️  _**To round-robin between tasks of the same priority, you should explicitly yield or wait.**_
 
 ### [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
 

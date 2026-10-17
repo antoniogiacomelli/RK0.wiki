@@ -38,19 +38,18 @@ T- is the less urgent Task that is ready
 
 
 Priority 
-HEAD                   TAIL                     
 [31]                   T- ^  (Higher number, lower urgency)
 [32]                      |
                           |
-                          | CPU Intensive
+                          |   CPU Intensive
 [0] T+                    |
   <-----------------------
-HEAD  I/O intensive  TAIL   
+         I/O intensive    
 ```
 A good way to organise tasks is to split them between CPU-intensive and I/O-intensive. 
-ISR-deferred tasks are normally higher priority and are most of the time blocked.
+ISR-deferred tasks are normally higher priority and are usually blocked.
 
-When a task yields, it is telling the scheduler it has finished its cycle. It is then placed at the tail of its ready queue. On the other hand, when a task is preempted by bu more urgent task, it is placed back at the head of its ready queue, so it resumes as soon as it is the most urgent task again. When a task blocks for a condition, when it is ready again, it goes to the tail of its ready queue.
+When a task yields, it is telling the scheduler it has finished its cycle. The scheduler then places it at the tail of its ready queue. On the other hand, when a task is preempted by a more urgent task, it returns to the head of its ready queue so it can resume as soon as it is the most urgent task again. When a task blocks on a condition, it goes to the tail of its ready queue when it becomes ready again.
 
 To round-robin between tasks of the same priority, you should explicitly yield or wait.
 

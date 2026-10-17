@@ -22,25 +22,29 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 
 ### The [Execution model](https://rkernel0.org/2025/05/16/about-processes-tasks-and-threads/): 
 
-The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run in privileged mode. The rationale for this choice is in the Docbook; to summarise, it balances analysability and responsiveness for the given target systems. The rationale behind this choice is detailed in the Docbook.  Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
+The Execution Image is a _single-process_. Roughly speaking, we enable concurrency within a single process by composing a thread of execution with a unique portion of the running stack. This _composition_ gives us a _schedulable unit_, which we chose to call a _Task_. System Tasks and User Tasks have different stack pointers, but user tasks run in privileged mode. The rationale for this choice is in the Docbook. Essentially, it’s about maintaining analysability and responsiveness given the target systems: constrained firms and hard real-time application-specific computers. 
 
 #### Scheduling Policy
 
-The scheduler dispatches the most urgent task, and it runs until it is pre-empted by a higher priority task, blocks on a condition, or yields. There is no built-in time-slice. The most urgent task is the one at the head of the lowest nominal index of the priority ready table. (A Ready Table is an array of Task Queues, indexed by priority; the lowest the value the higher the priority).
+The scheduler dispatches the most urgent task, which runs until it is preempted by a higher-priority task, blocks on a condition, or yields. There is no built-in time-slice. The most urgent task is the one at the head of the lowest nominal index of the priority ready table. (A Ready Table is an array of Task Queues, indexed by priority; the lowest the value the higher the priority).
 The scheduler chooses the next task to run in constant time O(1). 
 
 The number of tasks is theoretically unlimited. The number of priorities is 32. 
 
 
 ```
+T+ is the most urgent Task that is ready
+T- is the less urgent Task that is ready
+
+
 Priority 
 HEAD                   TAIL                     
-[31]                    ^  (Higher number, lower urgency)
-[32]                    |
-                        |
-                        | CPU Intensive
-[0] [T00]       ...[T0K]|
-  <---------------------
+[31]                   T- ^  (Higher number, lower urgency)
+[32]                      |
+                          |
+                          | CPU Intensive
+[0] T+                    |
+  <-----------------------
 HEAD  I/O intensive  TAIL   
 ```
 A good way to organise tasks is to split them between CPU-intensive and I/O-intensive. 
@@ -93,7 +97,7 @@ REAL WORLD / COMPUTATION
 Pure      Token     Message
 Signal  
 ```
-**- Pure Signal**: an operation that assumes no conditions need to be checked or are already satisfied to signal a task. A task will transition to a sleeping state when pending for a pure signal. A pure signal sent directly or indirectly to a task is not sleeping has no effect and 'is lost'.
+**- Pure Signal**: an operation that assumes either no conditions exist or are already satisfied to run a task. A task will transition to a sleeping state when pending for a pure signal. A pure signal sent directly or indirectly to a task that is not sleeping has no effect and is lost.
 
 **- Signal Token**: it registers that a condition is true. Represented by an integer, Boolean or bit string. A task tests a signal token when pending on an object that carries a token. If the token exists, it is consumed. If not the task either blocks or returns an error, depending on the call.
 

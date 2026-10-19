@@ -33,25 +33,33 @@ The number of tasks is theoretically unlimited. The number of priorities is 32.
 
 
 ```
-T+ is the most urgent Task that is ready
-T- is the less urgent Task that is ready
+THH is the most urgent Task that is ready
+TLL is the less urgent Task that is ready
 
 
 Priority 
-[31]                   T- ^  (Higher number, lower urgency)
-[32]                      |
-                          |
-                          |   CPU Intensive
-[0] T+                    |
-  <-----------------------
-         I/O intensive    
+ ==
+Queue
+Index                           
+[31] TLH                TLL ^  (Higher number, lower urgency)
+[30]                        | more
+                            |
+                            |   CPU Intensive
+[0]  THH                THL |
+   <------------------------.
+   more    I/O intensive     less 
+
+Queue                    Queue
+Head                     Tail
+
 ```
-A good way to organise tasks is to split them between CPU-intensive and I/O-intensive. 
-ISR-deferred tasks are normally higher priority and are usually blocked.
+_One_ way to prioritise tasks is to split them into CPU-intensive and I/O-intensive. 
 
-When a task yields, it is telling the scheduler it has finished its cycle. The scheduler then places it at the tail of its ready queue. On the other hand, when a task is preempted by a more urgent task, it returns to the head of its ready queue so it can resume as soon as it is the most urgent task again. When a task blocks on a condition, it goes to the tail of its ready queue when it becomes ready again.
+ISR-deferred tasks are normally I/O dependent, higher priority, and start sleeping. An ISR routine wakes them using whatever mechanism is most appropriate. 
 
-> ⚠️  _**To round-robin between tasks of the same priority, you should explicitly yield or wait.**_
+> :warning: When a task **_yields_**, it is telling the scheduler it has finished its cycle. The scheduler then places it at the tail of its ready queue. On the other hand,_**when a more urgent task preempts it**_, _**it returns to the head of its ready queue so it can resume as soon as it is the most urgent task again. When a task blocks on a condition, it goes to the tail of its ready queue when it becomes ready again.**_
+
+> _**To round-robin between tasks of the same priority, you should explicitly yield or wait.**_
 
 ### [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
 

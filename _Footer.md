@@ -1,1 +1,1 @@
-_Copyright (C) 2025 Antonio Giacomelli | www.kernel0.org_
+_Copyright (C) Antonio Giacomelli | www.rkernel0.org_

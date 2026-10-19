@@ -26,10 +26,10 @@ The Execution Image is a _single-process_. Roughly speaking, we enable concurren
 
 #### Scheduling Policy
 
-The scheduler dispatches the most urgent task, which runs until it is preempted by a higher-priority task, blocks on a condition, or yields. There is no built-in time-slice. The most urgent task is the one at the head of the lowest nominal index of the priority ready table. (A Ready Table is an array of Task Queues, indexed by priority; the lowest the value the higher the priority).
+The scheduler dispatches the most urgent task, which runs until a higher-priority task preempts it, it blocks on a condition, or it yields. There is no built-in time-slice. The most urgent task is at the head of the lowest nominal-index priority ready table. (A Ready Table is an array of Task Queues, indexed by priority; the lower the value, the higher the urgency (or effective priority)).
 The scheduler chooses the next task to run in constant time O(1). 
 
-The number of tasks is theoretically unlimited. The number of priorities is 32. 
+The number of tasks is theoretically unlimited. The number of priorities is 32, ranging from 0 to 31. Keep in mind that a single priority per task is much easier to analyse.
 
 
 ```
@@ -40,20 +40,17 @@ TLL is the less urgent Task that is ready
 Priority 
  ==
 Queue
-Index                           
-[31] TLH                TLL ^  (Higher number, lower urgency)
-[30]                        | more
-                            |
-                            |   CPU Intensive
-[0]  THH                THL |
-   <------------------------.
-   more    I/O intensive     less 
 
-Queue                    Queue
-Head                     Tail
+Index                           
+[31] TLH                TLL  |  lowest
+[30]                         |  |
+                             |  | urgency
+                             |  |
+[0]  THH                THL  |  |
+     ------------------------.  |  
+   highest  - - - - - - - - - - .  
 
 ```
-_One_ way to prioritise tasks is to split them into CPU-intensive and I/O-intensive. 
 
 ISR-deferred tasks are normally I/O dependent, higher priority, and start sleeping. An ISR routine wakes them using whatever mechanism is most appropriate. 
 

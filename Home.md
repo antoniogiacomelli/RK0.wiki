@@ -123,9 +123,9 @@ We are talking about CPUs with 8-256 KiB of RAM. Application-specific needs for 
 
 ***
 
-RK01 splits kernel/user space, keeping RK0's real-time-first approach.
+> RK01 splits kernel/user space, keeping RK0's real-time-first approach.
 It is not an RK0 'evolution'. It targets systems that need application-defined fault containment.
-[Read its architecture specification.](https://github.com/antoniogiacomelli/RK01/blob/main/docs/asd/asd.md)
+[Read its architecture specification,](https://github.com/antoniogiacomelli/RK01/blob/main/docs/asd/asd.md) [or the blog describing the what and how](https://rkernel0.org/rk01-user-kernel-and-memory-domain-boundaries/). Initial code is in the RK01 repo.
 
 ***
 

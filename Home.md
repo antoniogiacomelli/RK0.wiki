@@ -119,7 +119,13 @@ We are talking about CPUs with 8-256 KiB of RAM. Application-specific needs for 
 
 * RK0 is a suitable system whose quality of service degrades quickly when not meeting time constraints. Tasks can't be unaware of each other and are actually cooperating concurrent units. The solution is domain-dependent. The hardware is domain-dependent. The deployed application was tested and is trusted. This is the typical closed model that most real-time critical applications fit. 
  
-* It doesn't target any solution that until recently was handled by MMU-equipped, moderately powerful devices, running tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that faces it on the web, exposing to a high attack surface.
+* It doesn't target any solution that until recently was handled by MMU-equipped, moderately powerful devices, running tailored full-fledged OSes (historically BSDs, until Linuxes prevailed); anything that faces it on the web, exposing it to a high attack surface.
+
+***
+
+RK01 splits kernel/user space, keeping RK0's real-time-first approach.
+It is not an RK0 'evolution'. It targets systems that need application-defined fault containment.
+[Read its architecture specification.](https://github.com/antoniogiacomelli/RK01/blob/main/docs/asd/asd.md)
 
 ***
 

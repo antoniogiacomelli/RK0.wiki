@@ -127,20 +127,3 @@ We are talking about CPUs with 8-256 KiB of RAM. Application-specific needs for 
 
 Every modular mechanism has a list of requirements identified by a unique ID, along with a unit test case.
 
-
-### Q&A
-
-*Q: Why is there no release yet?*
-
-_A: A release is serious stuff. v1.0.0 will come when I can push:_
-
-* _a good Trace mechanism (a UART trace is operational, but I am targeting something better)_
-
-* _can provide meaningful and honest system characterisation (the Wiki has meaningful measurements, although I want to raise the bar)_
-
-* _the test harness in a way it works for any potential contributors (it [works](https://github.com/antoniogiacomelli/RK0/actions/workflows/ci.yml) on my computer)_
-
-*Q: Why only Cortex-M?*
-
-_A: This is a one-person project. I chose the industry workhorse. Ports to other architectures are **very welcome**._
- 

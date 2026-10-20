@@ -101,7 +101,7 @@ REAL WORLD / COMPUTATION
 Pure      Token     Message
 Signal  
 ```
-**- Pure Signal**: an operation that assumes needed conditions, if any, are satisfied to ready a task. A task will transition to a sleeping state when pending for a pure signal. A pure signal sent directly or indirectly to a non-sleeping task has no effect and is lost.
+**- Pure Signal**: an operation that assumes needed conditions, if any, are satisfied to ready a task. A pure signal sent directly or indirectly to a non-sleeping task has no effect and is lost. Likewise, a task transitions to sleeping whenever it `wait()` for a pure signal.
 
 **- Signal Token**: It registers that a condition is true. Represented by an integer, Boolean or bit string. A task tests a signal token when pending on an object that carries a token. If the token exists, it is consumed. If not the task either blocks or returns an error, depending on the call.
 
@@ -125,7 +125,7 @@ We are talking about CPUs with 8-256 KiB of RAM. Application-specific needs for 
 
 > RK01 splits kernel/user space, keeping RK0's real-time-first approach.
 It is not an RK0 'evolution'. It targets systems that need application-defined fault containment.
-[Read its architecture specification,](https://github.com/antoniogiacomelli/RK01/blob/main/docs/asd/asd.md) [or the blog describing the what and how](https://rkernel0.org/rk01-user-kernel-and-memory-domain-boundaries/). Initial code is in the RK01 repo.
+[Read its architecture specification,](https://github.com/antoniogiacomelli/RK01/blob/main/docs/asd/asd.md) [or the blog describing the what and how](https://rkernel0.org/rk01-user-kernel-and-memory-domain-boundaries/). Code is in the RK01 repo.
 
 ***
 

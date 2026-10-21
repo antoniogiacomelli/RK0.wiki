@@ -18,7 +18,7 @@ So, if concurrency is already difficult, when you need to bind it to real-time r
 >
 ---
 
-## Getting Acquainted
+## Real-time model
 
 ### The [Execution model](https://rkernel0.org/2025/05/16/about-processes-tasks-and-threads/): 
 
@@ -58,27 +58,9 @@ ISR-deferred tasks are normally I/O dependent, higher priority, and start sleepi
 
 > _**To round-robin between tasks of the same priority, you should explicitly yield or wait.**_
 
-### [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
+## Event Model
 
-RK0 has an architecture roughly expressed as two layers -- an Executive that is purely logical, defining _policy_ and a Low-Level layer that defines the mechanisms and can be seen as a software extension of the CPU. 
-
-![Logical layers](https://rkernel0.org/wp-content/uploads/2026/02/layeredkernel.png)
-
-
-It is useful to depict the kernel centred around the Task Control Block and how other data structures are aggregated or composed with it to control execution progress, mediated by the Scheduler Policy.
-
-![RK0 Data Structures](https://rkernel0.org/wp-content/uploads/2026/08/rk0_simplified.png)
-
-
-> A full-blown UML diagram can be seen [here](https://rkernel0.org/wp-content/uploads/2026/08/rk0-class.png) (too much information)
-
-Most services are optional. Core services are limited to: Partition Memory, Task Event Flags, and Sleep/Suspension Delays.
-
-### Real-Time Model
-
-The real-time model is part of the design; indeed, it guides choices.  
-
-> The model should enable that: _Execution progress is expressed in the application code._
+> _Execution progress is expressed in the application code._
 
 
 1. An Event happens.
@@ -113,6 +95,22 @@ These definitions are not details. They impact the meaning of operations and sho
 ###  Memory Model: Memory is mapped to the physical memory:
 
 We are talking about CPUs with 8-256 KiB of RAM. Application-specific needs for dynamic allocation and deallocation, as well as some kernel mechanisms, make use of an [allocator](https://antoniogiacomelli.github.io/RK0/#memory_allocator) that suits real-time demands: fixed-size blocks, word-aligned, O(1). 
+
+## [The Design](https://antoniogiacomelli.github.io/RK0/#design_approach)
+
+RK0 has an architecture roughly expressed as two layers -- an Executive that is purely logical, defining _policy_ and a Low-Level layer that defines the mechanisms and can be seen as a software extension of the CPU. 
+
+![Logical layers](https://rkernel0.org/wp-content/uploads/2026/02/layeredkernel.png)
+
+
+It is useful to depict the kernel centred around the Task Control Block and how other data structures are aggregated or composed with it to control execution progress, mediated by the Scheduler Policy.
+
+![RK0 Data Structures](https://rkernel0.org/wp-content/uploads/2026/08/rk0_simplified.png)
+
+
+> A full-blown UML diagram can be seen [here](https://rkernel0.org/wp-content/uploads/2026/08/rk0-class.png) (too much information)
+
+Most services are optional. Core services are limited to: Partition Memory, Task Event Flags, and Sleep/Suspension Delays.
 
 
 ### Target applications (and non-target):

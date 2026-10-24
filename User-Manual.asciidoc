@@ -37,7 +37,33 @@ For each service, the manual asks:
 * When should it be selected instead of a nearby alternative?
 * Which priority dependency appears when a task waits?
 
-=== Notation
+=== About RK0
+
+RK0 hasn't 'happened'. RK0 was truly architected and constructed. Evidences are documented.
+As a real-time executive that provides a library for real-time multitasking. 
+It is expected the application is compiled with the RK0 source code composing a single process. Associating a portion of the running
+stack to a single execution unit, along its context is what creates the _Task_ abstraction. Conceptually a _Task is a thread_.
+
+Along with the task abstraction and the priority preemptive scheduler, a considerable number of services are provided, most optional. 
+The way RK0 services are selected and provided  is where RK0 drifts from the way most small kernels are designed: it treats concurrency 
+relationships as a commonality that in some cases deserve to be service; and not left for the application to compose it. 
+
+- Design characteristics:
+
+* Real-time execution model: urgency follows the dependency created by the interaction between tasks.
+* Careful semantics distinction between signals, consumable tokens, messages and time relationships. Every operation is bounded.
+* IPC protocols designed around concurrency relationships, as the distinction mentioned above does not allow everything to be treated as a 'generic event'.
+* Synchronous and Asynchronous communication with different contracts, or definition of success.
+* Priority protocols integrated with mechanisms including fully transitive priority for mutex locks, ceiling priority on message-passing and priority donation on procedure calls (request/reply).
+* A Docbook that provides the rationale for every design choice and the trade-offs.
+* Services optimised for the worst-case rather than the average case.
+* Modularity: services are cohesive. Composable: each service does one thing and does it well (response time in mind).
+* Intuitive API, no hidden side-effects.
+
+
+User tasks run in privileged mode but on a different stack pointer then the system task. This is a deliberate design choice aiming
+determinism. This also means _RK0_ suits closed-systems, which application is tested and deployed composing a single program.
+The RK01 kernel has a different approach using memory domains and privilege levels. 
 
 Priority 0 is the highest user priority. A smaller number means a more urgent
 task. 

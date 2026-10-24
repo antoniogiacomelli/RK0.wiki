@@ -37,7 +37,7 @@ For each service, the manual asks:
 * When should it be selected instead of a nearby alternative?
 * Which priority dependency appears when a task waits?
 
-=== About RK0
+=== RK0 is not a toy and its design ethos is purposefully distinct
 
 RK0 hasn't 'happened'. RK0 was truly architected and constructed. Evidences are documented.
 As a real-time executive that provides a library for real-time multitasking. 

@@ -1102,8 +1102,7 @@ An Exchange is a classic one-slot Mailbox. A successful `post` and the Exchange 
 A successful `pend`; it is `EMPTY`.  It stores a pointer rather than copying a
 payload. It exists to provide a lightweight mechanism, as RK0 is supposed to run on very tiny
 chips, for which the cost of a Message Queue must be too much. If you are using message queues,
-you can use a 1-slot message queue when needing an Exchange Mailbox. Note, a message queue still
-uses copy semantics, and a 1-slot message queue can hold a single message whose size is up to 8 words. 
+you can use a 1-slot, 1-word queue.
 
 Empty means it is holding a `NULL` pointer. So you can initialise an Exchange either `FULL`
 or `EMPTY`, which gives you the ability to use it as a binary semaphore -- if you are really
@@ -1166,8 +1165,12 @@ has no dynamic Create/Destroy form.
 === Message Queues
 
 A Message Queue transfers fixed-size messages by copy and preserves their order
-up to the configured capacity. Queues and Mailboxes are plain buffered objects:
-they have no task owner and perform no receiver-priority adoption.
+up to the configured capacity. The message is copied from the producer's storage
+to the queue buffer; and from the queue buffer to consumer's storage. The only 
+exception is when the consumer is already blocked on an empty queue, the kernel
+bypass the queue buffer.
+
+Queues have no task owner and perform no receiver-priority adoption.
 
 [source,mermaid]
 ----
@@ -1176,9 +1179,6 @@ flowchart LR
     Q -->|"receive by copy"| C["Consumer"]
 ----
 
-A successful send means the message was copied directly to an already-waiting
-receiver or admitted to queue storage. It does not mean the receiver processed
-the message.
 
 ==== Declare and initialise
 

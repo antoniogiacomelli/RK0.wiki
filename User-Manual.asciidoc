@@ -94,6 +94,17 @@ Do not treat every non-zero result as a kernel fault. A non-blocking receive
 from an empty queue is a normal observation. Invalid ownership or execution
 context is not.
 
+== Architecture
+
+The architecture is conceptually layered, splitting roughly into two: a high-level executive and the low-level scheduler. This splits policy and mechanisms. As said, the low-level layer extends the CPU.
+
+image::https://kernel0org.wordpress.com/wp-content/uploads/2026/02/layeredkernel.png[Layered architecture]
+
+We can have a better understanding of the kernel structures if depicting as control path and data path for each service, Land how they relate:
+
+image::https://rkernel0.org/wp-content/uploads/2026/10/controldataarch.jpg[Control path and Data Path, 70%]
+
+
 === Core and Optional Services
 
 Core Services are always enabled. Optional Services are turned `ON`/`OFF` in `kconfig.h`.

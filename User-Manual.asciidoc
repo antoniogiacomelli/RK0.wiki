@@ -98,11 +98,11 @@ context is not.
 
 The architecture is conceptually layered, splitting roughly into two: a high-level executive and the low-level scheduler. This splits policy and mechanisms. As said, the low-level layer extends the CPU.
 
-image::https://kernel0org.wordpress.com/wp-content/uploads/2026/02/layeredkernel.png[Layered architecture, 40%]
+image::https://kernel0org.wordpress.com/wp-content/uploads/2026/02/layeredkernel.png[Layered architecture, 20%]
 
 We can have a better understanding of the kernel structures by splitting control from data paths and where they reside:
 
-image::https://rkernel0.org/wp-content/uploads/2026/10/controldataarch.jpg[Control path and Data Path, 80%]
+image::https://rkernel0.org/wp-content/uploads/2026/10/karchctrldata.jpg[Control path and Data Path, 80%]
 
 
 === Core and Optional Services

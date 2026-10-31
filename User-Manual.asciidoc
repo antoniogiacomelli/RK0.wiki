@@ -98,6 +98,7 @@ context is not.
 
 See https://github.com/antoniogiacomelli/RK0/blob/main/docs/architecture.md[architecture.md] in the repo. (Right click+open new tab)
 pen new tab)
+
 === Core and Optional Services
 
 Core Services are always enabled. Optional Services are turned `ON`/`OFF` in `kconfig.h`.
@@ -107,7 +108,7 @@ Core Services are always enabled. Optional Services are turned `ON`/`OFF` in `kc
 * Task Self-Suspension  (Suspend indefinitely until receiving a pure signal)
 * Self-Suspension Delay (Sleep for a given number of ticks)
 * Task Event Register (a 32-bit string of signal tokens) 
-* Partition Memory (a pool of homogenous fixed-size blocks of memory)
+* Partition Memory (pool of equal-sized chunks of memory).
 
 '''''
 Optional services comprise both shared-memory and message-passing mechanisms. One shall not need every service enabled. On small MCUs with a few KiB of RAM, avoid direct message-passing mechanisms (those which messages are directly sent to a task) as they will occupy more RAM.

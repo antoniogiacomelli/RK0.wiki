@@ -10,7 +10,7 @@
 :stem: latexmath
 
 ---
-**Kernel Version: V0.90.1**
+**Kernel Version: V0.90.3**
 
 Given updates, some information found here can be contradictory. In such cases:
 
@@ -96,15 +96,8 @@ context is not.
 
 == Architecture
 
-The architecture is conceptually layered, splitting roughly into two: a high-level executive and the low-level scheduler. This splits policy and mechanisms. As said, the low-level layer extends the CPU.
-
-image::https://kernel0org.wordpress.com/wp-content/uploads/2026/02/layeredkernel.png[Layered architecture, 20%]
-
-We can have a better understanding of the kernel structures by splitting control from data paths and where they reside:
-
-image::https://rkernel0.org/wp-content/uploads/2026/10/karchctrldata.jpg[Control path and Data Path, 80%]
-
-
+See https://github.com/antoniogiacomelli/RK0/blob/main/docs/architecture.md[architecture.md] in the repo. (Right click+open new tab)
+pen new tab)
 === Core and Optional Services
 
 Core Services are always enabled. Optional Services are turned `ON`/`OFF` in `kconfig.h`.

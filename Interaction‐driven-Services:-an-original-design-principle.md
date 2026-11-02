@@ -1,6 +1,6 @@
 RK0 is designed around the relationships through which concurrent tasks make progress. A caller waits for a reply. A task owns a resource needed by another task. A consumer needs the latest published state. A periodic task finishes its work and awaits its next release. Each relationship carries rules about waiting, ownership, urgency, and time.
 
-**Interaction-driven design means giving recurring coordination patterns explicit kernel contracts.** Those contracts determine what state the kernel maintains, what allows execution to progress, and what happens when an operation completes or expires.
+_**Interaction-driven design means giving **recurring coordination** patterns explicit kernel contracts. Those contracts determine what state the kernel maintains, what allows execution to progress, and what happens when an operation completes or expires. What would normally be composed in other kernels is scheduler-aware service optimised for the worst-case.**_
 
 # The service expresses the relationship
 

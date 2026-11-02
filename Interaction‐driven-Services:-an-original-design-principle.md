@@ -1,6 +1,9 @@
-RK0 is designed around the relationships through which concurrent tasks make progress. A caller waits for a reply. A task owns a resource needed by another task. A consumer needs the latest published state. A periodic task finishes its work and awaits its next release. Each relationship carries rules about waiting, ownership, urgency, and time.
+## No fancy word for old stuff
 
-_**Interaction-driven design means giving **recurring coordination** patterns explicit kernel contracts. Those contracts determine what state the kernel maintains, what allows execution to progress, and what happens when an operation completes or expires. What would normally be composed in other kernels is scheduler-aware service optimised for the worst-case.**_
+RK0 is designed around the relationships through which concurrent tasks make progress. A caller waits for a reply. A task owns a resource another task needs. A consumer needs the latest published state. A periodic task finishes its work and awaits its next release. Each relationship carries rules about waiting, ownership, urgency, and time.
+
+It means that, instead of providing (only) generic low-level mechanisms for the user to construct, the kernel leverages the commonality of **recurring coordination** that is domain-, hardware-, and application-agnostic. As a kernel concern, it provides a single contract for how execution progresses and detailed information to define success and failure, besides being able to optimise for the worst-case.
+It does not mean non-generic low-level services or that everything is a service. It depends on the impact of composing; composing mechanisms _do not provide the same interaction as a specialised service_. Since interaction defines progress and progress defines responsiveness, some patterns are better off delivered as kernel concerns. On the other hand, whatever the application can do better is not a service.
 
 # The service expresses the relationship
 
@@ -10,8 +13,7 @@ These decisions remain necessary regardless of the mechanisms used to implement 
 
 The same reasoning explains why rendezvous and call/reply are separate services. A rendezvous coordinates the transfer between sender and receiver. Call/reply extends the relationship through the server’s processing to its reply. Their different completion points justify different contracts.
 
-# Urgency follows dependence
-
+# Golden principle 1: Urgency follows dependence
 
 The figure shows a client H waiting for server S. S is waiting for mutex A, owned by G. G is waiting for mutex M, owned by O. Assume both mutexes use priority inheritance. H’s progress therefore depends on work performed by S, G, and O.
 
@@ -30,7 +32,7 @@ The kernel records the relevant state through tasks, channels, wait queues, and 
 
 This example is acyclic. Priority propagation by itself does not establish freedom from deadlock.
 
-# Ownership can contribute urgency
+# Golden principle 2: Ownership can contribute urgency
 
 The separate buffer owner B illustrates another contract. Its base priority is 7, but holding a buffer from a pool configured with ceiling 2 gives it effective priority 2. No task needs to be blocked waiting for B for that ceiling to apply.
 
@@ -40,7 +42,7 @@ Both policies participate in effective-priority maintenance. If a task raised by
 
 Call/reply adoption also has its own meaning: the accepted caller’s priority becomes the server’s scheduling base for the invocation. Adoption can raise or lower that base; other applicable resource contributions still matter. Treating every protocol as the same temporary boost would lose this distinction.
 
-# Timeout expiry changes the interaction state
+# Golden principle 3: Timeout expiry changes the interaction state
 
 A timed mutex wait establishes both an object wait and an expiry condition. When the timeout expires, RK0 removes the task from the object’s wait queue, withdraws the mutex-wait relationship, updates the affected priority chain, and makes the task ready to return a timeout result.
 
@@ -68,7 +70,7 @@ A task finishing at tick 107 may need a ten-tick delay until 117, or it may need
 
 A sleep operation is a temporal service, rather than an inter-task dependency. Its connection to interaction-driven design is the explicit contract: the application selects a release policy, and the kernel maintains the timing state needed to implement it. Reaching a release time makes the task ready; scheduling still determines when it runs.
 
-# Specialisation has a boundary
+# Golden principle 4: Specialisation has a boundary
 
 Interaction-driven design does not require a specialised service for every application operation. RK0 retains generic services and leaves application-specific choices with the application.
 

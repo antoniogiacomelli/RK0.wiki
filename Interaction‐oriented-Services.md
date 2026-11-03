@@ -1,4 +1,4 @@
-# No fancy words: an original design principle
+# Concurrency patterns are an overlooked abstraction boundary
 
 RK0 is designed around the relationships through which concurrent tasks make progress. A caller waits for a reply. A task owns a resource another task needs. A consumer needs the latest published state. A periodic task finishes its work and awaits its next release. Each relationship carries rules about waiting, ownership, urgency, and time.
 

@@ -1,17 +1,17 @@
-## No fancy word for old stuff
+# No fancy word 
 
 RK0 is designed around the relationships through which concurrent tasks make progress. A caller waits for a reply. A task owns a resource another task needs. A consumer needs the latest published state. A periodic task finishes its work and awaits its next release. Each relationship carries rules about waiting, ownership, urgency, and time.
 
-It means that, instead of providing (only) generic low-level mechanisms for the user to construct, the kernel leverages the commonality of **recurring coordination** that is domain-, hardware-, and application-agnostic. As a kernel concern, it provides a single contract for how execution progresses and detailed information to define success and failure, besides being able to optimise for the worst-case.
-It does not mean non-generic low-level services or that everything is a service. It depends on the impact of composing; composing mechanisms _do not provide the same interaction as a specialised service_. Since interaction defines progress and progress defines responsiveness, some patterns are better off delivered as kernel concerns. On the other hand, whatever the application can do better is not a service.
+It means that, instead of providing (only) generic low-level mechanisms for the user to construct, the kernel leverages the commonality of **recurring coordination** in a domain-, hardware-, and application-agnostic way. As a kernel concern, it provides a single contract for how execution progresses and detailed information to define success and failure, while also optimising for the worst case.
+It does not mean generic low-level services are absent. Composing mechanisms normally behave 'as if' they were a specialised mechanism under certain conditions; but they do not preserve the contract or the way tasks interact. Since interaction defines progress and progress defines responsiveness, some patterns are better off delivered as a specialised service. On the other hand, whatever the application can do better is not a service.
 
 # The service expresses the relationship
 
-Consider a request that requires a reply. The application needs to distinguish submitting the request, having it accepted, and receiving its result. It also needs rules for the caller’s wait, the server’s execution priority, and a reply that arrives after the caller has timed out.
+Consider a request that requires a reply. The application needs to distinguish submitting the request, having it accepted, and receiving its result. It also needs rules for the caller’s wait, the server’s execution priority, and replies that arrive if the caller has timed out (corner case).
 
-These decisions remain necessary regardless of the mechanisms used to implement them. A composition of queues, semaphores, and timers must establish a protocol that keeps them consistent. In RK0, call/reply gives that recurring relationship a kernel representation and a defined lifecycle.
+These decisions remain necessary regardless of the implementation mechanisms. A composition of queues and semaphores may be prone to interleaving kernel calls and may be affected by unrelated application changes. In RK0, call/reply gives that recurring relationship a kernel representation and a defined lifecycle -- no surprises.
 
-The same reasoning explains why rendezvous and call/reply are separate services. A rendezvous coordinates the transfer between sender and receiver. Call/reply extends the relationship through the server’s processing to its reply. Their different completion points justify different contracts.
+The same reasoning explains why rendezvous and call/reply are separate services. A rendezvous coordinates the transfer between sender and receiver. Call/reply succeeds when the client gets a response. Their different success criteria justify two services.
 
 # Golden principle 1: Urgency follows dependence
 

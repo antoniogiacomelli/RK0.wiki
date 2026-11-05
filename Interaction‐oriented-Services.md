@@ -5,7 +5,7 @@ RK0 is designed around the relationships through which concurrent tasks make pro
 It means that, instead of providing (only) generic low-level mechanisms for the user to construct, the kernel leverages the commonality of **recurring coordination** in a domain-, hardware-, and application-agnostic way. As a kernel concern, it provides a single contract for how execution progresses and detailed information to define success and failure, while also optimising for the worst case.
 It does not mean generic low-level services are absent. Composing mechanisms normally behave 'as if' they were a specialised mechanism under certain conditions; but they do not preserve the contract or the way tasks interact. Since interaction defines progress and progress defines responsiveness, some patterns are better off delivered as a specialised service. On the other hand, whatever the application can do better is not a service.
 
-# The service expresses the relationship
+# 1. The service expresses the relationship
 
 Consider a request that requires a reply. The application needs to distinguish submitting the request, having it accepted, and receiving its result. It also needs rules for the caller’s wait, the server’s execution priority, and replies that arrive if the caller has timed out (corner case).
 
@@ -13,7 +13,7 @@ These decisions remain necessary regardless of the implementation mechanisms. A 
 
 The same reasoning explains why rendezvous and call/reply are separate services. A rendezvous coordinates the transfer between sender and receiver. Call/reply succeeds when the client gets a response. Their different success criteria justify two services.
 
-# Golden principle 1: Urgency follows dependence
+# 2. Urgency follows dependence
 
 The figure shows a client H waiting for server S. S is waiting for mutex A, owned by G. G is waiting for mutex M, owned by O. Assume both mutexes use priority inheritance. H’s progress therefore depends on work performed by S, G, and O.
 
@@ -32,7 +32,7 @@ The kernel records the relevant state through tasks, channels, wait queues, and 
 
 This example is acyclic. Priority propagation by itself does not establish freedom from deadlock.
 
-# Golden principle 2: Ownership can contribute urgency
+# 3. Ownership can contribute urgency
 
 The separate buffer owner B illustrates another contract. Its base priority is 7, but holding a buffer from a pool configured with ceiling 2 gives it effective priority 2. No task needs to be blocked waiting for B for that ceiling to apply.
 
@@ -42,7 +42,7 @@ Both policies participate in effective-priority maintenance. If a task raised by
 
 Call/reply adoption also has its own meaning: the accepted caller’s priority becomes the server’s scheduling base for the invocation. Adoption can raise or lower that base; other applicable resource contributions still matter. Treating every protocol as the same temporary boost would lose this distinction.
 
-# Golden principle 3: Timed operations precede interactions 
+# 4. Timed operations precede interactions 
 
 A timed mutex wait establishes both an object wait and an expiry condition. When the timeout expires, RK0 removes the task from the object’s wait queue, withdraws the mutex-wait relationship, updates the affected priority chain, and makes the task ready to return a timeout result.
 
@@ -68,7 +68,7 @@ A task finishing at tick 107 may need a ten-tick delay until 117, or it may need
 
 A sleep operation is a temporal service, rather than an inter-task dependency. Its connection to interaction-driven design is the explicit contract: the application selects a release policy, and the kernel maintains the timing state needed to implement it. Reaching a release time makes the task ready; scheduling still determines when it runs.
 
-# Golden principle 4: Specialisation has a boundary
+# 5. Specialisation has a boundary
 
 Interaction-driven design does not require a specialised service for every application operation. RK0 retains generic services and leaves application-specific choices with the application.
 

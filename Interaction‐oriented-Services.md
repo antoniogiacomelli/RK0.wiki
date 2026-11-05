@@ -42,7 +42,7 @@ Both policies participate in effective-priority maintenance. If a task raised by
 
 Call/reply adoption also has its own meaning: the accepted caller’s priority becomes the server’s scheduling base for the invocation. Adoption can raise or lower that base; other applicable resource contributions still matter. Treating every protocol as the same temporary boost would lose this distinction.
 
-# Golden principle 3: Timeout expiry changes the interaction state
+# Golden principle 3: Timed operations have explicit and different contracts for each service tha preceds interaction
 
 A timed mutex wait establishes both an object wait and an expiry condition. When the timeout expires, RK0 removes the task from the object’s wait queue, withdraws the mutex-wait relationship, updates the affected priority chain, and makes the task ready to return a timeout result.
 
@@ -55,8 +55,6 @@ The expiry point matters across retries as well. For waits using the internal `k
 Each task’s timeout node provides the timing mechanism. Its membership in the timeout list is distinct from membership in an object wait queue. Keeping both pieces of state explicit lets the kernel end the appropriate wait consistently.
 
 Expiry makes a blocked task eligible to run. The API call returns when the scheduler dispatches it; a timeout does not guarantee immediate CPU access.
-
-# Timing services express different release policies
 
 The same design principle appears in RK0’s sleep services. They expose different meanings for the task’s next release.
 

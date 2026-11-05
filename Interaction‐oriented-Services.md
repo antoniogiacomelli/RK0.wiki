@@ -32,7 +32,7 @@ The kernel records the relevant state through tasks, channels, wait queues, and 
 
 This example is acyclic. Priority propagation by itself does not establish freedom from deadlock.
 
-## 3. Ownership can contribute urgency
+## 3. Ownership affects urgency 
 
 The separate buffer owner B illustrates another contract. Its base priority is 7, but holding a buffer from a pool configured with ceiling 2 gives it effective priority 2. No task needs to be blocked waiting for B for that ceiling to apply.
 
@@ -42,7 +42,7 @@ Both policies participate in effective-priority maintenance. If a task raised by
 
 Call/reply adoption also has its own meaning: the accepted caller’s priority becomes the server’s scheduling base for the invocation. Adoption can raise or lower that base; other applicable resource contributions still matter. Treating every protocol as the same temporary boost would lose this distinction.
 
-## 4. Timed operations precede interactions 
+## 4. Timed operations are explicit and precede interactions 
 
 A timed mutex wait establishes both an object wait and an expiry condition. When the timeout expires, RK0 removes the task from the object’s wait queue, withdraws the mutex-wait relationship, updates the affected priority chain, and makes the task ready to return a timeout result.
 

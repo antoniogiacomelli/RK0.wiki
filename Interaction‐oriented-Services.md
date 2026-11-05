@@ -42,7 +42,7 @@ Both policies participate in effective-priority maintenance. If a task raised by
 
 Call/reply adoption also has its own meaning: the accepted caller’s priority becomes the server’s scheduling base for the invocation. Adoption can raise or lower that base; other applicable resource contributions still matter. Treating every protocol as the same temporary boost would lose this distinction.
 
-## 4. Timed operations are a contract on their own right. Their results affect interactions.
+## 4. Interactions follow timed operations
 
 A timed mutex wait establishes both an object wait and an expiry condition. When the timeout expires, RK0 removes the task from the object’s wait queue, withdraws the mutex-wait relationship, updates the affected priority chain, and makes the task ready to return a timeout result.
 

@@ -1131,7 +1131,7 @@ APIs. They cannot be called from ISRs.
 
 == Buffered message passing
 
-=== Exchange Mailbox (single-pointer Message box)
+=== Exchange Mailbox (single-pointer capacity)
 
 An Exchange is a classic one-slot Mailbox. A successful `post` and the Exchange is `FULL`. 
 A successful `pend`; it is `EMPTY`.  It stores a pointer rather than copying a

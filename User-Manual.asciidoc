@@ -278,10 +278,14 @@ Initialise the dynamic control-block pools once with
 |Latest-state publication |`+RK_CONF_MRM+`
 |===
 
-Condition-variable helpers require Mutex and Sleep Queue support. Mailboxes use
-`+RK_CONF_MESG_QUEUE+`. Asynchronous Direct Message is controlled by
-`+RK_CONF_ASYNCH_MESG+` and remains available when `+RK_CONF_MESG_QUEUE+` is
-disabled. Exchange broadcast requires `+RK_CONF_EXCHG+`.
+- Condition-variable helpers require Mutex and Sleep Queue support. 
+
+- Message Queues: copy semantics, buffered message passing of 1,2,4 or 8 words per slot. We call a _Message Mailbox_ a 1-slot Message Queue, which message-size is 1, 2, 4 or 8 words.
+
+- Exchanges: _Exchange Mailboxes_ are the classic embedded mailbox which stores a single address. They exist because _RK0_ must run on constrained
+devices and message queues can be quite expensive. If you are using only 1-slot, 1-word message queues you are better off using Exchanges. Otherwise, you don't need to enable both.
+
+- Direct Task-to-Task Messages: these are named message-passing mechanisms. They are either asynchronous queues with ownership, unbuffered rendezvous, or procedure calls. Each one has a distinct contract. 
 
 Disabling a service is an architectural decision. Rebuild every translation
 unit against the same `+kconfig.h+`.

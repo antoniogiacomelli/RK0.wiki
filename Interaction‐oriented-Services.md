@@ -13,6 +13,8 @@ These decisions remain necessary regardless of the implementation mechanisms. A 
 
 The same reasoning explains why rendezvous and call/reply are separate services. A rendezvous coordinates the transfer between sender and receiver. Call/reply succeeds when the client gets a response. Their different success criteria justify two services.
 
+Low-level primitives also cannot have loose semantics. RK0 will not conflate everything as an 'event'. It distinguishes pure signals, signal tokens, and messages, and is clear on how each is handled. 
+
 ## 2. Urgency follows dependence
 
 The figure shows a client H waiting for server S. S is waiting for mutex A, owned by G. G is waiting for mutex M, owned by O. Assume both mutexes use priority inheritance. H’s progress therefore depends on work performed by S, G, and O.

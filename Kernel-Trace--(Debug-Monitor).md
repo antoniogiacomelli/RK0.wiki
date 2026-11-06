@@ -1,6 +1,4 @@
-> 🚧  TRACER is under construction 🚧 
->
-> ⚠️ Out of date: for armv6m, the Trace has fewer features than described here.
+> ⚠️ Page Needs Update
 
 # Kernel Trace
 

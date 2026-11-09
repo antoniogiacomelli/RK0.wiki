@@ -1,6 +1,4 @@
 
-
-
 ```shell
 
 'RK0: Real Real-Time'

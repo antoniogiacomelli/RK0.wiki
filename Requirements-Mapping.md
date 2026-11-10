@@ -1,11 +1,5 @@
 # Requirements Mapping
 
-Reviewed **2026-11-10** for **RK0 V0.91.0**. This map connects requirements to retained assertions in the QEMU unit harness and public real-dispatch scenarios. It is an evidence inventory, not a report that every listed test was rerun or that every requirement is satisfied.
-
-The published source baseline is [`5c0b5dc9` (V0.91.0)](https://github.com/antoniogiacomelli/RK0/commit/5c0b5dc989d85062ca56f746b70e708f330b3b0a). **Workspace** marks the subsequent local broadcast policy: task callers fan out inline under scheduler protection; only multi-receiver ISR fanout is deferred to PostProc. Those changes and their additional assertions were not yet published to `main` at this review. The published baseline still defers multi-receiver broadcasts from both contexts. Shared delivery/timeout guarantees remain mapped below.
-
-Historical IDs are preserved. An ID without a matching current `UT_CASE` tag is a document reference, not an invented test registration. Removed synchronous-message APIs retain their IDs in the retired section; current channel requirements have new IDs.
-
 ## Sections
 
 - [Harness and Evidence](#harness-and-evidence)

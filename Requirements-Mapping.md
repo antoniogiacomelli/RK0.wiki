@@ -34,12 +34,12 @@ Historical IDs are preserved. An ID without a matching current `UT_CASE` tag is 
 - The active private runner is `tests/qemu/scripts/qemu/run_unit_tests.sh`. It invokes the repository's `Makefile` with the selected application. Its modules are `kversion`, `kmem`, `kmrm`, `ksema`, `kmutex`, `kscheduler`, `kmesgq`, `kchannel`, `ktaskevents`, `ksleepq`, and `ktimer`.
 - The legacy module argument `ksynchmesg` is migrated to `kchannel`. Unsupported arguments, including `kmesg`, are rejected. Neither the old `ut_ksynchmesg.c` map nor an absent `ut_kmesg.c` supplies active coverage.
 - Registered cases use `ut_framework.h`, `UT_CHECK`, and `UT_CASE`; composite requirement tags are split into their individual document rows. Inactive, unregistered, and unconditional-success placeholder bodies do not count as behavioral coverage.
-- Most private cases use synthetic task contexts. `utRunCases_` resets scheduler, fault, ISR-simulation, timeout, PendSV, and deferred-processing state between cases. Registration alone does not establish real-dispatch behavior.
+- Most private cases use synthetic task contexts. `utRunCases_` resets scheduler, fault, ISR-simulation, timeout, PendSV, and deferred-processing state between cases. Registration alone does not establish real-dispatch behaviour.
 - `kchannel` wraps `app/examples/16_channel_modes.c` and reports one aggregate `CHANNEL_MODES` trace group. The channel helper names below are scenario locations, not separate `UT_CASE` registrations.
 - `tests/qemu/apps/qemu_sched_preempt_unlock.c` is a separate real-dispatch scheduler conformance application, invoked through `run_scheduler_tests.sh`.
 - Public scenarios below complement the private harness and are collected by `make public-qemu-benches`. Builds select `ARCH=armv7m` or `ARCH=armv6m`. Merely appearing in this table does not claim both ports or all build modes were executed during this documentation review.
 - Private `tests/qemu` paths identify the reviewed local harness; they are not promised public GitHub files. `tests/Unity` is absent in this checkout, so historical host-test parity claims are unverified and are not counted here.
-- **Partial** means the cited assertions cover only part of the row. **Gap** means no retained active assertion was located for the stated behavior. Neither label alone establishes a kernel defect. **Retired** describes historical contracts that no longer represent the current API. **Workspace** scopes unpublished changes and their assertions.
+- **Partial** means the cited assertions cover only part of the row. **Gap** means no retained active assertion was located for the stated behaviour. Neither label alone establishes a kernel defect. **Retired** describes historical contracts that no longer represent the current API. **Workspace** scopes unpublished changes and their assertions.
 
 ## Public QEMU Scenarios
 
@@ -48,7 +48,7 @@ Links identify the published baseline. EXBC additionally has the explicitly mark
 | Code | Scenario source and principal evidence | Make target |
 | --- | --- | --- |
 | EXMB | [`app/examples/14_exchange_mailbox.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/14_exchange_mailbox.c): pointer identity, full/empty slot, overwrite, query, blocked senders, timeout cleanup, shared-pointer broadcast. | `run-exchange-mailbox-regression` |
-| EXBC | [`app/examples/23_exchange_broadcast.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/23_exchange_broadcast.c): committed cohorts, deferred wakeups, busy destroy, queue-full rollback; Workspace adds task/ISR split, full-queue task fanout, interrupt windows, lock nesting, WaitN, and final priority reevaluation. | `run-exchange-broadcast-regression`, `run-exchange-broadcast-release-regression` |
+| EXBC | [`app/examples/23_exchange_broadcast.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/23_exchange_broadcast.c): committed cohorts, deferred wake-ups, busy destroy, queue-full rollback; Workspace adds task/ISR split, full-queue task fanout, interrupt windows, lock nesting, WaitN, and final priority reevaluation. | `run-exchange-broadcast-regression`, `run-exchange-broadcast-release-regression` |
 | CHAN | [`app/examples/16_channel_modes.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/16_channel_modes.c): `SendCases_`, `CallCases_`, `ControlTask`, `kApplicationInit`; mode, ownership, bounded copies, timeouts, priority donation, and lifecycle. | `run-channel-modes-regression`, `run-channel-modes-release-regression` |
 | MESGEP | [`app/examples/17_mesg_endpoint.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/17_mesg_endpoint.c): external endpoint attachment, pointer/sender ownership, sender filtering, send-only restrictions, ISR allocation, task termination and slot reuse. | `run-mesg-endpoint-regression`, `run-mesg-endpoint-release-regression` |
 | WORDER | [`app/examples/15_wait_queue_order.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/15_wait_queue_order.c): `SemaCase_`, `SleepCases_`, `ResumeCases_`, `DynamicCases_`, condition-variable workers; FIFO/priority ordering, lost signals, invalid order, rollback and reuse. | `run-wait-queue-order-regression`, `run-wait-queue-order-release-regression` |
@@ -71,7 +71,7 @@ Source: `tests/qemu/apps/ut_kversion.c`.
 
 ### Trace Notes
 
-The QEMU harness marks these cases as `N/A`; stable document IDs are assigned here so version behavior can be referenced consistently.
+The QEMU harness marks these cases as `N/A`; stable document IDs are assigned here so version behaviour can be referenced consistently.
 
 ## Memory Partition
 
@@ -170,11 +170,11 @@ Sources: `tests/qemu/apps/ut_kscheduler.c`, `tests/qemu/apps/qemu_sched_preempt_
 | SCH_RQ_06 | `kSchLock` shall increment scheduler lock depth for a preemptible running task. | `test_kSchLock_increments_depth_for_preemptible_running_task` |
 | SCH_RQ_07 | `kSchLock` shall not change lock depth for a non-preemptible running task. | `test_kSchLock_is_noop_for_non_preemptible_running_task` |
 | SCH_RQ_08 | `kSchUnlock` shall release a pending context switch only when the outermost scheduler lock is released. | `test_kSchUnlock_releases_pending_context_switch_only_on_outermost_unlock` |
-| SCH_RQ_09 | `kSchUnlock` shall be a no-op when scheduler lock depth is already zero. | `test_kSchUnlock_is_noop_when_scheduler_is_not_locked` |
-| SCH_RQ_10 | `kSwtch` shall route a selected task with pending signals through the signal-handler task. | **Gap:** The registered case is an unconditional-success placeholder; it does not assert this behavior. |
-| SCH_RQ_11 | `kSwtch` shall run a selected signal-capable task normally when it has no pending signals. | **Gap:** The registered case is an unconditional-success placeholder; it does not assert this behavior. |
+| SCH_RQ_09 | `kSchUnlock` shall be a no-op when scheduler lock depth is already zero. | `test_kSchUnlock_is_noop_when_scheduler_is_not_locked` |a
+| SCH_RQ_10 | `kSwtch` shall route a selected task with pending signals through the signal-handler task. | **Gap:** The registered case is an unconditional-success placeholder; it does not assert this behaviour. |
+| SCH_RQ_11 | `kSwtch` shall run a selected signal-capable task normally when it has no pending signals. | **Gap:** The registered case is an unconditional-success placeholder; it does not assert this behaviour. |
 | SCH_RQ_12 | `kTaskTerminate` shall reject static tasks and preserve their handles. | **Gap:** No active static-task termination rejection case located. |
-| SCH_RQ_13 | `kCreateTask` shall map to the `kTaskInit` task-creation behavior. | **Gap:** The alias remains in `core/inc/kapi.h`; its former cases are not registered. |
+| SCH_RQ_13 | `kCreateTask` shall map to the `kTaskInit` task-creation behaviour. | **Gap:** The alias remains in `core/inc/kapi.h`; its former cases are not registered. |
 | SCH_RQ_14 | `kTaskSpawn` shall allocate a dynamic stack block and release it when the spawned task terminates. | [SREL](#public-qemu-scenarios): `ControlTask`, `WaitDynamic_`; dynamic stack allocation, termination, and restored free-block count. |
 | SCH_RQ_15 | `kTaskSpawn` shall report pool exhaustion when the dynamic stack partition has no free block. | **Gap:** No active dynamic-stack exhaustion case located. |
 | SCH_RQ_16 | `kPendCtxSwtch` shall switch immediately for a non-running task and preserve scheduler lock ownership/depth for the dispatched task. | **Gap:** No active case asserting this complete scheduler-lock contract located. |
@@ -348,12 +348,12 @@ Implementation: [`core/src/kdynobjs.c`](https://github.com/antoniogiacomelli/RK0
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| DYNOBJ_RQ_01 | `kObjPartitionsInit` shall initialize each enabled object's bounded partition; create shall fail with `RK_ERR_OBJ_NOT_INIT` before partition initialization and `RK_ERR_MEM_EMPTY` when capacity is exhausted. | **Gap:** [WORDER](#public-qemu-scenarios) and [EXBC](#public-qemu-scenarios) initialize partitions and create objects, but do not establish pre-init failure or full-pool exhaustion for every type. |
-| DYNOBJ_RQ_02 | Failed object initialization after block allocation shall clear the output handle and return the block to the partition. | **Partial:** [WORDER](#public-qemu-scenarios): `DynamicCases_` repeats invalid semaphore/sleep-queue creation, checks null handles, then successfully creates valid objects. Other object types remain unmapped. |
-| DYNOBJ_RQ_03 | Successful destroy shall release the fixed-pool block and clear the caller's handle; reuse shall reinitialize state and selected waiter policy. | **Partial:** [WORDER](#public-qemu-scenarios): `DynamicCases_` semaphore/sleep-queue recreate and policy/diagnostic reset; [EXBC](#public-qemu-scenarios) exchange handle clearing. Exchange block-reuse and other types lack equivalent assertions. |
+| DYNOBJ_RQ_01 | `kObjPartitionsInit` shall initialise each enabled object's bounded partition; create shall fail with `RK_ERR_OBJ_NOT_INIT` before partition initialisation and `RK_ERR_MEM_EMPTY` when capacity is exhausted. | **Gap:** [WORDER](#public-qemu-scenarios) and [EXBC](#public-qemu-scenarios) initialise partitions and create objects, but do not establish pre-init failure or full-pool exhaustion for every type. |
+| DYNOBJ_RQ_02 | Failed object initialisation after block allocation shall clear the output handle and return the block to the partition. | **Partial:** [WORDER](#public-qemu-scenarios): `DynamicCases_` repeats invalid semaphore/sleep-queue creation, checks null handles, then successfully creates valid objects. Other object types remain unmapped. |
+| DYNOBJ_RQ_03 | Successful destroy shall release the fixed-pool block and clear the caller's handle; reuse shall reinitialise state and selected waiter policy. | **Partial:** [WORDER](#public-qemu-scenarios): `DynamicCases_` semaphore/sleep-queue recreate and policy/diagnostic reset; [EXBC](#public-qemu-scenarios) exchange handle clearing. Exchange block-reuse and other types lack equivalent assertions. |
 | DYNOBJ_RQ_04 | `kExchangeCreate` shall support an empty or initial-pointer exchange, clear the output before allocation, and obey the configured exchange-pool bound. | **Partial:** [EXBC](#public-qemu-scenarios) creates an empty exchange. Initial pointer, exhaustion/output clearing, and zero-capacity configuration lack retained cases. |
 | DYNOBJ_RQ_05 | `kExchangeDestroy` shall reject a stored message, waiting sender/receiver, or committed recipient awaiting PostProc, preserving the handle on rejection. Destruction shall not free application payloads. | **Partial:** [EXBC](#public-qemu-scenarios): `ControlTask` pending-cohort rejection and handle preservation. Stored-message, ordinary-waiter and payload-ownership cases remain gaps. |
-| DYNOBJ_RQ_06 | Exchange destroy shall validate the matching partition block and initialized exchange identity; static/foreign addresses, interior pointers and uninitialized/invalid objects shall not release a pool block. | **Gap:** validation exists in `kdynobjs.c`; no retained active rejection matrix located. |
+| DYNOBJ_RQ_06 | Exchange destroy shall validate the matching partition block and initialised exchange identity; static/foreign addresses, interior pointers and uninitialized/invalid objects shall not release a pool block. | **Gap:** validation exists in `kdynobjs.c`; no retained active rejection matrix located. |
 | DYNOBJ_RQ_07 | Exchange create/destroy shall reject ISR use; a configured zero-capacity exchange pool shall require no backing storage and return the documented empty-pool error. | **Gap:** no retained ISR/allocation or zero-capacity configuration case located. |
 
 ## Finite Timeout Budget
@@ -390,11 +390,11 @@ Source: `tests/qemu/apps/ut_ktimer.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| ATMR_RQ_01 | `kTimerInit` shall validate timer inputs and reject double initialization. | `test_kTimerInit_validates_inputs_and_double_init` |
+| ATMR_RQ_01 | `kTimerInit` shall validate timer inputs and reject double initialisation. | `test_kTimerInit_validates_inputs_and_double_init` |
 | ATMR_RQ_02 | A one-shot timer shall run its callback exactly once. | `test_kTimer_oneshot_callback_runs_once` |
 | ATMR_RQ_03 | A reload timer shall run its callback repeatedly at the configured period. | `test_kTimer_reload_callback_runs_repeatedly` |
 | ATMR_RQ_04 | A phased timer shall delay its first callback by the configured phase. | `test_kTimer_phase_delays_first_callback` |
-| ATMR_RQ_05 | `kTimerCancel` shall remove an active timer, including a single armed head timer, and prevent canceled callbacks. | `test_kTimerCancel_active_timer_prevents_cancelled_callback`, `test_kTimerCancel_single_head_timer_succeeds` |
+| ATMR_RQ_05 | `kTimerCancel` shall remove an active timer, including a single armed head timer, and prevent cancelled callbacks. | `test_kTimerCancel_active_timer_prevents_cancelled_callback`, `test_kTimerCancel_single_head_timer_succeeds` |
 | ATMR_RQ_06 | `kTimerCancel` shall reject a null timer object. | `test_kTimerCancel_rejects_null_object` |
 
 ## Retired Synchronous Message Requirements

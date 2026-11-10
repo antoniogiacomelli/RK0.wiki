@@ -33,11 +33,11 @@ Historical IDs are preserved. An ID without a matching current `UT_CASE` tag is 
 
 - The active private runner is `tests/qemu/scripts/qemu/run_unit_tests.sh`. It invokes the repository's `Makefile` with the selected application. Its modules are `kversion`, `kmem`, `kmrm`, `ksema`, `kmutex`, `kscheduler`, `kmesgq`, `kchannel`, `ktaskevents`, `ksleepq`, and `ktimer`.
 - The legacy module argument `ksynchmesg` is migrated to `kchannel`. Unsupported arguments, including `kmesg`, are rejected. Neither the old `ut_ksynchmesg.c` map nor an absent `ut_kmesg.c` supplies active coverage.
-- Registered cases use `ut_framework.h`, `UT_CHECK`, and `UT_CASE`; composite requirement tags are split into their individual document rows. Inactive, unregistered, and unconditional-success placeholder bodies do not count as behavioral coverage.
+- Registered cases use `ut_framework.h`, `UT_CHECK`, and `UT_CASE`; composite requirement tags are split into their individual document rows. Inactive, unregistered, and unconditional-success placeholder bodies do not count as behavioural coverage.
 - Most private cases use synthetic task contexts. `utRunCases_` resets scheduler, fault, ISR-simulation, timeout, PendSV, and deferred-processing state between cases. Registration alone does not establish real-dispatch behaviour.
 - `kchannel` wraps `app/examples/16_channel_modes.c` and reports one aggregate `CHANNEL_MODES` trace group. The channel helper names below are scenario locations, not separate `UT_CASE` registrations.
 - `tests/qemu/apps/qemu_sched_preempt_unlock.c` is a separate real-dispatch scheduler conformance application, invoked through `run_scheduler_tests.sh`.
-- Public scenarios below complement the private harness and are collected by `make public-qemu-benches`. Builds select `ARCH=armv7m` or `ARCH=armv6m`. Merely appearing in this table does not claim both ports or all build modes were executed during this documentation review.
+- Public scenarios below complement the private harness and are collected by `make public-qemu-benches`. Builds select `ARCH=armv7m` or `ARCH=armv6m`. Merely appearing in this table does not claim both ports or that all build modes were executed during this documentation review.
 - Private `tests/qemu` paths identify the reviewed local harness; they are not promised public GitHub files. `tests/Unity` is absent in this checkout, so historical host-test parity claims are unverified and are not counted here.
 - **Partial** means the cited assertions cover only part of the row. **Gap** means no retained active assertion was located for the stated behaviour. Neither label alone establishes a kernel defect. **Retired** describes historical contracts that no longer represent the current API. **Workspace** scopes unpublished changes and their assertions.
 
@@ -52,10 +52,10 @@ Links identify the published baseline. EXBC additionally has the explicitly mark
 | CHAN | [`app/examples/16_channel_modes.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/16_channel_modes.c): `SendCases_`, `CallCases_`, `ControlTask`, `kApplicationInit`; mode, ownership, bounded copies, timeouts, priority donation, and lifecycle. | `run-channel-modes-regression`, `run-channel-modes-release-regression` |
 | MESGEP | [`app/examples/17_mesg_endpoint.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/17_mesg_endpoint.c): external endpoint attachment, pointer/sender ownership, sender filtering, send-only restrictions, ISR allocation, task termination and slot reuse. | `run-mesg-endpoint-regression`, `run-mesg-endpoint-release-regression` |
 | WORDER | [`app/examples/15_wait_queue_order.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/15_wait_queue_order.c): `SemaCase_`, `SleepCases_`, `ResumeCases_`, `DynamicCases_`, condition-variable workers; FIFO/priority ordering, lost signals, invalid order, rollback and reuse. | `run-wait-queue-order-regression`, `run-wait-queue-order-release-regression` |
-| ALLOC | [`app/examples/12_mesg_alloc_release.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/12_mesg_alloc_release.c): allocation output clearing, pool exhaustion, finite wait and pre-dispatch rejection in a release build. | `run-mesg-alloc-release-regression` |
+| ALLOC | [`app/examples/12_mesg_alloc_release.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/12_mesg_alloc_release.c): allocation output clearing, pool exhaustion, finite wait, and pre-dispatch rejection in a release build. | `run-mesg-alloc-release-regression` |
 | CPI | [`app/examples/11_gatekeeper_ceiling_pi.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/11_gatekeeper_ceiling_pi.c): message-pool priority ceiling interaction with mutex inheritance. | `run-gatekeeper-ceiling-pi-regression` |
 | ACEIL | [`app/examples/08_async_ceiling_wait.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/08_async_ceiling_wait.c): allocation/send ownership and ceiling waiters. | `run-async-ceiling-wait-regression` |
-| TBUD | [`app/examples/21_timeout_budget.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/21_timeout_budget.c): repeated wake/retry, delayed dispatch, deadline arithmetic and tick rollover for exchange post, queue, broadcast, message allocation and wait. | `run-timeout-budget-regression`, `run-timeout-budget-release-regression` |
+| TBUD | [`app/examples/21_timeout_budget.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/21_timeout_budget.c): repeated wake/retry, delayed dispatch, deadline arithmetic, and tick rollover for exchange post, queue, broadcast, message allocation, and wait. | `run-timeout-budget-regression`, `run-timeout-budget-release-regression` |
 | SREL | [`app/examples/22_sleep_release_policy.c`](https://github.com/antoniogiacomelli/RK0/blob/5c0b5dc989d85062ca56f746b70e708f330b3b0a/app/examples/22_sleep_release_policy.c): runtime-task rejection, relative/anchored alternatives, dynamic stack return, and static TCB reuse. | `run-sleep-release-policy-regression`, `run-sleep-release-policy-release-regression` |
 
 ## Kernel Version
@@ -81,13 +81,13 @@ Source: `tests/qemu/apps/ut_kmem.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| MEM_RQ_01 | `kMemPartitionInit` shall align partition blocks and initialize partition metadata for a valid pool. | `test_kMemPartitionInit_aligns_and_initialises_metadata` |
+| MEM_RQ_01 | `kMemPartitionInit` shall align partition blocks and initialise partition metadata for a valid pool. | `test_kMemPartitionInit_aligns_and_initialises_metadata` |
 | MEM_RQ_02 | `kMemPartitionInit` shall reject a null partition object and record the invalid-object fault. | `test_kMemPartitionInit_rejects_null_object_and_records_fault` |
-| MEM_RQ_03 | `kMemPartitionInit` shall reject double initialization of an already initialized partition. | `test_kMemPartitionInit_prevents_double_initialisation` |
+| MEM_RQ_03 | `kMemPartitionInit` shall reject double initialisation of an already initialised partition. | `test_kMemPartitionInit_prevents_double_initialisation` |
 | MEM_RQ_04 | `kMemPartitionAlloc` shall remove allocated blocks from the partition free list. | `test_kMemPartitionAlloc_and_free_manage_free_list_correctly` |
 | MEM_RQ_05 | `kMemPartitionFree` shall return freed blocks to the partition free list. | `test_kMemPartitionAlloc_and_free_manage_free_list_correctly` |
 | MEM_RQ_06 | `kMemPartitionFree` shall make the most recently freed block the next block reused by allocation. | `test_kMemPartitionFree_reuses_most_recently_freed_block_first` |
-| MEM_RQ_07 | `kMemPartitionAlloc` shall reject invalid or uninitialized partition objects without corrupting allocator state. | `test_kMemPartitionAlloc_detects_invalid_object` |
+| MEM_RQ_07 | `kMemPartitionAlloc` shall reject invalid or uninitialised partition objects without corrupting allocator state. | `test_kMemPartitionAlloc_detects_invalid_object` |
 | MEM_RQ_08 | `kMemPartitionFree` shall reject pointers outside the partition range and preserve allocator state. | `test_kMemPartitionFree_rejects_pointer_outside_partition_range` |
 | MEM_RQ_09 | `kMemPartitionFree` shall reject a double-free attempt for a block already on the free list. | **Gap:** No active registered double-free case located. |
 
@@ -99,13 +99,13 @@ Source: `tests/qemu/apps/ut_kmrm.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| MRM_RQ_01 | `kMRMInit` shall initialize the control block and reject double initialization. | `test_kMRMInit_initialises_control_block_and_prevents_double_init` |
+| MRM_RQ_01 | `kMRMInit` shall initialise the control block and reject double initialisation. | `test_kMRMInit_initialises_control_block_and_prevents_double_init` |
 | MRM_RQ_02 | Reserve, publish, get, and unget operations shall preserve the most recently published message. | `test_kMRMReserve_publish_get_unget_roundtrip_preserves_most_recent_message` |
 | MRM_RQ_03 | `kMRMReserve` shall reuse the current buffer when there are no active readers. | `test_kMRMReserve_reuses_current_buffer_when_no_active_readers` |
 | MRM_RQ_04 | `kMRMReserve` shall allocate a new buffer when the current buffer is still in use by readers. | `test_kMRMReserve_allocates_new_buffer_when_current_is_in_use` |
 | MRM_RQ_05 | `kMRMUnget` shall release stale buffers back to the backing memory pool. | `test_kMRMUnget_releases_stale_buffer_to_pool` |
-| MRM_RQ_06 | MRM APIs shall reject null, uninitialized, and invalid objects with the expected error paths. | `test_kMRM_api_rejects_null_uninitialised_and_invalid_objects` |
-| MRM_RQ_07 | `kMRMInit` shall roll back internal partition state when data-pool initialization fails. | **Gap:** No active registered rollback case located. |
+| MRM_RQ_06 | MRM APIs shall reject null, uninitialised, and invalid objects with the expected error paths. | `test_kMRM_api_rejects_null_uninitialised_and_invalid_objects` |
+| MRM_RQ_07 | `kMRMInit` shall roll back internal partition state when data-pool initialisation fails. | **Gap:** No active registered rollback case located. |
 | MRM_RQ_08 | `kMRMPublish` shall release an unused previous current buffer before installing a new current buffer. | **Gap:** No active registered unused-current-buffer replacement case located. |
 | MRM_RQ_09 | `kMRMPublish` shall reject free-list or foreign buffers. | **Gap:** No active registered foreign/free-buffer publish case located. |
 | MRM_RQ_10 | Historical requirement: `kMRMUnget` shall reject a double unget of the same get token. | **Retired wording:** the current API uses a buffer pointer and reader count, not individual get tokens. See `MRM_RQ_11`; per-reader duplicate detection is not established. |
@@ -119,7 +119,7 @@ Source: `tests/qemu/apps/ut_ksema.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| SEMA_RQ_01 | `kSemaphoreInit` shall initialize semaphore fields for valid binary and counting semaphore inputs. | `test_kSemaphoreInit_sets_expected_fields` |
+| SEMA_RQ_01 | `kSemaphoreInit` shall initialise semaphore fields for valid binary and counting semaphore inputs. | `test_kSemaphoreInit_sets_expected_fields` |
 | SEMA_RQ_02 | `kSemaphoreInit` shall validate object, type, initial count, and maximum count inputs and set the matching fault IDs. | `test_kSemaphoreInit_validates_inputs_and_sets_faults` |
 | SEMA_RQ_03 | `kSemaphorePend` shall consume an available count without blocking. | `test_kSemaphorePend_consumes_available_count` |
 | SEMA_RQ_04 | `kSemaphorePend` with `RK_NO_WAIT` shall return immediately when no count is available. | `test_kSemaphorePend_respects_no_wait_and_isr_rules` |
@@ -132,8 +132,8 @@ Source: `tests/qemu/apps/ut_ksema.c`.
 | SEMA_RQ_14 | `kSemaphorePend` shall reject invalid timeout values before blocking. | `test_kSemaphorePend_rejects_invalid_timeout` |
 | SEMA_RQ_15 | `kSemaphoreQuery` shall report available count when no tasks wait and a negative waiter magnitude when tasks are blocked. | `test_kSemaphoreQuery_reports_waiters_or_count`, `test_kSemaphoreQuery_reports_negative_waiter_count_magnitude` |
 | SEMA_RQ_16 | `kSemaphorePost` shall reject invalid semaphore objects. | `test_kSemaphorePost_rejects_invalid_objects` |
-| SEMA_RQ_17 | Initialization shall accept `RK_WAIT_PRIORITY` and `RK_WAIT_FIFO`, reject invalid order, and preserve the configured waiter selection order when priorities change. | [WORDER](#public-qemu-scenarios): `ControlTask`, `SemaCase_`, `ExpectOrder_`; binary and counting variants. |
-| SEMA_RQ_18 | Dynamically created semaphores shall retain their selected wait policy and return their pool block after destroy; failed initialization shall not leak blocks. | [WORDER](#public-qemu-scenarios): `DynamicCases_`. |
+| SEMA_RQ_17 | Initialisation shall accept `RK_WAIT_PRIORITY` and `RK_WAIT_FIFO`, reject invalid order, and preserve the configured waiter selection order when priorities change. | [WORDER](#public-qemu-scenarios): `ControlTask`, `SemaCase_`, `ExpectOrder_`; binary and counting variants. |
+| SEMA_RQ_18 | Dynamically created semaphores shall retain their selected wait policy and return their pool block after destroy; failed initialisation shall not leak blocks. | [WORDER](#public-qemu-scenarios): `DynamicCases_`. |
 
 ## Mutex
 
@@ -143,7 +143,7 @@ Source: `tests/qemu/apps/ut_kmutex.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| MUTX_RQ_01 | `kMutexInit` shall accept supported protocol flags, initialize mutex fields, and reject invalid protocol combinations. | `test_kMutexInit_accepts_valid_protocol_and_initialises_fields`, `test_kMutexInit_rejects_invalid_protocol_flags` |
+| MUTX_RQ_01 | `kMutexInit` shall accept supported protocol flags, initialise mutex fields, and reject invalid protocol combinations. | `test_kMutexInit_accepts_valid_protocol_and_initialises_fields`, `test_kMutexInit_rejects_invalid_protocol_flags` |
 | MUTX_RQ_02 | `kMutexLock` with `RK_NO_WAIT` shall report the mutex locked when another task owns it. | `test_kMutexLock_nowait_reports_mutex_locked` |
 | MUTX_RQ_03 | `kMutexLock` shall reject recursive locking by the current owner. | `test_kMutexLock_rejects_recursive_lock` |
 | MUTX_RQ_04 | `kMutexUnlock` shall reject unlock requests when the mutex is not locked. | `test_kMutexUnlock_rejects_unlock_when_mutex_not_locked` |
@@ -170,7 +170,7 @@ Sources: `tests/qemu/apps/ut_kscheduler.c`, `tests/qemu/apps/qemu_sched_preempt_
 | SCH_RQ_06 | `kSchLock` shall increment scheduler lock depth for a preemptible running task. | `test_kSchLock_increments_depth_for_preemptible_running_task` |
 | SCH_RQ_07 | `kSchLock` shall not change lock depth for a non-preemptible running task. | `test_kSchLock_is_noop_for_non_preemptible_running_task` |
 | SCH_RQ_08 | `kSchUnlock` shall release a pending context switch only when the outermost scheduler lock is released. | `test_kSchUnlock_releases_pending_context_switch_only_on_outermost_unlock` |
-| SCH_RQ_09 | `kSchUnlock` shall be a no-op when scheduler lock depth is already zero. | `test_kSchUnlock_is_noop_when_scheduler_is_not_locked` |a
+| SCH_RQ_09 | `kSchUnlock` shall be a no-op when scheduler lock depth is already zero. | `test_kSchUnlock_is_noop_when_scheduler_is_not_locked` |
 | SCH_RQ_10 | `kSwtch` shall route a selected task with pending signals through the signal-handler task. | **Gap:** The registered case is an unconditional-success placeholder; it does not assert this behaviour. |
 | SCH_RQ_11 | `kSwtch` shall run a selected signal-capable task normally when it has no pending signals. | **Gap:** The registered case is an unconditional-success placeholder; it does not assert this behaviour. |
 | SCH_RQ_12 | `kTaskTerminate` shall reject static tasks and preserve their handles. | **Gap:** No active static-task termination rejection case located. |
@@ -180,7 +180,7 @@ Sources: `tests/qemu/apps/ut_kscheduler.c`, `tests/qemu/apps/qemu_sched_preempt_
 | SCH_RQ_16 | `kPendCtxSwtch` shall switch immediately for a non-running task and preserve scheduler lock ownership/depth for the dispatched task. | **Gap:** No active case asserting this complete scheduler-lock contract located. |
 | SCH_RQ_17 | A task that blocks itself while holding `kSchLock` shall dispatch another ready task, preserve its owned scheduler-lock depth while blocked, and restore that depth when it resumes. | **Gap:** No active case asserting this complete block/resume lock-depth contract located. |
 | SCH_RQ_18 | When scheduler unlock readies multiple higher-priority tasks, dispatch shall select the highest-priority task before lower-priority ready tasks. | `qemu_sched_preempt_unlock.c` |
-| SCH_RQ_19 | `kTaskSpawn` shall reject an uninitialized dynamic stack partition. | **Gap:** No active uninitialized dynamic-stack partition case located. |
+| SCH_RQ_19 | `kTaskSpawn` shall reject an uninitialised dynamic stack partition. | **Gap:** No active uninitialised dynamic-stack partition case located. |
 
 ## Exchange Mailbox
 
@@ -190,7 +190,7 @@ The legacy per-task exchange cases in `ut_kexchange.c` are excluded from the act
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| EXCHG_MB_RQ_01 | `kExchangeInit` shall initialize an empty exchange for `NULL`, or store a non-null initial pointer. | **Partial:** [EXMB](#public-qemu-scenarios) initialization and `ControlTask` assert the empty state; initial non-null storage lacks a retained assertion. |
+| EXCHG_MB_RQ_01 | `kExchangeInit` shall initialise an empty exchange for `NULL`, or store a non-null initial pointer. | **Partial:** [EXMB](#public-qemu-scenarios) initialisation and `ControlTask` assert the empty state; initial non-null storage lacks a retained assertion. |
 | EXCHG_MB_RQ_02 | Post and pend shall transfer the original pointer without copying the pointed-to payload; successful pend empties the slot. | [EXMB](#public-qemu-scenarios): `ControlTask` pointer-identity and slot-query checks. |
 | EXCHG_MB_RQ_03 | No-wait pend on empty shall return `RK_ERR_BUFFER_EMPTY`; no-wait post on full shall return `RK_ERR_BUFFER_FULL`; failed/expired pend shall leave its output pointer null. | **Partial:** [EXMB](#public-qemu-scenarios): `ControlTask` empty accept and receiver timeout checks. A no-wait post to an already full slot lacks a retained assertion. |
 | EXCHG_MB_RQ_04 | `kExchangePeek` shall read without consuming; overwrite shall replace the stored pointer. | [EXMB](#public-qemu-scenarios): `ControlTask` peek/query and overwrite round trips. |
@@ -199,7 +199,7 @@ The legacy per-task exchange cases in `ut_kexchange.c` are excluded from the act
 | EXCHG_MB_RQ_07 | `kExchangeQuery` shall report slot content and sender/receiver counts, support individual non-null outputs, and include committed recipients still awaiting deferred wakeup in receiver count. | [EXMB](#public-qemu-scenarios): `ControlTask`, `WaitForSenders_`; [EXBC](#public-qemu-scenarios): `ControlTask` pending-cohort query. |
 | EXCHG_MB_RQ_08 | Broadcast shall commit one shared pointer to the receivers selected at broadcast time, return their count, and exclude receivers that start waiting later. | [EXMB](#public-qemu-scenarios): `ControlTask` shared-pointer/count checks; [EXBC](#public-qemu-scenarios): late-receiver exclusion. |
 | EXCHG_MB_RQ_09 | With no waiting receivers, broadcast shall store its pointer in an empty slot with receiver count zero, or report full for an occupied slot. | **Partial:** [EXBC](#public-qemu-scenarios): later broadcast stores with count zero; occupied-slot broadcast rejection lacks a retained assertion. |
-| EXCHG_MB_RQ_10 | Subsequent post, overwrite, slot receive, or broadcast shall not replace an already committed cohort's delivered pointer or re-enroll that cohort. | [EXBC](#public-qemu-scenarios): `ControlTask` intervening slot traffic and distinct payload completions. |
+| EXCHG_MB_RQ_10 | Subsequent post, overwrite, slot receive, or broadcast shall not replace an already committed cohort's delivered pointer or re-enrol that cohort. | [EXBC](#public-qemu-scenarios): `ControlTask` intervening slot traffic and distinct payload completions. |
 | EXCHG_MB_RQ_11 | Enabled dynamic exchanges shall use `RK_EXCHANGE_HANDLE`, `kExchangeCreate`, and `kExchangeDestroy` with the fixed-size object-pool rules below. | **Partial:** [EXBC](#public-qemu-scenarios) creates/destroys a pool-backed exchange and checks busy rejection; exhaustion, invalid-handle, and configuration edges remain gaps. |
 
 ## Message Queue
@@ -215,15 +215,15 @@ Source: `tests/qemu/apps/ut_kmesgq.c`.
 | MSGQ_RQ_03 | Message queues shall preserve FIFO order across queued messages. | `test_kMesgQueueSendRecv_is_by_copy_and_preserves_fifo_order` |
 | MSGQ_RQ_04 | Receive with `RK_NO_WAIT` on an empty queue shall return empty without blocking. | `test_kMesgQueue_no_wait_returns_empty_and_full_without_blocking` |
 | MSGQ_RQ_05 | Send with `RK_NO_WAIT` on a full queue shall return full without blocking. | `test_kMesgQueue_no_wait_returns_empty_and_full_without_blocking` |
-| MSGQ_RQ_06 | Any task shall be able to receive from an initialized message queue object. | `test_kMesgQueue_any_task_can_receive` |
+| MSGQ_RQ_06 | Any task shall be able to receive from an initialised message queue object. | `test_kMesgQueue_any_task_can_receive` |
 | MSGQ_RQ_07 | The configured notify callback shall run on successful send. | `test_kMesgQueue_notify_callback_runs_on_successful_send` |
 | MSGQ_RQ_08 | `kMesgQueueReset` shall clear queued messages and wake a waiting task. | `test_kMesgQueueReset_clears_queue_and_wakes_waiter` |
 | MSGQ_RQ_09 | `kMesgQueueReset` from ISR context shall defer processing when waiters exist. | `test_kMesgQueueReset_in_isr_defers_when_waiters_exist` |
-| MSGQ_RQ_10 | Single-slot message queue initialization shall configure an empty single-slot queue. | `test_kMesgQueueSingleSlotInit_configures_queue_and_empty_state` |
+| MSGQ_RQ_10 | Single-slot message queue initialisation shall configure an empty single-slot queue. | `test_kMesgQueueSingleSlotInit_configures_queue_and_empty_state` |
 | MSGQ_RQ_11 | Single-slot send/receive shall preserve copy semantics and empty the slot after receive. | `test_kMesgQueueSingleSlotSendRecv_roundtrip_is_by_copy` |
 | MSGQ_RQ_12 | `kMesgQueuePeek` shall read a single-slot message without consuming it. | `test_kMesgQueueSingleSlotPeek_is_non_destructive` |
 | MSGQ_RQ_13 | Single-slot overwrite post shall replace the currently queued message. | `test_kMesgQueueSingleSlotPostOvw_overwrites_existing_message` |
-| MSGQ_RQ_14 | Any task shall be able to receive from an initialized single-slot message queue object. | `test_kMesgQueueSingleSlot_any_task_can_receive` |
+| MSGQ_RQ_14 | Any task shall be able to receive from an initialised single-slot message queue object. | `test_kMesgQueueSingleSlot_any_task_can_receive` |
 | MSGQ_RQ_15 | Single-slot reset shall empty the queue. | `test_kMesgQueueSingleSlotReset_empties_queue` |
 | MSGQ_RQ_16 | Empty receive shall leave waiting senders queued until receiver-side progress creates space. | **Gap:** No active case asserting preservation of waiting senders on an empty receive located. |
 | MSGQ_RQ_17 | Receive shall wake waiting senders by priority when space becomes available. | **Gap:** No active registered sender-priority handoff case located. |
@@ -237,11 +237,11 @@ Source: `tests/qemu/apps/ut_kmesgq.c`.
 
 Implementation: `core/src/kexchg.c`, `core/src/kmesgq.c`, `core/src/ksystasks.c`, `core/inc/ksystasks.h`. Exchange and single-slot message-queue broadcasts share PostProc scheduling principles, while exchange delivery passes pointers and message-queue delivery copies values. These rows do not change the differing receiver-registration and slot semantics of the two APIs.
 
-At the published baseline, multi-receiver fanout from either task or ISR uses PostProc. `BCAST_RQ_04` through `BCAST_RQ_09` describe the subsequent **Workspace** policy and its new assertions; they must not be read as already published behavior.
+At the published baseline, multi-receiver fanout from either task or ISR uses PostProc. `BCAST_RQ_04` through `BCAST_RQ_09` describe the subsequent **Workspace** policy and its new assertions; they must not be read as already published behaviour.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| BCAST_RQ_01 | Successful deferred broadcast shall commit each selected receiver's delivery and cancel its timeout before exposing the deferred wake job to execution; delayed PostProc shall not turn that committed delivery into timeout. | [EXBC](#public-qemu-scenarios): `ControlTask` explicitly checks exchange output pointers, canceled timeouts, blocked state, delayed PostProc, and final payload. Queue deadline outcomes additionally exercised by [TBUD](#public-qemu-scenarios); equivalent direct queue commit-state assertions remain a gap. |
+| BCAST_RQ_01 | Successful deferred broadcast shall commit each selected receiver's delivery and cancel its timeout before exposing the deferred wake job to execution; delayed PostProc shall not turn that committed delivery into a timeout. | [EXBC](#public-qemu-scenarios): `ControlTask` explicitly checks exchange output pointers, cancelled timeouts, blocked state, delayed PostProc, and final payload. Queue deadline outcomes are additionally exercised by [TBUD](#public-qemu-scenarios); equivalent direct queue commit-state assertions remain a gap. |
 | BCAST_RQ_02 | Failure to reserve required deferred-processing capacity shall return `RK_ERR_NOWAIT`, report zero recipients, and preserve uncommitted receiver pointers, queue membership, and timeout registrations. | **Partial:** [EXBC](#public-qemu-scenarios): `ControlTask` exchange ISR queue-full rollback and successful retry; the complete message-queue rollback matrix remains a gap. |
 | BCAST_RQ_03 | A dynamically allocated exchange shall remain non-destroyable while its committed recipients await PostProc; successful completion shall permit destruction and clear the handle. | [EXBC](#public-qemu-scenarios): `ControlTask` busy-destroy handle preservation and final successful destroy. |
 | BCAST_RQ_04 | **Workspace:** task-context exchange and single-slot queue fanout shall run inline under scheduler protection; only ISR fanout with multiple recipients shall enqueue a PostProc wake job. | [EXBC](#public-qemu-scenarios): `TaskBroadcastFullQueue_`, `ProbeInterrupts_`, `ControlTask`; modes distinguish task caller from PostProc owner. |
@@ -249,7 +249,7 @@ At the published baseline, multi-receiver fanout from either task or ISR uses Po
 | BCAST_RQ_06 | **Workspace:** the scheduler-protected task caller or non-preemptible PostProc worker shall permit interrupts between atomic receiver transitions; fanout shall not mask all interrupts for its entire duration. | [EXBC](#public-qemu-scenarios): `ProbeInterrupts_`, `kPostProcTestBroadcastStep`; PRIMASK checks and an actual SysTick interrupt between receiver transitions. Initial delivery/list commits still use critical sections. |
 | BCAST_RQ_07 | **Workspace:** readying higher-priority work from an interrupt between transitions shall not dispatch it in the middle of the protected fanout; the final reschedule decision shall use current ready queues and priorities. | [EXBC](#public-qemu-scenarios): `ProbeInterrupts_`, `ProbeFinalPriority_`, `kPostProcTestBroadcastStep` for exchange and queue. |
 | BCAST_RQ_08 | **Workspace:** single-slot `kMesgQueueBroadcastWaitN` shall use the same task/ISR wake policy once its receiver threshold is met. | [EXBC](#public-qemu-scenarios): `ProbeInterrupts_` WaitN task and ISR modes. |
-| BCAST_RQ_09 | **Workspace:** task-inline exchange fanout shall use its own committed cohort and shall not drain an earlier ISR cohort awaiting PostProc; pending cohorts shall preserve commit order. | **Partial:** [EXBC](#public-qemu-scenarios) asserts committed cohort order survives reprioritization and later slot traffic does not re-enroll it. No dedicated retained scenario interleaves a new inline task cohort with an older deferred ISR cohort. |
+| BCAST_RQ_09 | **Workspace:** task-inline exchange fanout shall use its own committed cohort and shall not drain an earlier ISR cohort awaiting PostProc; pending cohorts shall preserve commit order. | **Partial:** [EXBC](#public-qemu-scenarios) asserts committed cohort order survives reprioritisation and later slot traffic does not re-enrol it. No dedicated retained scenario interleaves a new inline task cohort with an older deferred ISR cohort. |
 
 ## Synchronous Channel
 
@@ -259,13 +259,13 @@ An `RK_CHANNEL` binds one server task. Callers do not need a channel binding or 
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| CHAN_RQ_01 | Initialization shall validate the server handle and mode, reject double initialization, and limit a server to one bound channel. Failed binding shall leave no partial registration. | [CHAN](#public-qemu-scenarios): `kApplicationInit`, `ControlTask`. |
+| CHAN_RQ_01 | initialisation shall validate the server handle and mode, reject double initialisation, and limit a server to one bound channel. Failed binding shall leave no partial registration. | [CHAN](#public-qemu-scenarios): `kApplicationInit`, `ControlTask`. |
 | CHAN_RQ_02 | Only the bound server shall receive, accept, or reply; ordinary unbound tasks shall be permitted to send or call. API use shall match the configured mode. | [CHAN](#public-qemu-scenarios): `SendCases_`, `CallCases_`, `ControlTask`. |
 | CHAN_RQ_03 | In send mode, the channel shall rendezvous without buffering a no-wait send when no receiver waits, and an empty no-wait receive shall report empty. | [CHAN](#public-qemu-scenarios): `SendCases_` no-wait sender/receiver results. |
 | CHAN_RQ_04 | Send-before-receive and receive-before-send shall copy only the agreed byte count, preserve destination guards, and release the sender after transfer. Insufficient destination capacity shall preserve the pending transaction. | [CHAN](#public-qemu-scenarios): `SendCases_` queued/direct transfers, size rejection, byte counts, guard words. |
 | CHAN_RQ_05 | A second sender/caller or destroy request shall be rejected while a transaction is queued, accepted, or awaiting abandonment cleanup. | [CHAN](#public-qemu-scenarios): `SendCases_`, `CallCases_`; queued/active/abandoned busy checks. |
 | CHAN_RQ_06 | Invocation shall copy a request to the server, return a transaction capability, copy a bounded reply to the caller, record reply length, and allow an empty reply. | [CHAN](#public-qemu-scenarios): `CallCases_`; accepts, size rejection, reply payload/length and zero-byte reply. |
-| CHAN_RQ_07 | Reply shall reject a stale or mismatched transaction capability, including after channel destruction and reinitialization. | [CHAN](#public-qemu-scenarios): `CallCases_` stale call ID and rebind checks. |
+| CHAN_RQ_07 | Reply shall reject a stale or mismatched transaction capability, including after channel destruction and reinitialisation. | [CHAN](#public-qemu-scenarios): `CallCases_` stale call ID and rebind checks. |
 | CHAN_RQ_08 | Queued send/call or receive/accept timeout shall remove the corresponding wait state and stale data references. | [CHAN](#public-qemu-scenarios): `SendCases_` send/receive cleanup, `CallCases_` queued call cleanup and accept expiry. |
 | CHAN_RQ_09 | An accepted call that times out shall remain abandoned until server reply cleanup; cleanup shall release transaction ownership without writing a stale reply into caller storage. | [CHAN](#public-qemu-scenarios): `CallCases_` abandoned state, busy rejection and unchanged reply sentinels. |
 | CHAN_RQ_10 | A queued/active caller's effective priority shall contribute to the server and be reevaluated when the caller changes priority; completion/timeout shall remove the contribution. | [CHAN](#public-qemu-scenarios): `SendCases_` queued donation/restore, `CallCases_` reprioritization and completion/expiry checks. |
@@ -280,9 +280,9 @@ An application-owned `RK_MESG_ENDPOINT` is attached externally to a task in `RK_
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| ASYNCH_MESG_RQ_01 | Message pool initialization, allocation, payload access, sender metadata access, exhaustion, and free shall preserve pool ownership. | [MESGEP](#public-qemu-scenarios): `ControlTask`, `DynamicTask`; [ALLOC](#public-qemu-scenarios) exhaustion/output checks; [ACEIL](#public-qemu-scenarios) payload and ownership round trips. |
+| ASYNCH_MESG_RQ_01 | Message pool initialisation, allocation, payload access, sender metadata access, exhaustion, and free shall preserve pool ownership. | [MESGEP](#public-qemu-scenarios): `ControlTask`, `DynamicTask`; [ALLOC](#public-qemu-scenarios) exhaustion/output checks; [ACEIL](#public-qemu-scenarios) payload and ownership round trips. |
 | ASYNCH_MESG_RQ_02 | `kMesgEndpointInit` shall attach an application-owned endpoint to a valid task, validate mode/duplicate attachment, and enforce channel-server compatibility. | [MESGEP](#public-qemu-scenarios): `ControlTask`; [CHAN](#public-qemu-scenarios): `kApplicationInit`, `ControlTask`. Replaces the old blanket synchronous/asynchronous exclusivity wording. |
-| ASYNCH_MESG_RQ_03 | `kMesgSend` shall transfer the message pointer without copying payload and record sender handle and sender ID. | [MESGEP](#public-qemu-scenarios): `ControlTask` pointer, owner, sender-handle and sender-ID checks. |
+| ASYNCH_MESG_RQ_03 | `kMesgSend` shall transfer the message pointer without copying the payload and record the sender handle and sender ID. | [MESGEP](#public-qemu-scenarios): `ControlTask` pointer, owner, sender-handle and sender-ID checks. |
 | ASYNCH_MESG_RQ_04 | `kMesgWait(RK_ANY_TASK, ...)` shall dequeue a queued message and allow the receiver to return it to the pool. | [MESGEP](#public-qemu-scenarios): `ControlTask` queued send, any-sender receive and free. |
 | ASYNCH_MESG_RQ_05 | Sender-filtered wait shall select a matching sender while preserving nonmatching queued messages. | [MESGEP](#public-qemu-scenarios): `ControlTask` nonmatching no-wait filter preserves queue; later dynamic-sender filter receives the matching message. |
 | ASYNCH_MESG_RQ_06 | `kMesgSend` shall deliver directly to an already waiting matching endpoint without adding the message to its queue. | **Partial:** [TBUD](#public-qemu-scenarios) exercises successful blocked message waits; an explicit direct-delivery assertion that queue size remains zero was not located. |
@@ -318,8 +318,8 @@ Source: `tests/qemu/apps/ut_ksleepq.c`.
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| SLPQ_RQ_01 | `kSleepQueueInit` shall initialize sleep queue fields for a valid queue object. | `test_kSleepQueueInit_sets_expected_fields` |
-| SLPQ_RQ_02 | `kSleepQueueSleep` with `RK_NO_WAIT` shall return without enqueueing the current task. | `test_kSleepQueueSleep_nowait_is_noop_and_does_not_enqueue` |
+| SLPQ_RQ_01 | `kSleepQueueInit` shall initialise sleep queue fields for a valid queue object. | `test_kSleepQueueInit_sets_expected_fields` |
+| SLPQ_RQ_02 | `kSleepQueueSleep` with `RK_NO_WAIT` shall return without enqueuing the current task. | `test_kSleepQueueSleep_nowait_is_noop_and_does_not_enqueue` |
 | SLPQ_RQ_03 | `kSleepQueueSleep` shall validate timeout values and ISR usage rules. | `test_kSleepQueueSleep_validates_timeout_and_isr_rules` |
 | SLPQ_RQ_04 | For `RK_WAIT_PRIORITY`, `kSleepQueueSignal` shall wake the highest-priority waiter. | `test_kSleepQueueSignal_wakes_highest_priority_waiter` |
 | SLPQ_RQ_05 | `kSleepQueueWake` shall wake up to the requested number of waiters and report remaining waiters. | `test_kSleepQueueWake_wakes_up_to_n_and_reports_remaining` |
@@ -327,7 +327,7 @@ Source: `tests/qemu/apps/ut_ksleepq.c`.
 | SLPQ_RQ_07 | `kSleepQueueWake` from ISR context shall defer wake processing and require a null unreleased-pointer output. | `test_kSleepQueueWake_from_isr_defers_and_requires_null_unreleased_ptr` |
 | SLPQ_RQ_08 | `kSleepQueueUnready` and `kSleepQueueReady` shall move READY tasks between blocked-on-queue and ready states. | `test_kSleepQueueUnready_and_ready_move_task_between_states` |
 | SLPQ_RQ_09 | `kSleepQueueQuery` shall report the number of waiting tasks. | `test_kSleepQueueQuery_reports_waiting_count` |
-| SLPQ_RQ_10 | FIFO sleep queues shall preserve arrival order through waiter reprioritization; priority queues shall reorder by effective priority. Invalid wait-order values shall be rejected. | [WORDER](#public-qemu-scenarios): `ControlTask`, `SleepCases_`, `ExpectOrder_`. |
+| SLPQ_RQ_10 | FIFO sleep queues shall preserve arrival order through waiter reprioritisation; priority queues shall reorder by effective priority. Invalid wait-order values shall be rejected. | [WORDER](#public-qemu-scenarios): `ControlTask`, `SleepCases_`, `ExpectOrder_`. |
 | SLPQ_RQ_11 | Sleep-queue lost-signal diagnostics shall count unconsumed signals/wakes without buffering a future wakeup; creation/reuse shall reset the diagnostic count. | [WORDER](#public-qemu-scenarios): `SleepCases_`, `DynamicCases_`. |
 
 ## Condition Variable
@@ -336,7 +336,7 @@ Implementation: `core/src/ksleepq.c`, `core/inc/kapi.h`. Condition variables are
 
 | ID | Requirement | Covered by |
 | --- | --- | --- |
-| CV_RQ_01 | Two-argument `kCondVarInit(cv, mutex)` shall initialize a priority-ordered wait queue and a priority-inheritance mutex without a priority ceiling. | **Partial:** [WORDER](#public-qemu-scenarios): `ControlTask` uses the two-argument API and workers successfully coordinate. The default condition-queue order and exact mutex protocol/ceiling fields lack direct retained assertions. |
+| CV_RQ_01 | Two-argument `kCondVarInit(cv, mutex)` shall initialise a priority-ordered wait queue and a priority-inheritance mutex without a priority ceiling. | **Partial:** [WORDER](#public-qemu-scenarios): `ControlTask` uses the two-argument API and workers successfully coordinate. The default condition-queue order and exact mutex protocol/ceiling fields lack direct retained assertions. |
 | CV_RQ_02 | Wait shall release the caller-owned mutex and enter the wait queue with task preemption suppressed across the transition; successful wake shall reacquire the mutex before returning. | **Partial:** [WORDER](#public-qemu-scenarios): `WorkerTask` condition-variable branch locks, waits, and successfully unlocks the reacquired mutex; no dedicated lost-wakeup race assertion was located. |
 | CV_RQ_03 | `RK_NO_WAIT` and finite values above `RK_MAX_PERIOD` shall be rejected before releasing the mutex. | **Gap:** implementation reviewed in `kCondVarWait`; no retained active rejection/lock-preservation case located. |
 | CV_RQ_04 | Finite condition-variable expiry shall reacquire the mutex and then invoke `K_PANIC` as a contract violation. It is not a recoverable timed-wait result. | **Gap:** explicit implementation in `kCondVarWait`; no retained panic-path test located. |
@@ -404,7 +404,7 @@ The following IDs retain their historical contract text for traceability. The ta
 | ID | Historical requirement | Current disposition |
 | --- | --- | --- |
 | SYNCH_MESG_RQ_01 | `kSynchMesgInit` shall configure a task-backed endpoint and its maximum message size. | **Retired API.** See the Synchronous Channel requirements for the current contract. |
-| SYNCH_MESG_RQ_02 | `kSynchMesgInit` shall validate null or uninitialized tasks, invalid message sizes, and double initialization. | **Retired API.** See the Synchronous Channel requirements for the current contract. |
+| SYNCH_MESG_RQ_02 | `kSynchMesgInit` shall validate null or uninitialized tasks, invalid message sizes, and double initialisation. | **Retired API.** See the Synchronous Channel requirements for the current contract. |
 | SYNCH_MESG_RQ_03 | `kSyncRecv` shall require a configured endpoint and return buffer-empty for empty no-wait receive. | **Retired API.** See the Synchronous Channel requirements for the current contract. |
 | SYNCH_MESG_RQ_04 | `kSynchSendWait` with no waiting receiver and `RK_NO_WAIT` shall not buffer the message. | **Retired API.** See the Synchronous Channel requirements for the current contract. |
 | SYNCH_MESG_RQ_05 | `kSynchSendWait` shall copy directly into a receiver that is already waiting. | **Retired API.** See the Synchronous Channel requirements for the current contract. |

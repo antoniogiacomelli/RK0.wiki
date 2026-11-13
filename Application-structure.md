@@ -15,11 +15,6 @@ Knowing that we want to use the Application Logger Facility:
 
 #define CONF_LOGGER 1 /* Turn logger on/off */
 
-#if (RK_CONF_MESG_QUEUE == OFF)
-#error "Need RK_CONF_MESG_QUEUE enabled for logger facility"
-#endif
-#endif
-
 #if (CONF_LOGGER == 1)
 #define LOGLEN 64    /* Max length of a single log message */
 #define LOGPOOLSIZ 16 /* Number of log buffers  */
@@ -30,8 +25,6 @@ Regarding kernel services, we need:
 
 - Sleep Queues
 - Mutexes
-- Message Queues (used by the logger facility)
-- (Memory Partitions for Dynamic allocation is always ON)
 
 ```C
 //@file core/inc/kconfig.h
@@ -39,7 +32,6 @@ Regarding kernel services, we need:
 
 #define RK_CONF_MUTEX                            (ON)
 
-#define RK_CONF_MESG_QUEUE                       (ON)
 ```
 ## Application code
 

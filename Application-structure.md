@@ -1,8 +1,9 @@
 This page describes the general structure of an application using RK0.
 
-## Application example: Barrier (as a Monitor)
+## Application example: publisher-subscriber
 
-Suppose three tasks are cooperating - each one executes part of a job. A round means that every task has finished its cycle - and we need to ensure no tasks runs more than once per round. This is called mutual coincidence - as opposed to mutual exclusion in concurrent programming. A barrier is a mechanism to implement mutual coincidence.
+Three tasks are interested in two sensor classes. An application timer will fire as an interrupt, updating the sensor values by incrementing them.
+Tasks are woken by event flags and read from the mailboxes they're interested on.
 
 
 ## Configuring the kernel
@@ -23,223 +24,225 @@ Knowing that we want to use the Application Logger Facility:
 
 Regarding kernel services, we need:
 
-- Sleep Queues
-- Mutexes
+- Application Timer
 
+in `kconfig.h`
 ```C
-//@file core/inc/kconfig.h
-#define RK_CONF_SLEEP_QUEUE                      (ON)
-
-#define RK_CONF_MUTEX                            (ON)
-
+#define RK_CONF_CALLOUT_TIMER (ON)
 ```
+
 ## Application code
 
 Depending on how you structure your application, this can vary a little. Here, the  `main()` function is already within the application.c file. If not, and both compilation units need to be exposed to the same dependencies, you might want to append them in `application.h`. 
 
-> The application.c in this repository contains a Barrier example using time-outs to demonstrate time guarantees. Furthermore, shared-state and message-passing versions are implemented to illustrate the duality.
 
-```C
-//@file application.c
+```c
+#include <kapi.h>
+#include <logger.h>
 
-#include <kapi.h> /* Kernel API */
-#include <logger.h> 
-#include <bsp.h> /* platform bsp */
-int main(void)
+#define N_CONSUMERS 3U
+#define STACK_WORDS 256U
+#define CONSUMER_PRIORITY 2U
+#define SENSOR_PERIOD_MS 100UL
+#define SENSOR_BIT(CLASS) ((RK_TASK_EVENT)1UL << (UINT)(CLASS))
+
+#if (RK_CONF_N_USRTASKS_MAX < N_CONSUMERS + 1) //+1 BECAUSE LOGGER TASK
+#error "The sensor application requires at least three user-task slots"
+#endif
+#if (RK_CONF_CALLOUT_TIMER != ON)
+#error "The sensor application requires application timer support"
+#endif
+
+/* Keep the sensor IDs used by the application; ID 2 is unused. */
+typedef enum sensorClass
 {
-    /* keep interrupts disabled */
-    kDisableIRQ();
- 
-    /* this might setup the lower layer, configure PLLs, etc. depends 
-    on the platform.  */
-
-    BSP_Init();
-    
-    /* < any other middleware initialisation might be placed here > */
-    initOtherSutff();
-
- 
-     /* Configure and initialise armv6/7M core interrupts needed. 
-        This a RK0 function that works for its target plaftorms,
-        with or without CMSIS-Core HAL */
-    
-     kCoreInit();
-
-     /* initialise internal kernel 
-data structures and start the scheduler. 
-Interrupts will be enabled on due time.  */
-    
-     kInit();
-    
-   /* we shall never return from kInit unless
-      things go wrong */
-    while(1)
-    {  
-        /* it gets here only if fault is not caught before */
-        kErrHandler(RK_FAULT_APP_CRASH);
-           
-    }
-
-    return (-1); /* keep it tight, int func must have a return */
- 
-}
-
-/*** Synchronisation Barrier  ***/
+    HUMIDITY = 0,
+    PRESSURE = 1,
+    CO2 = 3,
+    AIRFLOW = 4,
+    TEMPERATURE = 5,
+    ALL_CLASSES = 6
+} SensorClass_t;
 
 typedef struct
 {
-    RK_MUTEX            lock; /* this lock keeps a single active task in the monitor */
-    RK_SLEEP_QUEUE      cond; /* queue tasks sleep for required==count */
-    UINT count;        /* number of tasks in the barrier */
-    UINT required;     /* number of required tasks */
-    UINT round;        /* increased every time all tasks synch     */
-} Barrier_t;
+    ULONG value;
+    ULONG sequence;
+    RK_TICK tick;
+} SensorSample;
 
-VOID BarrierInit(Barrier_t *const barPtr, UINT requiredTasks)
+RK_DECLARE_TASK(consumer1Handle, ConsumerTask, consumer1Stack, STACK_WORDS)
+RK_DECLARE_TASK(consumer2Handle, ConsumerTask, consumer2Stack, STACK_WORDS)
+RK_DECLARE_TASK(consumer3Handle, ConsumerTask, consumer3Stack, STACK_WORDS)
+
+typedef struct
 {
-    kMutexInit(&barPtr->lock, RK_INHERIT);
-    kSleepQueueInit(&barPtr->cond);
-    barPtr->count = 0;
-    barPtr->round = 0;
-    barPtr->required = requiredTasks;
+    RK_TASK_HANDLE *handlePtr;
+    RK_STACK *stackPtr;
+    CHAR *name;
+    RK_TASK_EVENT interests;
+} ConsumerConfig;
+
+static ConsumerConfig const consumers[N_CONSUMERS] =
+{
+    {&consumer1Handle, consumer1Stack, "HumTemp",
+     SENSOR_BIT(HUMIDITY) | SENSOR_BIT(TEMPERATURE)},
+    {&consumer2Handle, consumer2Stack, "PresTmp",
+     SENSOR_BIT(PRESSURE) | SENSOR_BIT(TEMPERATURE)},
+    {&consumer3Handle, consumer3Stack, "CO2Air",
+     SENSOR_BIT(CO2) | SENSOR_BIT(AIRFLOW)}
+};
+static UINT consumerIds[N_CONSUMERS] = {0U, 1U, 2U};
+
+static SensorClass_t const sensorOrder[] =
+{
+    HUMIDITY, PRESSURE, CO2, AIRFLOW, TEMPERATURE
+};
+#define N_SENSOR_CLASSES (sizeof(sensorOrder) / sizeof(sensorOrder[0]))
+
+static CHAR const *const sensorNames[ALL_CLASSES] =
+{
+    [HUMIDITY] = "humidity_pct",
+    [PRESSURE] = "pressure_hpa",
+    [CO2] = "co2_ppm",
+    [AIRFLOW] = "airflow_cmps",
+    [TEMPERATURE] = "temperature_c"
+};
+static ULONG const sensorBase[ALL_CLASSES] =
+{
+    [HUMIDITY] = 40UL,
+    [PRESSURE] = 1000UL,
+    [CO2] = 400UL,
+    [AIRFLOW] = 100UL,
+    [TEMPERATURE] = 20UL
+};
+
+/* One latest sample per class. Events retain change bits, not sample history.
+ * Publication and snapshots protect the whole value/sequence/tick tuple.
+ */
+static SensorSample mailbox[ALL_CLASSES];
+static RK_TIMER sensorTimer;
+
+static VOID AppRequire_(RK_ERR const err)
+{
+    if (err != RK_ERR_SUCCESS)
+    {
+        kErrHandler(RK_FAULT_APP_CRASH);
+        RK_ABORT
+    }
 }
 
-VOID BarrierWait(Barrier_t *const barPtr)
+static VOID PublishSensor_(SensorClass_t const sensor, ULONG const value)
 {
-    UINT myRound = 0;
-    kMutexLock(&barPtr->lock, RK_WAIT_FOREVER);
+    RK_TASK_EVENT const changed = SENSOR_BIT(sensor);
+    RK_CR_AREA
+    RK_CR_ENTER
+    mailbox[sensor].value = value;
+    mailbox[sensor].sequence++;
+    mailbox[sensor].tick = kTickGet();
+    RK_CR_EXIT
 
-    /* save round number */
-    myRound = barPtr->round;
-    /* increase count on this round */
-    barPtr->count++;
-    logPost("[BARRIER: %u/%u]: %s ENTERED ",  barPtr->count, barPtr->required, RK_RUNNING_NAME);
+    /* Notify only subscribers, with interrupts enabled between event calls.
+     * kEventSet() retains its bit even if a consumer is not waiting yet.
+     */
+    for (UINT i = 0U; i < N_CONSUMERS; i++)
+        if ((consumers[i].interests & changed) != 0UL)
+            AppRequire_(kEventSet(*consumers[i].handlePtr, changed));
+}
 
-    if (barPtr->count == barPtr->required)
+static SensorSample SnapshotSensor_(SensorClass_t const sensor)
+{
+    SensorSample sample;
+    RK_CR_AREA
+    RK_CR_ENTER
+    sample = mailbox[sensor];
+    RK_CR_EXIT
+    return (sample);
+}
+
+/* Application timers call this in non-preemptible PostProc task context,
+ * not in an ISR. Simulate one sensor update per expiry without blocking or
+ * printing here. A real sensor ISR could publish through PublishSensor_().
+ */
+static VOID SensorTimerCallout_(VOID *args)
+{
+    RK_UNUSEARGS
+    static UINT nextSensor;
+    static ULONG reading;
+    SensorClass_t const sensor = sensorOrder[nextSensor];
+
+    PublishSensor_(sensor, sensorBase[sensor] + (reading % 20UL));
+    reading++;
+    nextSensor = (nextSensor + 1U) % N_SENSOR_CLASSES;
+}
+
+VOID ConsumerTask(VOID *args)
+{
+    UINT const id = *(UINT const *)args;
+    RK_TASK_EVENT const interests = consumers[id].interests;
+
+    while (1)
     {
-         logPost("[BARRIER: %u/%u]: %s WAKING ALL TASKS",  barPtr->count, barPtr->required, RK_RUNNING_NAME);
+        RK_TASK_EVENT changed = 0UL;
+        AppRequire_(kEventGet(interests, RK_EVENT_ANY, &changed, RK_WAIT_FOREVER));
+        changed &= interests;
 
-
-        /* reset counter, inc round, broadcast to sleeping tasks */
-        barPtr->round++;
-        barPtr->count = 0;
-        kCondVarBroadcast(&barPtr->cond);
-    }
-    else
-    {
-         logPost("[BARRIER: %u/%u]: %s BLOCKED ",  barPtr->count, barPtr->required, RK_RUNNING_NAME);
-        /* a proper wake signal might happen after inc round */
-        while ((UINT)(barPtr->round - myRound) == 0U)
+        for (UINT i = 0U; i < N_SENSOR_CLASSES; i++)
         {
-            /* helper: task sleeps and unlock the mutex (so another task can enter) 
-               atomically */
-            kCondVarWait(&barPtr->cond, &barPtr->lock, RK_WAIT_FOREVER);
+            SensorClass_t const sensor = sensorOrder[i];
+            if ((changed & SENSOR_BIT(sensor)) != 0UL)
+            {
+                SensorSample const sample = SnapshotSensor_(sensor);
+                logPost("consumer=%u sensor=%s value=%lu seq=%lu tick=%lu\r\n",
+                       id + 1U, sensorNames[sensor], sample.value,
+                       sample.sequence, sample.tick);
+            }
         }
+        /* Repeated updates can coalesce while processing. The next wait
+         * consumes pending bits and snapshots the latest values again.
+         */
     }
-
-    kMutexUnlock(&barPtr->lock);
-
 }
 
-/* Declare objects needed for each task: 
-its Handle name, its entry function, stack buffer name 
-and stack size */
-
-#define STACKSIZE 256 /* 1024 Bytes for each stack */
-
-RK_DECLARE_TASK(task1Handle, Task1, stack1, STACKSIZE)
-RK_DECLARE_TASK(task2Handle, Task2, stack2, STACKSIZE)
-RK_DECLARE_TASK(task3Handle, Task3, stack3, STACKSIZE)
-
-#define LOG_PRIORITY 4 /* the logger task priority */ 
-
-/* declare the monitor */
-Barrier_t syncBarrier; 
-#define REQUIRED_TASKS 3
-
-
-/*** Initialise Application ***/
-/* This function is mandatory  */
 VOID kApplicationInit(VOID)
 {
-
-    RK_ERR err = kCreateTask(&task1Handle, Task1, RK_NO_ARGS, "Task1", stack1, STACKSIZE, 1, RK_PREEMPT);
-    K_ASSERT(err==RK_ERR_SUCCESS);
-
-    err = kCreateTask(&task2Handle, Task2, RK_NO_ARGS, "Task2", stack2, STACKSIZE, 2, RK_PREEMPT);
-    K_ASSERT(err==RK_ERR_SUCCESS);
-
-    err = kCreateTask(&task3Handle, Task3, RK_NO_ARGS, "Task3", stack3, STACKSIZE, 3, RK_PREEMPT);
-    K_ASSERT(err==RK_ERR_SUCCESS);
- 
-    BarrierInit(&syncBarrier, REQUIRED_TASKS); /* initialise barrier (sleep queues and mutexes) */
-   
-    logInit(LOG_PRIORITY); /* initialise application logger */
-
+    /* Equal-priority consumers do not preempt each other's printf calls.
+     * The timer may preempt them, but it performs no console output.
+     */
+    for (UINT i = 0U; i < N_CONSUMERS; i++)
+        AppRequire_(kTaskInit(consumers[i].handlePtr, ConsumerTask,
+                              &consumerIds[i], consumers[i].name,
+                              consumers[i].stackPtr, STACK_WORDS,
+                              CONSUMER_PRIORITY, RK_PREEMPT));
+    /*initialise timer callout */
+    AppRequire_(kTimerInit(&sensorTimer, 0UL, RK_MS_TO_TICKS(SENSOR_PERIOD_MS),
+                           SensorTimerCallout_, RK_NO_ARGS, RK_TIMER_RELOAD));
+    logInit(CONSUMER_PRIORITY+1); /*initialise logger at priority CONSUMER_PRIORITY+1 */
 }
 
-/* Tasks definition */
-VOID Task1(VOID* args)
+int main(void)
 {
-    RK_UNUSEARGS
-    while (1)
-    {
-        logPost("Task 1 dispatched. Working...");
-        kBusyDelay(100); /* simulate work */
-        BarrierWait(&syncBarrier);
-        logPost("Task 1 left the barrier!");
-        kSleep(1); 
-    }
-}
-
-VOID Task2(VOID* args)
-{
-    RK_UNUSEARGS
-    while (1)
-    {
-        logPost("Task 2 dispatched. Working...");
-        kBusyDelay(200); /* simulate work */
-        BarrierWait(&syncBarrier);
-        logPost("Task 2 left the barrier!");
-        kSleep(1);  
-    }
-}
-
-VOID Task3(VOID* args)
-{
-    RK_UNUSEARGS
-    while (1)
-    {
-        logPost("Task 3 dispatched. Working...");
-        kBusyDelay(300); /* simulate work */
-        BarrierWait(&syncBarrier);
-        logPost("Task 3 left the barrier!");
-        kSleep(1);
-    }
+    kCoreInit();
+    kInit();
+    AppRequire_(RK_ERR_ERROR);
+    return (0);
 }
 ```
-## Output
 
-```bash
-       0 ms :: Task 1 dispatched. Working... 
-    1000 ms :: [BARRIER: 1/3]: Task1 ENTERED  
-    1000 ms :: [BARRIER: 1/3]: Task1 BLOCKED  
-    1000 ms :: Task 2 dispatched. Working... 
-    3000 ms :: [BARRIER: 2/3]: Task2 ENTERED  
-    3000 ms :: [BARRIER: 2/3]: Task2 BLOCKED  
-    3000 ms :: Task 3 dispatched. Working... 
-    6000 ms :: [BARRIER: 3/3]: Task3 ENTERED  
-    6000 ms :: [BARRIER: 3/3]: Task3 WAKING ALL TASKS 
-    6000 ms :: Task 3 left the barrier! 
-    6000 ms :: Task 1 left the barrier! 
-    6000 ms :: Task 2 left the barrier! 
-    6010 ms :: Task 1 dispatched. Working... 
-    7010 ms :: [BARRIER: 1/3]: Task1 ENTERED  
-    7010 ms :: [BARRIER: 1/3]: Task1 BLOCKED  
-    7010 ms :: Task 2 dispatched. Working... 
-    9010 ms :: [BARRIER: 2/3]: Task2 ENTERED  
-    9010 ms :: [BARRIER: 2/3]: Task2 BLOCKED  
-    9010 ms :: Task 3 dispatched. Working... 
-   12010 ms :: [BARRIER: 3/3]: Task3 ENTERED  
-   12010 ms :: [BARRIER: 3/3]: Task3 WAKING ALL TASKS 
+Output
+
+```shell
+
+  114000 ms :: consumer=2 sensor=temperature_c value=39 seq=228 tick=11400
+ 
+  114100 ms :: consumer=1 sensor=humidity_pct value=40 seq=229 tick=11410
+ 
+  114200 ms :: consumer=2 sensor=pressure_hpa value=1001 seq=229 tick=11420
+ 
+  114300 ms :: consumer=3 sensor=co2_ppm value=402 seq=229 tick=11430
+ 
+  114400 ms :: consumer=3 sensor=airflow_cmps value=103 seq=229 tick=11440
+ 
+  114500 ms :: consumer=1 sensor=temperature_c value=24 seq=229 tick=11450
+
 ```

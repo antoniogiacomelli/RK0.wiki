@@ -1,0 +1,1 @@
+[Read it](https://github.com/antoniogiacomelli/RK0/blob/main/docs/architecture.md)

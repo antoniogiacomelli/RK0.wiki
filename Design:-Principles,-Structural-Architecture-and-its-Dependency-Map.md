@@ -82,13 +82,10 @@ The design question is which recurring coordination contracts justify kernel sup
 The individual mechanisms have established precedents. RK0’s organising principle is to treat them consistently as related parts of execution progress. Selecting a service specifies a relationship the kernel understands, including when it exists, how it affects urgency, and how it ends. That is the architectural meaning of interaction-driven design.
 
 
-
-
-# Architecture and Dependency Map
-
-[architecture.md](https://github.com/antoniogiacomelli/RK0/blob/main/docs/architecture.md)
-
-
-
 ***
+
+### Architecture and Dependency Map: [architecture.md](https://github.com/antoniogiacomelli/RK0/blob/main/docs/architecture.md)
+
+
+
 

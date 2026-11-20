@@ -93,7 +93,7 @@ The individual mechanisms have established precedents. RK0’s organising princi
 ***
 
 
-
+[⚠️ YOU CAN SKIP THIS WITH NO REGRETS]
 > The problem addressed here is not new in form: where it should be generalised, how it should be represented, and what the frontier is when data flow and control agree on a direction and return meaningful, useful, and repeatable computations? 
 It has been asked countless times and has received several satisfactory answers: Hansen, Hoare, Dijkstra, Liskov, Parnas, Corbatò—some failed miserably, like that bad document written by some people who didn't like to write documents, and called mum to whine a bit— or 64-bit interpreted code, asking again -- why did I have to take those courses on discrete mathematics and end up writing documents? Life is not fair, mum. -- Ohhh, sweetie, how many story points are left? Mum can reduce the scope -- pretending mum knows it. But who cares?
 

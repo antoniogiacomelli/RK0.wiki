@@ -30,7 +30,7 @@ Given updates, some information found here can be contradictory. In such cases:
 
 This manual explains how to use RK0 services and what an application observes.
 It is deliberately shorter and more operational than the RK0 DocBook.
-Yet, reading the Docbook is the best way to not use the information provided here on a correct way but for incorrect reasons.
+Yet, this is not a _RECIPE_. Read it with critical thinking.
 
 For each service, the manual asks:
 

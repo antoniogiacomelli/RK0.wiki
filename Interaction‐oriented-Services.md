@@ -81,3 +81,6 @@ The design question is which recurring coordination contracts justify kernel sup
 The individual mechanisms have established precedents. RK0’s organising principle is to treat them consistently as related parts of execution progress. Selecting a service specifies a relationship the kernel understands, including when it exists, how it affects urgency, and how it ends. That is the architectural meaning of interaction-driven design.
 
 
+## It's worth stating the obvious here...
+
+The obvious thing isn't always stated, and in this case it is often obscured. The benchmark culture treats throughput numbers as if they said something about real-time quality. They don't. A kernel can be fast on average and still have unbounded worst-case behaviour, and a kernel can be slow on average and perfectly analysable. The RK0's insistence on boundedness over averages is "obvious", but corrects a prevailing practice that has drifted away from it.

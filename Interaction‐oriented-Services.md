@@ -84,4 +84,4 @@ The individual mechanisms have established precedents. RK0’s organising princi
 ## It's worth stating the obvious here...
 
 The obvious thing isn't always stated, and in this case it is often obscured. The benchmark culture treats throughput numbers as if they said something about real-time quality. They don't. A kernel can be fast on average and still have unbounded worst-case behaviour, and a kernel can be slow on average and perfectly analysable. Point in case: _no real-time kernel provides the time response you need unless your program knows what it needs. The kernel's role is to provide analysable, bounded mechanisms. 
-Yes, in some domains things just happen to work with no burden on analysability. That's another whole story (spoiler: in these cases, the system eventually gets too prone to change, so you get poltergeist time system).
+Yes, in some domains things just happen to work with no burden on analysability. That's another whole story (spoiler: if the system keeps evolving on top of the same fragile real-time backbone, eventually even these systems start to (not) work in mysterious ways). 

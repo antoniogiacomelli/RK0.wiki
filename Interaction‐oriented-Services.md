@@ -83,6 +83,6 @@ The individual mechanisms have established precedents. RK0’s organising princi
 
 ## It's worth stating the obvious here...
 
-The obvious thing isn't always stated, and in this case it is often obscured:  _no real-time kernel will guarantee timeliness unless your top layer knows what it is doing. The kernel's role is to provide analysable, bounded mechanisms to make that easier.
+The obvious thing isn't always stated, and in this case it is often obscured by throughput ranges:  _no real-time kernel will guarantee timeliness unless your top layer knows what it is doing. The kernel's role is to provide analysable, bounded mechanisms to make that easier._ Fast is not undesirable, but the 'average' metric tells you virtually nothing alone. A slow path that keeps the same behaviour across workloads might be just fine; an average fast path whose responsiveness drifts too much or, worse, has no upper bound, you can't analyse. 
 
 Yes, in some domains things just happen to work with no burden on analysability. That's another whole story (spoiler: if the system keeps evolving on top of the same fragile real-time backbone, eventually even these systems start to (not) work in mysterious ways). 

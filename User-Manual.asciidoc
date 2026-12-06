@@ -778,7 +778,7 @@ VOID kApplicationInit(VOID)
     RK_ERR err = kSemaphoreInit(&samplesReady,
                                 0U, /* initially no sample */
                                 8U, /* retain up to 8 */
-                                RK_WAIT_PRIORITY);
+                                RK_WAIT_PRIORITY); /* waiting queue discipline */
     K_ASSERT(err == RK_ERR_SUCCESS);
 }
 ----

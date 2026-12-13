@@ -75,8 +75,7 @@ Here’s RK0 running on QEMU, showing UART output via GDB semihosting (QEMU 9.2.
 ![UART output shown in GDB TUI mode](https://rkernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos2-1.png)
 
 Debugging from VSCodium:
-
-![GDB session in VSCodium using Cortex-Debug](https://rkernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
+![VSCodium+QEMU on macOS 15.2](https://rkernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
 
 
 ## 🍎 macOS: VSCode+QEMU+GDB

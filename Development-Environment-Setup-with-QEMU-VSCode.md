@@ -68,16 +68,6 @@ arm-none-eabi-gdb build/rk0_demo.elf -ex "target remote localhost:1234"
 # for a Debian-based OS, use `gdb-multiarch`
 ```
 
-## Screenshots
-
-Here’s RK0 running on QEMU, showing UART output via GDB semihosting (QEMU 9.2.0 / macOS 15.2):
-
-![UART output shown in GDB TUI mode](https://rkernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos2-1.png)
-
-Debugging from VSCodium:
-![VSCodium+QEMU on macOS 15.2](https://rkernel0org.wordpress.com/wp-content/uploads/2025/06/qemumacos.png)
-
-
 ## 🍎 macOS: VSCode+QEMU+GDB
 ---
 

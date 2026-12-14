@@ -972,7 +972,11 @@ or derive priority inheritance from that convention.
 
 === Condition-variable helpers
 
-A Condition Variable is a Sleep Queue paired with a PI-enabled Mutex.
+A Condition Variable is a Sleep Queue plus a Mutex and a logical predicate.
+The logical predicate is evaluated with the mutex locked. If it is false, 
+the task unlocks the mutex and sleeps waiting to be signalled. This unlock-sleep 
+**must be atomic**, otherwise it fails. You might compose it or use the available
+helper. Note this helper uses a specific semantics (Mesa) that may not the be the best for your case; inspect the code,
 `+kCondVarInit(conditionPtr, mutexPtr)+` initialises both: the queue uses
 `+RK_WAIT_PRIORITY+`, and the Mutex uses `+RK_PRIO_INHERITANCE+` without a
 ceiling. Initialise the pair once; there is no waiter-order argument.

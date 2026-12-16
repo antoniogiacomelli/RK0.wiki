@@ -16,11 +16,6 @@ Note that on a real board, you will basically switch the Makefile. Look at the S
 - `lm3s6965evb` (TI Stellaris LM3S Cortex M3)
 - `microbit` (BBC micro:bit Cortex-M0)
 
-
-> ⚠️ The BBC micro:bit Cortex-M0 QEMU machine has not been
->     extensively tested.
-> For QEMU-only experimenting, recommend using Cortex-M3.
-
 ## File Structure
 
 ```text

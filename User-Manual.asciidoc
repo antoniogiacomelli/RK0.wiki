@@ -8,23 +8,40 @@
 :source-highlighter: highlightjs
 :idprefix:
 :stem: latexmath
+:imagesdir: figures
+:revnumber: 0.95.0
+:revdate: 2026-12-21
 
 ---
-**Kernel Version: V0.92.0**
+**Kernel Version: V0.95.0**
 
-Updated: 2026-11-13.
+Updated: 2026-12-21.
 
-Given updates, some information found here can be contradictory. In such cases:
+This edition incorporates the public Mailbox, byte FIFO, monitor-based pipe,
+invocation handoff, deferred timeout processing and unified object queries.
+The public multi-slot Message Queue API was removed in V0.94.0.
 
-. Sleep Queues/Condition Queues: sleep queues might be referred as condition queues. The important thing here is that they are not condition variables. They are simple waiting queues that do not record any signal token.
-. Mutex Semaphores are Binary Semaphores being used for mutual exclusion, unless stated otherwise. They are not Mutex Locks with ownership property.
-. Priority Ceilings: Mutex IPCP, Asynchronous Direct Message pool ceilings, and Broadcast Message cohort ceilings are separate mechanisms. Mutexes use `+RK_PRIO_CEILING+`; pass `+RK_NO_CEILING+` for another Mutex protocol. Message pools use `+RK_MESG_PRIO_CEILING_NONE+`, and broadcasts use `+RK_BROADCAST_MESG_PRIO_CEILING_NONE+`, to disable their respective ceilings.
-. There is no difference between Task ID/TID/PID.
-. Any type followed by `+_HANDLE+` is an address. Dynamic creation/destruction should use these types.
-. A zero System Core Clock selects the supported board default, or the emulated target default through the QEMU Makefile. Use the effective clock when calculating the tick.
+Source reference: https://github.com/antoniogiacomelli/RK0/blob/main/core/inc/kapi.h[public API],
+https://github.com/antoniogiacomelli/RK0/blob/main/CHANGELOG.md[changelog],
+and https://antoniogiacomelli.github.io/RK0/[RK0 DocBook].
+The included mechanism drawings originate from the V0.94.0 DocBook figure
+set; their original edition and section labels are retained. The text describes
+V0.95.0 and takes precedence for any changed API.
+
+Terminology:
+
+* Sleep Queues (also called Condition Queues) retain waiters, not signal tokens.
+  They are not condition variables by themselves.
+* Binary Semaphores used for exclusion are not ownership-tracking Mutex Locks.
+* Mutex, message-pool, barrier and broadcast ceilings are distinct sources of
+  effective priority. A Mailbox with an owner uses sender inheritance, not a
+  pool or cohort ceiling.
+* Task ID, TID and PID refer to the task identifier in RK0. A typed handle is
+  an address; preserve it for the object's lifetime.
+* A zero System Core Clock selects a supported platform default. The tick is
+  calculated from the effective clock.
 
 ---
-
 
 == About this manual
 
@@ -40,29 +57,49 @@ For each service, the manual asks:
 * When should it be selected instead of a nearby alternative?
 * Which priority dependency appears when a task waits?
 
-=== RK0 is not a toy and its design ethos is purposefully distinct
+=== Design ethos: coordination relationships are services
 
-RK0 hasn't 'happened'. RK0 was truly architected and constructed. Evidences are documented.
-As a real-time executive that provides a library for real-time multitasking.
-It is expected that the application is compiled with the RK0 source code, composing a single process. Associating a portion of the running
-stack to a single execution unit, along its context, is what creates the _Task_ abstraction. Conceptually, a _Task is a thread_.
+RK0 is a real-time executive for single-address-space embedded applications.
+The kernel and application are compiled into one program. A task is a thread:
+its stack and execution context establish an independently schedulable unit.
 
-Along with the task abstraction and the priority preemptive scheduler, a considerable number of services are provided, most optional.
-The way RK0 services are selected and provided  is where RK0 drifts from the way most small kernels are designed: it treats concurrency
-relationships as a commonality that in some cases deserves to be a service; and not left for the application to compose it.
+The purpose of the services is to express recurring interactions between
+tasks, not merely to supply general containers and synchronisation primitives.
+The kernel implements the completion point, waiting state, committed grant,
+ownership and (where the dependency identifies a task) priority protocol of
+each interaction. The scheduler alone selects the next task to execute.
 
-- Design characteristics:
+The following distinction is fundamental:
 
-* Real-time execution model: urgency follows the dependency created by the interaction between tasks.
-* Careful semantics distinction between signals, consumable tokens, messages and time relationships. Every operation is bounded.
-* IPC protocols designed around concurrency relationships, as the distinction mentioned above does not allow everything to be treated as a 'generic event'.
-* Synchronous and Asynchronous communication with different contracts, or definition of success.
-* Priority protocols integrated with mechanisms including fully transitive priority for mutex locks, ceiling priority on message-passing and priority donation on procedure calls (request/reply).
-* A Docbook that provides the rationale for every design choice and the trade-offs.
-* Services optimised for the worst-case rather than the average case.
-* Modularity: services are cohesive. Composable: each service does one thing and does it well (response time in mind).
-* Intuitive API, no hidden side-effects.
+* *Coordination*: who may wait, what makes a wait successful, when the
+  operation commits, which task is responsible for progress, and which urgency
+  contribution follows that dependency.
+* *Storage*: how many bytes or records are retained, how they are laid out,
+  ordered, allocated and reclaimed.
 
+RK0 provides a public one-slot Mailbox because the exchange of one complete
+message is a recurring coordination contract. A multi-item public queue
+introduces a separate policy for backlog, capacity and message storage. An
+application can compose that policy from a Mailbox and bounded lists without
+requiring every Mailbox user to pay for it. Likewise, a FIFO holds raw bytes;
+a pipe is a monitor over that storage with a separately defined waiting policy.
+
+These are not interchangeable with a task-addressed ownership transfer,
+rendezvous, invocation, broadcast, or latest-state publication. Selecting a
+service means selecting its observable operational contract, rather than
+choosing a convenient data structure.
+
+* Fixed-priority preemptive scheduling; constant-time choose-next, with FIFO
+  order at equal priority.
+* Priority dependencies are calculated centrally; active donations and
+  ceilings compose and withdraw independently.
+* Clear distinctions between pure signals, consumable tokens, messages and
+  temporal relationships.
+* Bounded allocation and explicit storage; avoid unnecessary generalisation.
+  A bounded data structure does not independently guarantee a bound on
+  blocking or response time.
+* Optional cohesive services and application-controlled composition where
+  there is no unique coordination contract.
 
 User tasks run in privileged mode but on a different stack pointer then the system task. This is a deliberate design choice aiming
 for determinism. This also means _RK0_ suits closed systems, where the application is tested and deployed as a single program.
@@ -70,7 +107,7 @@ The RK01 kernel has a different approach using memory domains and privilege leve
 
 Priority 0 is the highest user priority. A smaller number means a more urgent
 task.
-Importantly, the System Task _PostProc_ can be considered as having priority '- 1 '; it is always placed on the _head_ of the queue with priority 0 when made _READY_. Note that its common status is _WAITING_.
+Importantly, the System Task _PostProc_ has priority 0 and takes precedence over ordinary priority-0 tasks when readied at the head of that queue. Note that its common status is _WAITING_.
 
 
 [cols=",",options="header",]
@@ -89,15 +126,18 @@ Return Values are successful (0), unsuccessful but valid (positive), or invalid 
 |===
 |Value class |Meaning |Examples
 |`+0+` |Operation completed |`+RK_ERR_SUCCESS+`
-|positive |Valid operation; requested condition was not met |timeout, queue full, no waiter
+|positive |Valid operation; requested condition was not met |timeout, Mailbox full, no waiter
 |negative |Invalid object, parameter, state, or execution context |null object, wrong owner, ISR misuse
 |===
 
 Do not treat every non-zero result as a kernel fault. A non-blocking receive
-from an empty queue is a normal observation. Invalid ownership or execution
+from an empty Mailbox is a normal observation. Invalid ownership or execution
 context is not.
 
 == Architecture
+
+.Service commits and scheduler dispatch are distinct
+image::01-kernel-architecture.svg["Service commits and scheduler dispatch are distinct",width=100%,align=center]
 
 See https://github.com/antoniogiacomelli/RK0/blob/main/docs/architecture.md[architecture.md] in the repo. (Right-click + open in a new tab)
 
@@ -117,7 +157,7 @@ Optional services comprise both shared-memory and message-passing mechanisms. On
 
 == Run RK0
 
-Use `make help` to see the options. RK0 0.92.0 has built-in support for:
+Use `make help` to see the options. RK0 V0.95.0 has built-in support for:
 
 - ARMv6M
 QEMU microbit Cortex-M0
@@ -126,9 +166,41 @@ ST-Nucleo F030R8 Cortex-M0
 - ARMv7M
 QEMU Texas Stellaris Cortex-M3
 ST-Nucleo F103RB Cortex-M3
-ST-Nucelo F401RE Cortex-M4F
+ST-Nucleo F401RE Cortex-M4F
 
-FPU is supported by compiling with `-D__FPU_PRESENT=1`
+FPU is supported by compiling with `-D__FPU_PRESENT=1`.
+
+Build for QEMU (Cortex-M0 or Cortex-M3):
+
+[source,shell]
+----
+make PLATFORM=qemu ARCH=armv6m all
+make PLATFORM=qemu ARCH=armv7m all
+----
+
+For a board image, select the board explicitly:
+
+[source,shell]
+----
+make image PLATFORM=stm32f103rb APP=app/examples/37_stm32f103rb_devices.c TARGET=rk0_devices
+----
+
+Run a built QEMU image or flash a board image using the existing Makefile
+targets. Install ARM GNU Toolchain, QEMU, and the selected debug probe
+utilities first.
+
+[source,shell]
+----
+make run PLATFORM=qemu ARCH=armv7m TOOL=qemu IMAGE=build/armv7m/qemu/DEBUG/rk0_demo.elf
+make flash PLATFORM=stm32f103rb FLASH_TOOL=st-flash
+make flash PLATFORM=stm32f103rb FLASH_TOOL=jlink
+----
+
+The flash examples use the platform's configured default image unless an
+explicit image is provided. For J-Link, ensure `JLinkExe` is on PATH or set
+`JLINK=/path/to/JLinkExe`. ST-LINK uses `st-flash`. Consult the repository
+https://github.com/antoniogiacomelli/RK0[README] and `make help` for current
+image paths and target options.
 
 '''''
 
@@ -210,9 +282,18 @@ an application configuration switch.
 [source,c]
 ----
 /* RK_CONF_SYSTICK_DIV == 100UL: one tick is 10 ms. */
-RK_TICK a = RK_MS_TO_TICKS(25U); /* 2 ticks: 20 ms */
-RK_TICK b = RK_MS_TO_TICKS(5U);  /* OFF: 0 ticks; ON: 1 tick (10 ms) */
+RK_TICK a = RK_MS_TO_TICKS(25U); /* ON: 3 ticks; OFF: 2 ticks */
+RK_TICK b = RK_MS_TO_TICKS(5U);  /* ON: 1 tick; OFF: 0 ticks */
 ----
+
+The default `+RK_CONF_ROUND_UP_MS_TO_TICKS+` is `+ON+`: every positive
+fractional tick rounds up. With `+OFF+` the result is truncated and a positive
+sub-tick request becomes `+RK_NO_WAIT+`. A zero millisecond argument is invalid
+with error checking enabled. A relative delay counts tick boundaries, not
+whole elapsed intervals from arbitrary instants between ticks.
+
+.Conversion of milliseconds and the phase of the first tick
+image::63-tick-conversion.svg["Conversion of milliseconds and the phase of the first tick",width=100%,align=center]
 
 Finite time arguments are limited to `+RK_MAX_PERIOD+`, or `+0x7fffffff+` ticks.
 That is approximately 24.9 days at 1 ms per tick and 248.6 days at 10 ms per
@@ -250,13 +331,13 @@ non-task control objects.
 |Semaphore |`+RK_CONF_DYNAMIC_SEMAPHORES_MAX+`
 |Mutex |`+RK_CONF_DYNAMIC_MUTEXES_MAX+`
 |Sleep Queue |`+RK_CONF_DYNAMIC_SLEEP_QUEUES_MAX+`
-|Message Queue / Mailbox |`+RK_CONF_DYNAMIC_MESG_QUEUES_MAX+`
+|Mailbox |`+RK_CONF_DYNAMIC_MAILBOXES_MAX+`
 |Broadcast Message |`+RK_CONF_DYNAMIC_BROADCAST_MESGS_MAX+`
 |Application Timer |`+RK_CONF_DYNAMIC_TIMERS_MAX+`
 |Most-Recent Message |`+RK_CONF_DYNAMIC_MRMS_MAX+`
 |===
 
-A maximum reserves capacity; it does not instantiate every object. Queue
+A maximum reserves capacity; it does not instantiate every object. Mailbox slot
 storage, Broadcast Message frame storage, MRM arrays, and Asynchronous Direct
 Message pools remain application-owned.
 
@@ -270,7 +351,7 @@ Initialise the dynamic control-block pools once with
 |Area |Configuration symbols
 |Time |`+RK_CONF_SLEEP_RELEASE+`, `+RK_CONF_SLEEP_UNTIL+`, `+RK_CONF_BUSY_DELAY+`, `+RK_CONF_CALLOUT_TIMER+`
 |Shared state |`+RK_CONF_SEMAPHORE+`, `+RK_CONF_MUTEX+`, `+RK_CONF_SLEEP_QUEUE+`, `+RK_CONF_BARRIER+`, `+RK_CONF_CONDVAR+`
-|Buffered messages |`+RK_CONF_MESG_QUEUE+`, `+RK_CONF_MESG_QUEUE_SEND_CALLBACK+`
+|Copied single-slot messages |`+RK_CONF_MAILBOX+`
 |Copied broadcast |`+RK_CONF_BROADCAST_MESG+`
 |Direct task messages |`+RK_CONF_SYNCH_MESG+`, `+RK_CONF_ASYNCH_MESG+`
 |Latest-state publication |`+RK_CONF_MRM+`
@@ -278,9 +359,11 @@ Initialise the dynamic control-block pools once with
 
 - Condition-variable helpers require Mutex and Sleep Queue support.
 
-- Message Queues: copy semantics, buffered message passing of 1,2,4 or 8 words per slot. We call a _Message Mailbox_ a 1-slot Message Queue, which message-size is 1, 2, 4 or 8 words.
+- Mailboxes: one copied message of 1, 2, 4 or 8 words, public or bound to a
+  receiver. Both callbacks are built with the service. Byte FIFOs have no
+  service gate; they are non-blocking application storage.
 
-- Broadcast Messages: copy one frame to all currently waiting receivers, with optional receiver thresholds and cohort ceilings. They have their own control block and frame storage; enabling Message Queues is not required.
+- Broadcast Messages: copy one frame to all currently waiting receivers, with optional receiver thresholds and cohort ceilings. They have their own control block and frame storage; enabling Mailboxes is not required.
 
 - Direct Task-to-Task Messages: these are named message-passing mechanisms. They are either asynchronous queues with ownership, unbuffered rendezvous, or procedure calls. Each one has a distinct contract.
 
@@ -314,7 +397,7 @@ do not assume a development Trace build has zero interference.
 Without `+NDEBUG+`, `+kconfig.h+` enables `+RK_CONF_ERR_CHECK+`,
 `+RK_CONF_FAULT+`, and `+RK_CONF_FAULT_PRINT_STDERR+`. These checks detect
 invalid objects, parameters, contexts, and protocol use. They do not turn a
-well-defined unsuccessful result such as timeout or queue-full into a fault.
+well-defined unsuccessful result such as timeout or Mailbox-full into a fault.
 
 Defining `+NDEBUG+` removes that default checking configuration. API
 preconditions then become application obligations. Invalid use may no longer
@@ -326,6 +409,12 @@ Validate the release configuration independently rather than treating
 '''''
 
 == A minimal RK0 application
+
+.Startup tasks enter the ready queues before first dispatch
+image::66-startup-task-admission.svg["Startup tasks enter the ready queues before first dispatch",width=100%,align=center]
+
+.Kernel and application initialisation
+image::65-kernel-initialisation.svg["Kernel and application initialisation",width=100%,align=center]
 
 An RK0 application provides ordinary platform initialisation, static kernel
 storage, and the mandatory `+kApplicationInit()+` function.
@@ -405,17 +494,8 @@ remain in common startup code. Call it once before any dynamic-object
 The scheduler is the only component that changes a task from `+READY+` to
 `+RUNNING+`.
 
-[source,mermaid]
-----
-stateDiagram-v2
-    [*] --> INITIALISED
-    INITIALISED --> READY: scheduling starts
-    READY --> RUNNING: dispatch
-    RUNNING --> READY: yield or preemption
-    RUNNING --> WAITING: blocking service
-    WAITING --> READY: condition satisfied
-    RUNNING --> TERMINATED: dynamic termination
-----
+.Task lifecycle: only the scheduler dispatches READY tasks
+image::02-task-lifecycle.svg["Task lifecycle: only the scheduler dispatches READY tasks",width=100%,align=center]
 
 A static task normally moves among `+INITIALISED+`, `+READY+`, `+RUNNING+`, and a
 family of `+WAITING+` pseudo-states. A dynamic task may additionally become
@@ -435,20 +515,15 @@ through the dynamic-task API.
 
 === Fixed-priority FIFO scheduling
 
+.Priority changes repair scheduling queue membership
+image::04-wait-queue-repair.svg["Priority changes repair scheduling queue membership",width=100%,align=center]
+
 RK0 maintains one FIFO ready queue for each normal priority from 0 through 31.
 It performs no automatic time slicing. A 32-bit bitmap records which queues are
 non-empty.
 
-[source,mermaid]
-----
-flowchart TB
-    B["Ready bitmap"] --> P0["Priority 0 FIFO"]
-    B --> P1["Priority 1 FIFO"]
-    B --> PN["... Priority 31 FIFO"]
-    P0 --> S["Scheduler selects least-numbered non-empty queue"]
-    P1 --> S
-    PN --> S
-----
+.The ready bitmap selects the highest-urgency FIFO head
+image::03-choose-next.svg["The ready bitmap selects the highest-urgency FIFO head",width=100%,align=center]
 
 When the bitmap is non-zero, its least-significant set bit identifies the
 highest-priority non-empty queue. Within one priority:
@@ -482,6 +557,9 @@ work for a lower-priority task. The caller remains the correct task to run.
 
 === Scheduler lock
 
+.A scheduler lock defers switching rather than disabling interrupts
+image::24-scheduler-lock.svg["A scheduler lock defers switching rather than disabling interrupts",width=100%,align=center]
+
 `+kSchLock()+` and `+kSchUnlock()+`, also exposed as `+kPreemptDisable()+` and
 `+kPreemptEnable()+`, defer user-task preemption. Locks are nested and belong to
 the task.
@@ -508,6 +586,12 @@ Finite values must not exceed `+RK_MAX_PERIOD+`.
 
 === What a timeout guarantees
 
+.Finite deadlines use half-range modular tick arithmetic
+image::61-tick-arithmetic-wrap.svg["Finite deadlines use half-range modular tick arithmetic",width=100%,align=center]
+
+.Timed waits have one committed outcome
+image::08-timed-object-wait.svg["Timed waits have one committed outcome",width=100%,align=center]
+
 A timeout removes the task's dependency and makes it ready. Actual return still
 depends on fixed-priority scheduling. The return value tells the application
 which completion occurred.
@@ -525,16 +609,24 @@ For Asynchronous Direct Message, `+kMesgAlloc()+` may wait for a pool block.
 `+kMesgSend()+` has no timeout because it does not wait for endpoint queue
 capacity.
 
-Copied queues and Broadcast Message waits retain one finite deadline across
-internal retries. For Broadcast Message, selection commits delivery and cancels
+Mailbox and Broadcast Message waits use a finite deadline when requested.
+Since V0.93.3, SysTick can ready a single due plain sleeper inline and otherwise
+delegates due task-timeout processing to PostProc (with a PendSV fallback
+when PostProc cannot process it). A deadline that
+has elapsed makes a waiter ineligible for a new resource grant even if the
+wait node is still physically linked. A committed grant cancels its timeout
+before the task is dispatched. For Broadcast Message, selection commits delivery and cancels
 the selected receiver's timeout; dispatch may follow later. Condition-variable
 waits have a separate mutex-reacquisition rule, described with that service.
 
 === Interrupt service routines
 
+.Work performed in SysTick, PostProc and Idle
+image::09-tick-system-tasks.svg["Work performed in SysTick, PostProc and Idle",width=100%,align=center]
+
 An ISR must never request a blocking operation. Some services expose
 non-blocking ISR paths, including `+kEventSet()+`, `+kSemaphorePost()+`, and
-documented no-wait Message Queue calls, and Broadcast Message sends. A task
+documented no-wait Mailbox sends, ownerless receives, overwrites and peeks, and Broadcast Message sends. A task
 broadcast runs inline under scheduler protection. Only a multi-receiver ISR
 broadcast defers wakeup to PostProc; a single recipient is readied inline.
 
@@ -565,6 +657,9 @@ RK0 keeps different meanings of time in separate calls.
 
 === Busy Delay
 
+.Busy delay counts execution; sleep counts elapsed ticks
+image::05-busy-and-sleep.svg["Busy delay counts execution; sleep counts elapsed ticks",width=100%,align=center]
+
 `+kBusyDelay(t)+` leaves the caller running. Only ticks observed while the caller
 executes count towards completion. Time spent preempted does not reduce the
 remaining busy delay.
@@ -587,6 +682,9 @@ In a loop, work time, preemption, and release jitter accumulate. Do not use
 relative sleep to define a periodic task.
 
 === Sleep Until
+
+.Periodic waits update different time anchors
+image::64-periodic-time-arithmetic.svg["Periodic waits update different time anchors",width=100%,align=center]
 
 `+kSleepUntil()+` uses a reference owned by the task.
 
@@ -614,6 +712,9 @@ activation over recovery to an absolute phase.
 
 === Sleep Release
 
+.Periodic delay following an overrun
+image::06-periodic-release.svg["Periodic delay following an overrun",width=100%,align=center]
+
 `+kSleepRelease()+`, also named `+kSleepPeriodic()+`, uses the phase grid
 established at scheduler start.
 
@@ -628,20 +729,14 @@ for those tasks.
 
 === Application timer callouts
 
+.SysTick timeout and callout paths
+image::53-systick-handler-fsm.svg["SysTick timeout and callout paths",width=100%,align=center]
+
 An Application Timer defers its callback from tick expiry to the PostProc
 system task.
 
-[source,mermaid]
-----
-sequenceDiagram
-    participant Tick as SysTick
-    participant Post as PostProc
-    participant App as Application task
-    Tick->>Post: timer expiry job
-    Post->>Post: short callback
-    Post->>App: event or semaphore
-    App->>App: perform normal work
-----
+.Timer callout lifecycle
+image::10-callout-timer.svg["Timer callout lifecycle",width=100%,align=center]
 
 `+kTimerInit()+` arms a one-shot or reloading timer with an initial phase, a
 period, a callback, and an argument pointer. `+kTimerCancel()+` cancels an active
@@ -655,6 +750,9 @@ a semaphore, then let an application task do the work.
 '''''
 
 == Pure Signals, Signal Tokens and Messages
+
+.What survives until a receiver arrives?
+image::14-signal-token-message.svg["What survives until a receiver arrives?",width=100%,align=center]
 
 In Petri Nets, formally: an _Event_ happens. _Conditions_ are either satisfied or not. A Flow Relation describes which _conditions_ must be satisfied before an _event_ can happen.
 
@@ -678,6 +776,9 @@ Therefore, sending and receiving Pure Signals, Signal Tokens, and Messages have 
 
 
 === Task Self-suspension/Resume
+
+.Resume is a pure signal, not a retained token
+image::19-self-suspend.svg["Resume is a pure signal, not a retained token",width=100%,align=center]
 
 A task calls kTaskSelfSuspend() and _is indefinitely suspended_ until another task or ISR calls _kTaskResume(taskHandle)._
 The resume call only checks for the target task status. If it matches the SELF_SUSPENDED state, it triggers the regular wake path. This is very stripped down and limited.
@@ -710,30 +811,31 @@ Bottom half: TaskD      | latency from signal-to-wake
 
 For several reasons, we want to defer the work for a Task. If no mechanism is able to cope with the latency from signal to wake, at extreme cases we bypass the scheduler as a whole.
 
-In many cases, the absence of a token is not a real loss. First, because these tasks are dedicated and start self-suspended. If an interrupt happens again before the task has finished that is a problem.
-But signal tokens might not be a solution to catch-up. Say an interrupt delivers data to a  ring buffer and signal the task:
+A pure signal is suitable when the application protocol establishes that
+the recipient is already suspended at the relevant point, or when a missed
+signal is harmless. It does not retain a credit for a later suspension. For
+a deferred interrupt consumer, an empty-buffer observation followed by
+self-suspension can race an interrupt that writes between those operations.
+An apparently pending byte may then remain unprocessed until another
+interrupt. A FIFO contains the bytes, not a wakeup guarantee.
 
-```
-[][][]...[][]
-------------->
- x x S . ......
-
- x->lost signal (task was not suspended yet)
- S->success
-
-```
-
-If the task is not waiting, the IRQ might retry. This is not good, but having a token (a bit, an integer our a bit-string) would not make any difference
-The pure signal is fine because the signalling does not necessarily need to encode any information, just it needs to check the ring buffer structure.
+For this producer/consumer pattern, a retained event bit is an appropriate
+doorbell: signal readiness, then drain and recheck the byte FIFO. The event
+need not count each byte, because the FIFO retains them. See <<fifo-and-pipes>>.
+If every occurrence itself matters, use a counting semaphore or retain each
+record explicitly.
 
 === Task Event Register
+
+.Task event register and matching flags
+image::17-task-events.svg["Task event register and matching flags",width=100%,align=center]
 
 Every task has a private 32-bit Event Register. Other tasks or an ISR set bits;
 only the receiving task waits for and consumes them.
 
 `+kEventSet(task, mask)+` ORs the mask into the register. Setting the same bit
 repeatedly before consumption still leaves one bit set. If every occurrence
-matters, use a counting Semaphore or Message Queue.
+matters, use a counting Semaphore for occurrences or a bounded application-managed message list for distinct values.
 
 The receiver selects `+RK_EVENT_ANY+` or `+RK_EVENT_ALL+`.
 
@@ -760,11 +862,14 @@ Use Task Events when:
 * bitwise ANY or ALL composition is useful;
 * repeated occurrences may coalesce.
 
-`+kEventQuery()+` observes the register. `+kEventClear()+` explicitly clears bits.
+`+kEventQuery(taskHandle, &info)+` samples the register into `+RK_QUERY_INFO+`. `+kEventClear()+` explicitly clears bits.
 Passing `+NULL+` as the task handle selects the calling task; an ISR must name a
 target task explicitly.
 
 === Semaphores
+
+.Semaphore tokens and committed grants
+image::15-semaphore.svg["Semaphore tokens and committed grants",width=100%,align=center]
 
 A Semaphore stores an unsigned count of available units or pending
 occurrences. It has no owner.
@@ -827,14 +932,8 @@ K_ASSERT(err == RK_ERR_SUCCESS);
 Initialisation selects `+RK_WAIT_FIFO+` or `+RK_WAIT_PRIORITY+`, using the same
 ordering rules as Semaphores. `+kSleepQueueCreate()+` also takes this policy.
 
-[source,mermaid]
-----
-flowchart LR
-    A["Signal before wait"] --> B["Semaphore retains token"]
-    C["Signal before wait"] --> D["Sleep Queue retains nothing"]
-    E["Future waiter"] --> B
-    E --> D
-----
+.A Sleep Queue retains waiters rather than signal tokens
+image::20-sleep-queue.svg["A Sleep Queue retains waiters rather than signal tokens",width=100%,align=center]
 
 * `+kSleepQueueSleep()+` waits for a future signal.
 * `+kSleepQueueSignal()+` wakes the next waiter in the selected order.
@@ -863,6 +962,9 @@ section when reading it alongside mutable queue state.
 == Shared-state coordination
 
 === Mutex Locks
+
+.Mutex ownership and direct handoff
+image::21-mutex-ownership.svg["Mutex ownership and direct handoff",width=100%,align=center]
 
 A Mutex expresses exclusive ownership of shared state. Once locked, only its
 owner may unlock it. RK0 Mutexes are non-recursive: attempting to lock the same
@@ -908,19 +1010,15 @@ and have no waiters.
 
 ==== Priority inheritance
 
+.Centralised effective-priority calculation across services
+image::55-central-priority-calculation.svg["Centralised effective-priority calculation across services",width=100%,align=center]
+
 When a high-priority task waits for a Mutex owned by a lower-priority task, the
 owner inherits the waiter's effective priority. This prevents unrelated
 medium-priority work from extending the inversion.
 
-[source,mermaid]
-----
-flowchart TB
-    H["High waits for M1"] --> L["Low owns M1"]
-    L --> X["Low waits for M2"]
-    X --> V["Very low owns M2"]
-    H -. "effective priority propagates" .-> L
-    L -. "transitive inheritance" .-> V
-----
+.Transitive priority inheritance through mutex ownership
+image::22-transitive-inheritance.svg["Transitive priority inheritance through mutex ownership",width=100%,align=center]
 
 RK0 recomputes a task's effective priority across all PI-enabled Mutexes it
 owns. If an owner itself waits on another Mutex, inherited priority propagates
@@ -931,6 +1029,9 @@ sections inexpensive. Keep protected regions bounded and avoid unrelated
 blocking operations while owning a Mutex.
 
 ==== Immediate priority ceiling
+
+.A mutex ceiling applies during ownership
+image::23-immediate-mutex-ceiling.svg["A mutex ceiling applies during ownership",width=100%,align=center]
 
 For an IPCP Mutex, configure the highest urgency, numerically smallest
 priority, of every task allowed to lock it:
@@ -971,6 +1072,9 @@ strict convention. The distinction is that the kernel cannot enforce ownership
 or derive priority inheritance from that convention.
 
 === Condition-variable helpers
+
+.A Mesa condition wait releases and reacquires the monitor
+image::57-mesa-monitor-and-condition.svg["A Mesa condition wait releases and reacquires the monitor",width=100%,align=center]
 
 A Condition Variable is a Sleep Queue plus a Mutex and a logical predicate.
 The logical predicate is evaluated with the mutex locked. If it is false, 
@@ -1033,6 +1137,9 @@ invariant.
 
 === Cyclic barrier (`+RK_BARRIER+`)
 
+.The final arrival releases a barrier generation
+image::26-barrier-generations.svg["The final arrival releases a barrier generation",width=100%,align=center]
+
 `+RK_BARRIER+` is the dedicated reusable barrier service. Use it when a fixed
 number of tasks must all reach the same phase boundary before any of them may
 continue. It is built when `+RK_CONF_BARRIER == ON+`.
@@ -1086,6 +1193,9 @@ there is no external monitor Mutex to reacquire after broadcast, so released
 tasks do not wake just to contend for that lock.
 
 ==== Barrier priority ceiling
+
+.Barrier participation and its ceiling
+image::27-barrier-membership.svg["Barrier participation and its ceiling",width=100%,align=center]
 
 `+kBarrierInitCeiling()+` enables a phase priority ceiling for a cyclic
 barrier:
@@ -1144,140 +1254,690 @@ APIs. They cannot be called from ISRs.
 
 '''''
 
-== Buffered message passing
+[[fifo-and-pipes]]
+== Byte streams: FIFO storage and pipe coordination
 
-=== Message Queues
+=== FIFO (ring buffer)
 
-A Message Queue transfers fixed-size messages by copy and preserves their order
-up to the configured capacity. The message is copied from the producer's storage
-to the queue buffer; and from the queue buffer to consumer's storage. The only
-exception is when the consumer is already blocked on an empty queue, the kernel
-bypass the queue buffer.
+A FIFO models an ordered stream of bytes. It is a storage mechanism, not a
+kernel wait object. It has no waiting tasks, no task owner and no priority
+contribution. RK0 provides it directly because ring-buffer arithmetic,
+wrap-around and partial copies are reusable without imposing any particular
+intertask interaction.
 
-Queues have no task owner and perform no receiver-priority adoption.
+.Byte FIFO wrap-around and full-capacity storage
+image::28-byte-fifo.svg["Byte FIFO wrap-around and full-capacity storage",width=100%,align=center]
 
-[source,mermaid]
+
+The application supplies an `+RK_FIFO+` and contiguous, word-aligned storage.
+Capacity is measured in bytes; it need not be a power of two or a multiple of
+the word size. All capacity is usable. The control structure records
+`+readPos+`, `+writePos+`, `+used+` and capacity, so equal positions do not
+make full and empty ambiguous.
+
+[source,c]
 ----
-flowchart LR
-    P["Producer"] -->|"send by copy"| Q["Bounded FIFO slots"]
-    Q -->|"receive by copy"| C["Consumer"]
+static RK_FIFO rxFifo;
+static BYTE rxStorage[128] K_ALIGN(RK_WORD_SIZE);
+
+VOID InitRx(VOID)
+{
+    RK_ERR err = kFIFOInit(&rxFifo, rxStorage, sizeof(rxStorage));
+    K_ASSERT(err == RK_ERR_SUCCESS);
+}
 ----
 
+[cols="2,3",options="header"]
+|===
+|Operation |Meaning
+|`+kFIFOInit(fifo, buf, capacity)+` |initialise an empty byte FIFO
+|`+kFIFOIsEmpty(fifo)+` |true if no bytes are retained
+|`+kFIFOIsFull(fifo)+` |true if no space remains
+|`+kFIFOWrite(fifo, src, n)+` |copy up to n bytes and return the count actually accepted
+|`+kFIFORead(fifo, dst, n)+` |consume up to n bytes and return the count actually retrieved
+|===
 
-==== Declare and initialise
+Write never waits for space and read never waits for data. Zero is a valid
+result. A write of 12 bytes may accept only 5; the remaining 7 are still the
+caller's responsibility. A read of 12 bytes may return 3. The caller handles
+partial progress, framing and retries. Source and destination byte addresses
+may be unaligned, but must not overlap the backing buffer and must cover the
+requested byte count. The FIFO splits a wrapped copy into at most two
+contiguous regions; copying cost is proportional to bytes transferred. No
+hidden heap allocation takes place.
+
+[source,c]
+----
+BYTE const data[] = { 0x10U, 0x20U, 0x30U };
+BYTE received[3];
+
+ULONG written = kFIFOWrite(&rxFifo, data, sizeof(data));
+ULONG read = kFIFORead(&rxFifo, received, sizeof(received));
+/* Check written and read, not just the requested lengths. */
+----
+
+The example assumes exclusive access throughout. The FIFO does not
+serialise its own fields. Even a single producer and single consumer share
+`+used+`; do not assume lock-free SPSC semantics. Serialise operations and
+queries with a suitable critical section or a task-context monitor.
+A scheduler lock alone does not exclude an interrupt producer.
+
+=== ISR-to-task device buffering
+
+An interrupt-driven UART is a good use of this separation. The interrupt
+receives bytes and writes them to the FIFO; the task drains it and performs
+framing or parsing. A Task Event Register can notify the consumer that work
+may be available without making the FIFO itself a blocking service.
+
+[source,c]
+----
+/* Conceptual RX interrupt path: actual UART register access is board-specific.
+ * All accesses to rxFifo are serialised against competing interrupt/task
+ * accesses, using the saved-state critical-section macros.
+ */
+VOID RxByteFromIsr(BYTE byte)
+{
+    RK_CR_AREA
+    RK_CR_ENTER
+    ULONG n = kFIFOWrite(&rxFifo, &byte, 1UL);
+    if (n != 0UL)
+    {
+        RK_ERR err = kEventSet(readerHandle, RK_EVENT_1);
+        K_ASSERT(err == RK_ERR_SUCCESS);
+    }
+    else
+    {
+        rxDrops++; /* application-owned counter; sample under same protection */
+    }
+    RK_CR_EXIT
+}
+----
+
+In the receiving task, wait for the event, then consume a bounded batch under
+the same short critical section and parse the bytes outside it. Continue until
+the FIFO is empty, then wait again. An interrupt between the empty observation
+and the wait retains the event bit; a stale bit can cause an extra iteration,
+not a lost byte. The event is a hint and may coalesce; the FIFO is the authority
+for how many bytes exist. Limit interrupt-masked copy lengths and select a
+buffer capacity from burst size and worst-case drain latency. Overflow must
+be explicit (e.g. count lost bytes, apply hardware flow control, or report a
+framing error).
+
+V0.95.0 includes a small portable device layer with a FIFO-backed TTY,
+hardware timer and watchdog. The STM32F103RB implementation is provided in
+`+devices/stm32f103rb+`, and the portable interfaces in `+devices/inc+`.
+The TTY has RX and TX byte streams and supports device notifications; prefer
+the driver interface rather than sharing its internal FIFO directly. The timer
+device is not the software callout timer service. See
+https://github.com/antoniogiacomelli/RK0/blob/main/app/examples/36_device_drivers.c[device-interface example]
+and
+https://github.com/antoniogiacomelli/RK0/blob/main/app/examples/37_stm32f103rb_devices.c[STM32F103RB hardware example].
+
+[[blocking-pipe]]
+=== Blocking pipe: a monitor over a FIFO
+
+A pipe means more than a ring buffer. It defines who waits when the stream
+is empty or full, the condition for making progress, and the consequences of
+the other end closing. A raw FIFO cannot determine any of these relationships.
+Making every FIFO a pipe would force monitor state, wait queues and waiting
+policy into interrupt-driven or purely local buffering that needs none of it.
+
+.Blocking pipe composed from byte FIFO, mutex and two predicates
+image::29-monitor-pipe.svg["Blocking pipe composed from byte FIFO, mutex and two predicates",width=100%,align=center]
+
+
+A full-duplex connection may use two independent pipes; each example below is
+one byte stream, with one logical direction. Prefer 1:1 or N:1 unless the
+application defines and verifies how multiple readers split a stream and
+multiple writers interleave records. Use a single PIP Mutex to guard
+the FIFO and endpoint counts. Provide two Condition Variables:
+
+* readable: data exists, or the last writer has detached (end of stream after
+  draining the existing bytes);
+* writable: space exists, or the last reader has detached (broken pipe).
+
+Initialise one monitor mutex and two priority-ordered Sleep Queues, not two
+mutexes. `+kCondVarInit()+` initialises both the first condition and mutex.
+Initialise the second condition using `+kSleepQueueInit()+`.
 
 [source,c]
 ----
 typedef struct
 {
-    ULONG timestamp;
-    UINT value;
-} Sample_t;
+    RK_FIFO fifo;
+    RK_MUTEX lock;
+    RK_CONDVAR readable;
+    RK_CONDVAR writable;
+    UINT readers;
+    UINT writers;
+} PIPE;
 
-#define SAMPLE_DEPTH 4U
+static PIPE pipe;
+static BYTE pipeStorage[64] K_ALIGN(RK_WORD_SIZE);
 
-RK_DECLARE_MESG_QUEUE(sampleQueue,
-                      sampleQueueStorage,
-                      Sample_t,
-                      SAMPLE_DEPTH)
-
-RK_ERR err = kMesgQueueInit(&sampleQueue,
-                            sampleQueueStorage,
-                            RK_MESGQ_MESG_SIZE(Sample_t),
-                            SAMPLE_DEPTH);
-K_ASSERT(err == RK_ERR_SUCCESS);
-----
-
-Queue slots are 1, 2, 4, or 8 `+ULONG+` words. For larger or variable payloads,
-use a fixed-block Memory Partition plus a one-word pointer queue, or use
-Asynchronous Direct Message when task-addressed ownership transfer is the
-required contract.
-
-Capacity absorbs bursts and jitter; it does not create throughput. Over time,
-the producer must wait, the application must drop deliberately, or the consumer
-must sustain the arrival rate.
-
-==== Send and receive
-
-[source,c]
-----
-Sample_t sample = ReadSample();
-
-RK_ERR err = kMesgQueueSend(&sampleQueue,
-                            &sample,
-                            RK_NO_WAIT);
-if (err == RK_ERR_BUFFER_FULL)
+/* Require(err) is an application helper that stops on unexpected errors;
+ * it must still evaluate operations in a release build.
+ */
+VOID PipeInit(VOID)
 {
-    RecordDroppedSample();
+    Require(kFIFOInit(&pipe.fifo, pipeStorage, sizeof(pipeStorage)));
+    Require(kCondVarInit(&pipe.readable, &pipe.lock));
+    Require(kSleepQueueInit(&pipe.writable, RK_WAIT_PRIORITY));
+    pipe.readers = 1U;
+    pipe.writers = 1U;
 }
 ----
 
-* `+kMesgQueueSend()+` appends a message.
-* `+kMesgQueueJam()+` inserts at the front.
-* A sender may wait on a full queue.
-* A receiver may wait on an empty queue.
-* Waiters are selected by effective priority, FIFO among equals.
-* `+kMesgQueuePeek()+` copies the front message without consuming it.
-* `+kMesgQueueQuery()+` reports buffered messages and waiters.
-* `+kMesgQueueReset()+` discards buffered messages and releases current waiters.
-* `+kMesgQueueDestroy()+` requires an empty queue with no waiting senders or
-receivers. There is no owner or broadcast-cohort state.
+A notification to an empty condition queue is harmless if the predicate is
+correct. The following helper accepts that outcome. Broadcasting allows all
+waiters to re-evaluate their predicate, including after close; a carefully
+designed SPSC pipe may use a single wake for ordinary transfers.
 
-==== Notify callback
+[source,c]
+----
+static VOID PipeWake(RK_CONDVAR *cv)
+{
+    RK_ERR err = kCondVarBroadcast(cv);
+    if (err != RK_ERR_EMPTY_WAITING_QUEUE)
+        Require(err);
+}
 
-When enabled, `+kMesgQueueInstallSendCbk()+` runs a short, non-blocking callback
-after a successful normal send or jam. The callback is notification, not
-delivery; the queue remains the authority for the message.
+/* Non-null destination/source, positive request, attached task endpoints. */
+ULONG PipeRead(PIPE *p, VOID *dst, ULONG bytes)
+{
+    Require(kMutexLock(&p->lock, RK_WAIT_FOREVER));
+    while (p->writers != 0U && kFIFOIsEmpty(&p->fifo))
+        Require(kCondVarWait(&p->readable, &p->lock, RK_WAIT_FOREVER));
 
-=== Mailboxes
+    ULONG n = kFIFORead(&p->fifo, dst, bytes);
+    if (n != 0UL)
+        PipeWake(&p->writable);
 
-`+RK_MBOX+` is an alias for a Message Queue of depth one. `+kMboxPost()+` and
-`+kMboxPend()+` retain ordinary queue semantics: receivers compete to consume
-one pending value. `+kMesgQueuePostOvw()+` replaces that pending value, or
-copies directly to an ordinary receiver already waiting.
+    Require(kMutexUnlock(&p->lock));
+    return n; /* zero after drain when no writers remain */
+}
 
-[cols=",,",options="header",]
+ULONG PipeWrite(PIPE *p, VOID const *src, ULONG bytes)
+{
+    Require(kMutexLock(&p->lock, RK_WAIT_FOREVER));
+    while (p->readers != 0U && kFIFOIsFull(&p->fifo))
+        Require(kCondVarWait(&p->writable, &p->lock, RK_WAIT_FOREVER));
+
+    ULONG n = 0UL;
+    if (p->readers != 0U)
+    {
+        n = kFIFOWrite(&p->fifo, src, bytes);
+        PipeWake(&p->readable);
+    }
+
+    Require(kMutexUnlock(&p->lock));
+    return n; /* zero when no readers remain */
+}
+----
+
+The caller requests a positive number of bytes; the wrapper waits for any
+progress rather than all requested bytes and returns a short count when
+necessary. Zero-length I/O should return immediately at the API boundary.
+For all-or-nothing writes, record boundaries, a deadline-based partial-write
+policy or atomic multiwriter frames, define additional predicates and
+explicit admission rules; they are not implied by byte ordering. The
+`+kCondVarWait()+` finite-timeout path is a contract violation, not a
+recoverable timed I/O interface. These examples deliberately use
+`+RK_WAIT_FOREVER+`.
+
+Detach under the same mutex. On the last writer, broadcast readable; on the
+last reader, broadcast writable. Recheck the predicate after every wake. Do
+not release the FIFO or monitor storage while waiters, attached endpoints or
+outstanding operations can still reference it.
+
+[source,c]
+----
+VOID PipeDetachWriter(PIPE *p)
+{
+    Require(kMutexLock(&p->lock, RK_WAIT_FOREVER));
+    /* Precondition: caller is attached and writers > 0. */
+    if (--p->writers == 0U)
+        PipeWake(&p->readable);
+    Require(kMutexUnlock(&p->lock));
+}
+----
+
+The reader detach operation analogously decrements readers and wakes
+writable on transition to zero. The illustrated pipe retains buffered bytes on detachment; a later reader
+may consume them if the application permits reattachment. If reattachment
+is supported, define exactly when a new stream begins, whether old bytes are discarded, and how old
+endpoints are prevented from accessing a new stream.
+
+Priority inheritance through the PIP Mutex protects a task waiting to enter
+the monitor. A task asleep on a condition predicate is not waiting for a
+mutex owner, however. It may depend on some future reader or writer that has
+not yet entered the monitor, so there is no automatic end-to-end donation to
+that peer. This is an essential distinction in response-time analysis.
+Keep monitor critical sections and copy sizes bounded. Size the stream and
+assign reader/writer priorities according to arrival and service demands.
+
+The complete runnable reference, including partial copies, wrap-around,
+closing and reattachment, is
+https://github.com/antoniogiacomelli/RK0/blob/main/app/examples/32_fifo_pipe.c[32_fifo_pipe.c].
+See also the DocBook's
+https://antoniogiacomelli.github.io/RK0/#blocking_pipe[Blocking Pipe Using a Monitor].
+
+[[mailbox]]
+== Public and owned Mailboxes
+
+=== Why a Mailbox instead of a general public Message Queue?
+
+A Mailbox is an independently named receive point with capacity for one pending message.
+It is public in the sense that its address identifies the object rather than
+a permanently named sending or receiving task. An application can leave the
+receiver unspecified, or establish ownership by binding a particular task
+at initialisation.
+
+A single slot expresses the coordination problem itself: transfer one
+complete message to an available receiver, retain one pending message if
+there is no receiver, or wait for that one slot to become available. It has
+a small and unambiguous state space (empty, occupied, or a pending handoff).
+The kernel can commit the complete copy, cancel the chosen waiter's timeout,
+make the receiver or sender eligible and update any owner donation as one
+coherent operation. Admission is not application-level processing.
+
+A general queue combines this coordination problem with an arbitrary number
+of retained messages and a policy for their storage. In some applications
+the messages are fixed-size records; in others they are references to
+independent buffers, priority-sorted work, events to coalesce, or objects
+that must be discarded on overload. Exposing one general queue would choose
+a fixed storage/ordering policy for all of these. It would also allocate
+backlog storage in configurations where the application needs only one
+exchange slot.
+
+A larger queue does not improve service capacity. If work arrives faster
+than it can be processed, the queue either grows until full, forces waiting,
+or loses data according to application policy. Even when the sustained rate
+is acceptable, the oldest item may have a different deadline from the newest.
+A one-slot Mailbox exposes the back-pressure point early; it does not imply
+that all applications should ignore burst absorption or preserve only one
+message.
+
+RK0 therefore places the reusable *coordination* operation in the kernel,
+while leaving the choice of *backlog* to the application. When actual
+history is required, a bounded fixed-block list can be published through
+one Mailbox slot. When protection must follow each message's buffer
+ownership and address a specific receiver, use Asynchronous Direct Message
+instead. The kernel's services encode different contracts; the external list
+is not an attempt to emulate that ownership protocol.
+
+[cols="2,2,3",options="header"]
 |===
-|Operation |Admission condition |Retained result
-|Ordinary post |slot empty or a receiver waiting |one queued value or one delivery
-|Overwrite |any Mailbox state |newest pending value or one delivery
+|Requirement |Use |Reason
+|One pending command or result |Mailbox |One complete exchange; admission/back-pressure is explicit.
+|Competing consumers |Ownerless Mailbox |Highest-priority eligible waiter consumes; no single dependency recipient.
+|Known consuming task |Owned Mailbox |A blocked sender's urgency can follow the named receiver.
+|Retain N distinct records |Mailbox + bounded application list |Pool size bounds history; list determines order, policy and lifetime.
+|Keep newest pending value |Mailbox overwrite |Deliberately replaces an unconsumed value.
+|Safe concurrent latest reading |MRM |Latest complete version, independently paced readers.
+|Transfer pool-owned buffers to named task |Asynchronous Direct Message |Kernel-visible ownership and ceiling follows the message.
+|Stream bytes |FIFO, optionally monitor pipe |Partial byte transfers and application-defined blocking.
 |===
 
-Overwrite keeps only the newest unconsumed value. It does not publish a stable
-latest-state view for several readers; use MRM for that relation.
+None of these is universally superior. Select the contract according to
+what must be preserved and where the blocking dependency lies.
 
-One-to-many copied delivery uses a separate link:#broadcast-message[Broadcast
-Message] object. Mailboxes have no broadcast or cohort-ceiling operations.
+=== Declare and initialise
 
-=== Mail queue pattern
+Enable `+RK_CONF_MAILBOX+`. The `+RK_MAILBOX+` control block is
+zero-initialised before init and references an aligned application buffer
+of exactly 1, 2, 4 or 8 words per message. Both transfer operands must be
+word-aligned, cover the entire configured slot width and not alias the slot.
 
-For variable or larger payloads, combine a Memory Partition with a one-word
-Message Queue of pointers:
+[source,c]
+----
+RK_DECLARE_MAILBOX(commandBox, commandStorage, 2U)
 
-[arabic]
-. the sender allocates a block;
-. the sender fills it and enqueues its pointer;
-. the receiver dequeues and processes the block;
-. the receiver returns it to the same partition.
+/* Once during initialisation, public receive point. */
+RK_ERR err = kMailboxInit(&commandBox, commandStorage, 2UL, NULL);
+K_ASSERT(err == RK_ERR_SUCCESS);
+----
 
-This keeps kernel copy cost bounded to one word while making lifetime and
-ownership explicit. If a non-blocking queue send fails, the sender still owns
-the block and must free or retry it.
+Pass a valid task handle rather than NULL after that task has been created
+when exclusive reception is required. Several tasks may send to an owned
+Mailbox. Only its owner may consume; other tasks may peek, which does not
+consume or change ownership.
 
-A pointer queue and an Asynchronous Direct Message are not identical. The
-pointer queue is an application-composed ownership protocol over a generic
-buffered object. Asynchronous Direct Message records message state, originating
-pool, sender identity, endpoint ownership, and optional pool-ceiling
-contributions as one kernel-visible contract.
+.One slot, direct copy to a waiting receiver or retained value
+image::32-mailbox-slot.svg["One slot, direct copy to a waiting receiver or retained value",width=100%,align=center]
+
+
+=== Send, receive, peek and overwrite
+
+[source,c]
+----
+typedef struct
+{
+    ULONG command;
+    ULONG argument;
+} Command;
+
+Command tx = {1UL, 42UL};
+RK_ERR err = kMailboxSend(&commandBox, &tx, RK_NO_WAIT);
+if (err == RK_ERR_BUFFER_FULL)
+{
+    RecordRejectedCommand(); /* or choose a finite/blocking send */
+}
+----
+
+Receiver (for an owned Mailbox this must be its recorded owner):
+
+[source,c]
+----
+Command rx;
+RK_ERR err = kMailboxRecv(&commandBox, &rx, RK_WAIT_FOREVER);
+if (err == RK_ERR_SUCCESS)
+    ExecuteCommand(&rx);
+----
+
+[cols="2,3",options="header"]
+|===
+|Operation |Contract
+|`+kMailboxSend(box, src, timeout)+` |Copy to a waiting receiver or empty slot. Full: no-wait returns RK_ERR_BUFFER_FULL; a timed request may wait.
+|`+kMailboxRecv(box, dst, timeout)+` |Consume one message. Empty: no-wait returns RK_ERR_BUFFER_EMPTY; otherwise wait. Consuming a full slot immediately admits the highest-priority eligible waiting sender, if any.
+|`+kMailboxPeek(box, dst)+` |Observe a copy without consuming or waking a sender; empty status is RK_ERR_BUFFER_EMPTY.
+|`+kMailboxOverwrite(box, src)+` |Always publish a new pending value or directly deliver one. Does not release a blocked sender on a full slot.
+|===
+
+Priority-ordered wait queues select the most urgent eligible task, FIFO
+among equals. A send or receive commits its copy before the affected
+waiting task is eligible to run; a valid committed copy is not undone by
+subsequent dispatch delay. A sender waiting for space must retain its source
+storage until it returns; a waiting receiver must retain its destination.
+A finite timeout before commitment returns `+RK_ERR_TIMEOUT+`. In
+task context, neither send nor receive may block within an interrupt-masked
+critical section; an owned Mailbox owner cannot block sending to its own
+full Mailbox.
+
+Nonblocking sends, ownerless receives, peek and overwrite can run in ISR
+context. An owned Mailbox is not consumable from an ISR. Finite and indefinite
+waits are task-context only. With error checking disabled, these conditions
+remain application preconditions.
+
+Overwrite intentionally changes the message-preservation contract. Do not
+mix it with lossless command or linked-list protocols. A Mailbox that
+overwrites an old sample is not MRM: two consumers still compete for one
+pending value, rather than acquiring independently retained snapshots.
+
+=== Optional receiver ownership and priority inheritance
+
+.Blocked senders donate priority to a designated Mailbox receiver
+image::33-owned-mailbox-inheritance.svg["Blocked senders donate priority to a designated Mailbox receiver",width=100%,align=center]
+
+
+An ownerless Mailbox does not identify which task will consume the pending
+message. A full slot can block a high-priority producer while an unrelated
+medium-priority task delays the eventual receiver. There is no task to which
+the kernel can unambiguously donate that urgency. Priority ordering of the
+waiting senders is not a substitute for identifying the task responsible for
+freeing space.
+
+If a specific task R owns the receive point, a sender S that waits on its full
+slot depends on R. The kernel includes the highest eligible blocked sender's
+effective priority in R's centrally calculated priority. If R in turn is
+blocked on a PIP mutex, another owned Mailbox, or a synchronous channel,
+the dependency can propagate transitively. When R consumes the pending
+message and admits S, or S's wait expires, the donation is withdrawn;
+other active contributions remain. This protects progress at the full-slot
+boundary, not arbitrary application processing after message retrieval.
+No priority boost is implied by the mere presence of a buffered message.
+
+The reverse dependency is different. Suppose the consumer at priority 2
+waits on an empty Mailbox while a producer at priority 10 is preparing a
+message. An independent priority-5 task can preempt the producer. Ownership
+of the receive point does not boost the producer during preparation, because
+the object has no designated producer. For a bounded preparation phase
+requiring urgency before send, choose appropriate producer priorities or
+an ownership-ceiling message pool if that is the actual resource contract;
+do not claim that receiver-side inheritance addresses both directions.
+
+Ownership is established at init and is released by deinit/destroy. Stop
+producers, drain the slot, let waiting operations finish and remove the
+binding before terminating its owner. Peek is not a consumption operation.
+
+=== Notification callbacks and selection
+
+`+kMboxInstallSendCbk(box, fn)+` and `+kMboxInstallRecvCbk(box, fn)+`
+install callbacks; pass NULL to uninstall. Both are initially absent.
+A successful send or overwrite notifies once on commit; every consuming
+receive notifies once, including delivery directly to a waiting receiver.
+Peek, failed/no-wait calls, timeouts and the initial parking of a sender do
+not constitute a transfer.
+
+Callbacks run with interrupts masked in the context that commits the
+transfer, not necessarily the task that called send or receive. This may be
+an ISR. A receive that admits a waiting sender can invoke both notifications,
+and the slot may already be full again when the receive callback executes.
+Keep callbacks bounded, short and non-blocking. Never destroy the Mailbox
+or wait for a resource in a callback.
+
+.Selection across Mailboxes using callbacks and task event bits
+image::34-mailbox-callback-select.svg["Selection across Mailboxes using callbacks and task event bits",width=100%,align=center]
+
+
+A send notification can post a distinct event bit to a selector task.
+
+[source,c]
+----
+static VOID LeftReady(RK_MAILBOX *box)
+{
+    (void)box;
+    RK_ERR err = kEventSet(selectorHandle, RK_EVENT_1);
+    K_ASSERT(err == RK_ERR_SUCCESS);
+}
+
+/* After initialising leftBox and selectorHandle: */
+kMboxInstallSendCbk(&leftBox, LeftReady);
+----
+
+Bind the selector as owner of both input Mailboxes if it is the sole
+consumer. It waits on the OR of the relevant event bits with
+`+kEventGet(mask, RK_EVENT_ANY, &bits, RK_WAIT_FOREVER)+`, then attempts
+`+kMailboxRecv(..., RK_NO_WAIT)+` on the indicated boxes. Because bits coalesce,
+drain/recheck sources according to bounded application policy; a bit is not a
+message count or a guarantee that a public slot still contains a value.
+Install notification callbacks before enabling producers; if there is
+already data, explicitly scan the sources to seed selection.
+
+For application-level waiting on writable slots, receive notifications can
+likewise set task event bits. Such a notification is a hint, not a reservation
+of space. A producer must retry a non-blocking send and check the result.
+
+[[mailbox-linked-list]]
+=== Application-managed message queue: N producers, one receiver
+
+The one-slot Mailbox and a linked list can cooperate without copying the
+entire queue into the kernel. This resembles the System V approach of
+organising a message queue as a list of message buffers: the head is the
+access point, not the entire storage abstraction. The list contains message nodes; the Mailbox
+contains the reference to the current list head. The fixed node pool bounds
+the backlog, including nodes held by producers or the consumer.
+
+.One Mailbox slot exposes the head of a bounded application-owned message list
+image::59-linked-mailbox-queue.svg["One Mailbox slot exposes the head of a bounded application-owned message list",width=100%,align=center]
+
+
+Use a fixed-block Memory Partition as the node pool. Each node embeds an
+`+RK_NODE+` to link into an `+RK_LIST+` plus the payload. The list is the
+authority for order; the Mailbox advertises only its head. This example uses
+an owned Mailbox to enforce a single reader, but the producers do not
+perform blocking Mailbox sends.
+
+Invariants under the same critical section:
+
+* If the pending list is empty, no head is advertised.
+* If it is nonempty and not being directly delivered, the slot contains the
+  address of its first node.
+* A node is allocated privately, appended exactly once, removed on consuming
+  receive, then freed exactly once by the receiver after use.
+* Only an empty-to-nonempty append publishes the first head. Subsequent
+  producers append at the tail without writing the slot.
+* A receive callback removes the consumed head and republishes the next
+  head with a no-wait send, before releasing the critical section.
+* `+nItems+` is an application-maintained count of linked pending nodes,
+  not the slot occupancy or a kernel allocation count.
+
+The following is a representative construction based on the repository's
+mailbox-callback regression and the DocBook. `+Require()+` is an application
+helper that fails on an unexpected kernel return. Initialisation is performed
+before enabling producers, with a valid `+consumerHandle+`.
+
+[source,c]
+----
+#include <klist.h>
+
+typedef struct
+{
+    RK_NODE link;
+    ULONG value;
+} MESSAGE_NODE;
+
+static RK_LIST pending;
+static RK_MEM_PARTITION nodePool;
+RK_DECLARE_MEM_POOL(MESSAGE_NODE, nodeStorage, 8U)
+RK_DECLARE_MAILBOX(readyHead, headStorage, 1U)
+
+static VOID AdvanceHead(RK_MAILBOX *box)
+{
+    RK_NODE *removed = NULL;
+    Require(kListRemoveHead(&pending, &removed));
+    box->nItems = pending.size;
+
+    if (pending.size != 0UL)
+    {
+        MESSAGE_NODE *next =
+            K_GET_CONTAINER_ADDR(pending.listDummy.nextPtr,
+                                 MESSAGE_NODE, link);
+        Require(kMailboxSend(box, &next, RK_NO_WAIT));
+    }
+}
+
+VOID InitList(VOID)
+{
+    Require(kListInit(&pending));
+    Require(kMemPartitionInit(&nodePool, nodeStorage,
+                               sizeof(MESSAGE_NODE), 8U));
+    Require(kMailboxInit(&readyHead, headStorage, 1UL, consumerHandle));
+    Require(kMboxInstallRecvCbk(&readyHead, AdvanceHead));
+}
+
+RK_BOOL Enqueue(ULONG value)
+{
+    MESSAGE_NODE *node = kMemPartitionAlloc(&nodePool);
+    if (node == NULL)
+        return RK_FALSE; /* explicit exhaustion; no hidden wait */
+
+    node->value = value;
+    node->link.nextPtr = NULL;
+    node->link.prevPtr = NULL;
+
+    RK_CR_AREA
+    RK_CR_ENTER
+    RK_BOOL first = (RK_BOOL)(pending.size == 0UL);
+    Require(kListAddTail(&pending, &node->link));
+    readyHead.nItems = pending.size;
+
+    if (first)
+        Require(kMailboxSend(&readyHead, &node, RK_NO_WAIT));
+
+    RK_CR_EXIT
+    return RK_TRUE;
+}
+
+/* In the sole consumer task: */
+VOID ConsumeOne(VOID)
+{
+    MESSAGE_NODE *node = NULL;
+    Require(kMailboxRecv(&readyHead, &node, RK_WAIT_FOREVER));
+    ProcessValue(node->value);
+    Require(kMemPartitionFree(&nodePool, node));
+}
+----
+
+One word holds a pointer on the supported 32-bit Cortex-M targets.
+A direct delivery can execute the receive callback inside the producer's
+publication call, which is why the list append and count update precede
+publication. A single receiver prevents successive callback publications
+from recursively delivering to other receivers. There must be no other
+producer writing the slot directly, no overwrite, no blocked Mailbox
+senders, and no second receiving task. A failed first-head publication would
+violate the invariant and must be handled as such; a node-pool exhaustion is
+a normal overload outcome.
+
+Because node allocation is immediate and no producer waits for the Mailbox
+slot, the owned Mailbox does not automatically donate priority when that
+pool is exhausted. The list abstraction does not make node ownership
+kernel-visible for priority ceilings. The application must size the pool,
+choose a rejection/retry/back-pressure policy and account for consumer
+latency. If the application introduces blocking for free nodes, it must also
+identify the relevant priority dependency. For a task-addressed pool with
+kernel-maintained ownership and ceiling, use Asynchronous Direct Message.
+
+For a simpler batch of statically allocated nodes, see
+https://github.com/antoniogiacomelli/RK0/blob/main/app/examples/34_mailbox_callbacks.c[34_mailbox_callbacks.c].
+See https://antoniogiacomelli.github.io/RK0/#mailbox_linked_list[the linked-list
+Mailbox example in the DocBook]. This construction is N:1, not a general
+multi-reader queue. A multi-reader external list needs a separately verified
+monitor or handoff contract (including reentrancy of callbacks). The list is
+not automatically purged or freed by the Mailbox.
+
+=== Query, lifecycle and migration
+
+Query uses the new `+RK_QUERY_INFO+` snapshot. For a Mailbox,
+`+info.data.mailbox.full+` is the boolean slot state,
+`+nItems+` is the application-entered list count, `+waitingSenders+` and
+`+waitingReceivers+` are linked wait-queue sizes in the inspected V0.95.0
+source. `+owner+`, `+mesgWords+`, `+bufPtr+`, and callback pointers are also
+sampled. See <<object-queries>> for interpretation.
+
+Call `+kMailboxDeinit()+` for a static object once empty and quiescent; for
+dynamic objects use `+kMailboxCreate()+` and `+kMailboxDestroy()+` with
+`+RK_CONF_DYNAMIC_MAILBOXES_MAX+`. Destruction requires an empty slot and
+empty waiter queues. It must be performed in task context with interrupts
+enabled. No reset/jam or multi-slot operations are offered.
+
+[cols="2,3",options="header"]
+|===
+|Former public queue interface |V0.95.0 migration
+|Queue init with depth 1 |RK_DECLARE_MAILBOX and kMailboxInit with explicit owner (or NULL)
+|Multi-slot queue init |bounded application-owned message list through one Mailbox; or named asynchronous message endpoint
+|Queue send/receive/peek |kMailboxSend, kMailboxRecv, kMailboxPeek for one slot
+|Post-overwrite |kMailboxOverwrite (only when loss of old pending data is acceptable)
+|Queue jam/reset |application ordering and lifetime policy; do not simulate reset by freeing live storage
+|Queue query |kMailboxQuery(box, &info) or kQuery(box, &info)
+|Message-queue callbacks |kMboxInstallSendCbk, kMboxInstallRecvCbk, commit context
+|===
+
+Repository regressions for the public services:
+
+[source,shell]
+----
+make PLATFORM=qemu ARCH=armv7m run-fifo-pipe-regression
+make PLATFORM=qemu ARCH=armv7m run-mailbox-regression
+make PLATFORM=qemu ARCH=armv7m run-mailbox-callbacks-regression
+----
+
+The Makefile also includes corresponding `+-release-regression+` targets.
+The manual snippets illustrate the contracts; they are not complete board
+applications. The linked examples supply task definitions and regression
+harnesses.
 
 '''''
 
 [[broadcast-message]]
 == Broadcast Message (`+BroadcastMesg+`)
 
+.The broadcast commits a frame to the waiting cohort
+image::36-broadcast-cohort.svg["The broadcast commits a frame to the waiting cohort",width=100%,align=center]
+
 Broadcast Message copies one fixed-size frame to every receiver already waiting
 on an `+RK_BROADCAST_MESG+` object. Enable `+RK_CONF_BROADCAST_MESG+`; this
-service works independently of Message Queues and direct task messaging.
+service works independently of Mailboxes and direct task messaging.
 
 A successful send means that the source was copied into the object's frame and
 committed to the current waiting cohort. It does not mean that every receiver
@@ -1286,7 +1946,7 @@ has run, copied its frame, or finished application processing.
 The object retains one frame until every selected receiver has copied it into
 receiver-owned storage. A later receiver waits for a subsequent send. No frame
 is retained for future readers, and no history accumulates. Use MRM for
-latest-state publication or a Message Queue for buffered history.
+latest-state publication or an application-managed message list for retained history.
 
 === Declare and initialise
 
@@ -1354,6 +2014,9 @@ There are no queue-style peek, overwrite, jam, reset, or notify operations on a
 Broadcast Message object.
 
 === Receiver priority ceiling
+
+.Membership ceiling and deferred ISR wakeup
+image::37-broadcast-ceiling.svg["Membership ceiling and deferred ISR wakeup",width=100%,align=center]
 
 A blocking receive lazily joins a task that is not already a ceiling member.
 The ceiling protects the wait and the interval between commitment and dispatch.
@@ -1494,11 +2157,14 @@ application update runs after temporary membership ends.
 
 === Query and lifetime
 
-`+kBroadcastMesgQuery(objectPtr, waitingReceiversPtr, waitingSendersPtr, activeReceiversPtr)+`
-returns a consistent snapshot. Each output may be `+NULL+`, but at least one is
-required. Waiting receivers exclude those already committed to a frame;
-active receivers include committed recipients awaiting deferred wakeup or
-dispatch. Query does not reserve resources.
+`+kBroadcastMesgQuery(objectPtr, &info)+` returns an `+RK_QUERY_INFO+`
+snapshot tagged `+RK_BROADCAST_MESG_KOBJ_ID+`. Read
+`+info.data.broadcastMesg.waitingReceivers+`,
+`+waitingSenders+` and `+activeReceivers+` in that union member. Eligible
+waiting receivers can join the next broadcast; active receivers were already
+committed to a frame. The waiting-sender count is the linked queue size in the
+inspected V0.95.0 implementation. Query is diagnostic and does not reserve
+resources.
 
 With dynamic objects enabled, use
 `+kBroadcastMesgCreate(handlePtr, storagePtr, mesgWords, ceilingPrio)+` after
@@ -1524,18 +2190,15 @@ Dynamic creation changes an object's storage and lifetime. It does not change
 the service's completion, waiting, or priority semantics. RK0 uses
 fixed-capacity kernel-owned pools rather than a general heap.
 
-[source,mermaid]
-----
-stateDiagram-v2
-    [*] --> PoolAvailable
-    PoolAvailable --> Live: matching Create
-    Live --> Quiescent: application stops users
-    Quiescent --> PoolAvailable: matching Destroy
-----
+.The lifetime of a typed dynamic control object
+image::13-dynamic-objects.svg["The lifetime of a typed dynamic control object",width=100%,align=center]
 
 '''''
 
 == Task-to-task message passing
+
+.Channel vs asynchronous endpoint binding
+image::38-channel-and-endpoint-binding.svg["Channel vs asynchronous endpoint binding",width=100%,align=center]
 
 Synchronous Message and Invocation use an application-owned `+RK_CHANNEL+`
 bound only to a receiving task or server. Callers pass the channel address;
@@ -1551,7 +2214,7 @@ embedding that message state.
 |===
 |Contract |Successful sender/caller means |Receiver operation
 |Synchronous Message |receiver copied the offered payload |`+kChannelRecv()+`
-|Invocation |server copied the request and replied |`+kChannelAccept()+` / `+kChannelReply()+`
+|Invocation |caller has acquired the committed reply |`+kChannelAccept()+` / `+kChannelReply()+`
 |Asynchronous Direct Message |receiver endpoint owns the `+RK_MESG+` |`+kMesgWait()+`
 |===
 
@@ -1582,18 +2245,8 @@ The sender offers one bounded payload and blocks until the bound receiver
 copies it into receiver-owned storage. No application payload is deposited in
 kernel queue storage.
 
-[source,mermaid]
-----
-sequenceDiagram
-    participant S as Sender
-    participant E as Channel
-    participant R as Receiver
-    S->>E: offer pointer and byte count
-    S-->>S: WAITING
-    R->>E: receive
-    E->>R: copy payload
-    E->>S: READY after copy
-----
+.Rendezvous completes at receiver copy
+image::39-rendezvous.svg["Rendezvous completes at receiver copy",width=100%,align=center]
 
 Success means the receiver copied the payload. It does not mean the receiver
 processed it or produced a reply. The receiver's sole server channel retains
@@ -1650,20 +2303,12 @@ Invocation uses a channel initialised with `+SYNCH_INVOCATION+`. It extends
 request copy with server acceptance, processing, and a reply copied back to
 the caller. A `+SYNCH_SEND+` channel cannot be used for Invocation.
 
-[source,mermaid]
-----
-sequenceDiagram
-    participant C as Caller
-    participant S as Server
-    C->>S: call with request and reply buffer
-    C-->>C: WAITING
-    S->>S: accept and copy request
-    S->>S: process
-    S->>C: reply copied to caller buffer
-----
+.Invocation ends after the caller acquires the reply
+image::40-invocation-handoff.svg["Invocation ends after the caller acquires the reply",width=100%,align=center]
 
-`+kChannelSend()+` completes on receive copy. `+kChannelCall()+` completes
-only when the server replies or the caller's timeout expires.
+`+kChannelSend()+` completes on receive copy. `+kChannelCall()+` succeeds when the caller resumes and acquires the
+committed reply. The server waits in `+kChannelReply()+` until this handoff;
+a caller timeout before reply commit has the abandonment semantics below.
 
 [source,c]
 ----
@@ -1726,18 +2371,48 @@ Accepting another returns `+RK_ERR_SYNCH_CALL_BUSY+`.
 * After accept, a caller timeout abandons the reply, but the server must still
 close the active call.
 * Before accept, the caller donates priority to the server. After accept, the
-server adopts the caller's effective priority at acceptance, which may raise
-or lower it relative to its nominal priority. Competing callers receive
+server follows the caller's effective priority dynamically, as its base for the
+active invocation. This can raise or lower its nominal scheduling base; other
+live contributions still apply. Competing callers receive
 `+RK_ERR_CHANNEL_BUSY+`; the channel retains only the current transaction.
-Reply or caller timeout removes the adoption.
+After reply commit the server retains the caller's final priority until the
+caller resumes in `+kChannelCall()+`. Acquisition restores the server's base
+and recalculates its effective priority before it is released. Caller timeout
+withdraws the donation; the server must close the abandoned transaction.
 * `+kChannelReply()+` uses the channel and transaction identity returned by
 accept. A stale or completed call is rejected. A zero-byte reply may use
 `+NULL+`; other replies must be word multiples within the caller's capacity.
 * Reply data, actual length, and timeout cancellation commit before the caller
-is released. Closing an abandoned invocation copies no reply.
+is released. The server then blocks until the caller acquires the reply.
+Closing an abandoned invocation copies no reply.
 * `+RK_NO_WAIT+` is invalid for `+kChannelCall()+`. Use bounded ticks or
 `+RK_WAIT_FOREVER+`.
 * Tasks owning Mutexes cannot call, accept, or reply.
+
+==== Nested invocation and composed priority
+
+A task can be a server on one channel and a client on another. If C1 at
+priority 3 invokes S2 at nominal priority 12, and S2 is waiting on its own
+invocation of S3 at nominal priority 20, the urgency of C1 propagates through
+S2 to S3. S2's blocked state does not stop the donation.
+
+[source,text]
+----
+C1 (3) --call--> S2 (12 → 3) --call--> S3 (20 → 3)
+                 server/client          server
+----
+
+When S2 acquires the reply from S3, S3's invocation contribution is removed.
+When C1 acquires the reply from S2, S2's invocation contribution is removed.
+A mutex, Mailbox or buffer ceiling contribution that remains active is not
+discarded by either handoff. This is not a rule that resets to nominal
+priority at every reply; it is recomputation from the remaining relationships.
+
+.Accepted calls react to changes in the caller’s effective priority
+image::41-invocation-adoption.svg["Accepted calls react to changes in the caller’s effective priority",width=100%,align=center]
+
+.Timeout before or after acceptance
+image::42-invocation-timeout.svg["Timeout before or after acceptance",width=100%,align=center]
 
 ==== Channel lifetime
 
@@ -1767,14 +2442,8 @@ owned-message list, and allocation/receive wait state; the TCB retains one
 pointer to it. `+RK_MESG_SEND_ONLY+` enables allocation and sending;
 `+RK_MESG_SEND_RECV+` additionally enables `+kMesgWait()+`.
 
-[source,mermaid]
-----
-flowchart LR
-    P["Pool"] -->|"allocate"| S["Sender owns"]
-    S -->|"send transfers ownership"| E["Endpoint owns"]
-    E -->|"wait returns pointer"| R["Receiver owns"]
-    R -->|"free"| P
-----
+.Asynchronous message ownership transfer
+image::43-async-ownership.svg["Asynchronous message ownership transfer",width=100%,align=center]
 
 A successful send means the receiver endpoint owns the message object. The
 sender must not touch it again. If a receiver is waiting, it becomes ready with
@@ -1836,6 +2505,9 @@ need a priority ceiling.
 
 ==== Pool priority ceiling
 
+.A pool ceiling moves with message ownership
+image::44-async-pool-ceiling.svg["A pool ceiling moves with message ownership",width=100%,align=center]
+
 The bounded resource is the message pool. If all blocks are owned, an urgent
 task can wait in `+kMesgAlloc()+` while lower-priority tasks hold those blocks.
 
@@ -1862,18 +2534,8 @@ A timeout on `+kMesgAlloc()+` bounds how long the caller waits. The ceiling boun
 the priority inversion caused by lower-priority owners of the scarce blocks.
 These solve different parts of the same resource-exhaustion case.
 
-[source,mermaid]
-----
-sequenceDiagram
-    participant L as Lower-priority owner
-    participant P as Message pool
-    participant H as Urgent allocator
-    L->>P: owns last block
-    H->>P: alloc waits
-    P->>L: apply pool ceiling
-    L->>P: free or transfer block
-    P->>H: direct allocation handoff
-----
+.The pool ceiling follows the owning task
+image::58-buffer-owner-priority.svg["The pool ceiling follows the owning task",width=100%,align=center]
 
 ==== Allocate, fill, and send
 
@@ -1952,7 +2614,7 @@ Sender identity is available through `+kMesgGetSenderHandle()+` and
 `+kMesgPayloadConst()+`, and `+RK_MESG_PAYLOAD(message, Type)+`.
 
 Asynchronous Direct Message requires `+RK_CONF_ASYNCH_MESG+` and is independent
-of `+RK_CONF_MESG_QUEUE+`. Endpoint state lives in application-owned endpoint
+of `+RK_CONF_MAILBOX+`. Endpoint state lives in application-owned endpoint
 objects; the message pool remains an application-owned Memory Partition.
 
 === Completion and ownership summary
@@ -1961,7 +2623,7 @@ objects; the message pool remains an application-owned Memory Partition.
 |===
 |Contract |Sender-side lifetime |Success means |Retained history
 |Synchronous Message |sender retains source while blocked |receiver copied payload |none
-|Invocation |caller retains request and reply buffers |server replied |none
+|Invocation |caller retains request and reply buffers |caller acquired the committed reply |none
 |Asynchronous Direct Message |ownership moves to endpoint |endpoint owns `+RK_MESG+` |queued message objects
 |===
 
@@ -1995,19 +2657,16 @@ must be disabled for ISR allocation.
 
 == Latest-state publication
 
+.MRM buffer lifecycle
+image::46-mrm-buffer-lifecycle.svg["MRM buffer lifecycle",width=100%,align=center]
+
 === Most-Recent Message
 
 MRM is a non-blocking 1:N protocol for publishing the latest complete state.
 New readers never walk through a backlog of obsolete samples.
 
-[source,mermaid]
-----
-flowchart LR
-    W["One writer"] -->|"publish current version"| M["MRM"]
-    M --> R1["Reader A"]
-    M --> R2["Reader B"]
-    M --> R3["Reader C"]
-----
+.Readers of different MRM versions
+image::47-mrm-reader-snapshots.svg["Readers of different MRM versions",width=100%,align=center]
 
 Use MRM when:
 
@@ -2047,7 +2706,12 @@ RK_ERR err = kMRMInit(&stateMrm,
 K_ASSERT(err == RK_ERR_SUCCESS);
 ----
 
-Use static zero-initialised storage for the `+RK_MRM_BUF+` pool.
+Use static zero-initialised storage for the `+RK_MRM_BUF+` pool. Initialise
+the MRM in the publishing task (not in `+kApplicationInit()+` on its behalf);
+the calling task is recorded as the fixed publisher. Only that task may
+reserve and publish; a different task is rejected in checked builds. For
+dynamic MRM, creation likewise records the creating task as publisher and
+destruction must be performed by that task.
 
 `+kMRMCreate()+` allocates only the MRM control object. The control-buffer and
 payload arrays remain application-owned. Before `+kMRMDestroy()+`, ensure no
@@ -2105,18 +2769,16 @@ before the first publication.
 
 == Deterministic memory
 
+.Fixed-block allocator layout (ordinary non-blocking partition)
+image::51-allocator-memory-layout.svg["Fixed-block allocator layout (ordinary non-blocking partition)",width=100%,align=center]
+
 === Memory Partitions
 
 A Memory Partition allocates homogeneous fixed-size blocks from
 application-supplied storage.
 
-[source,mermaid]
-----
-flowchart LR
-    P["Fixed block pool"] --> A["allocate one block"]
-    A --> U["application owns block"]
-    U -->|"free exactly once"| P
-----
+.Fixed-size memory blocks are recycled
+image::11-partition-free-list.svg["Fixed-size memory blocks are recycled",width=100%,align=center]
 
 Allocation and free are immediate. They do not wait or affect task priority.
 There is no variable-size search, splitting, coalescing, or general
@@ -2165,19 +2827,23 @@ RK_ERR err = kMemPartitionFree(&logMemory, recordPtr);
 K_ASSERT(err == RK_ERR_SUCCESS);
 ----
 
-Inspect one partition property without changing it:
+Inspect the partition without changing it:
 
 [source,c]
 ----
-UINT freeBlocks;
-RK_ERR err = kMemPartitionQuery(&logMemory,
-                                RK_MEM_COUNT_FREE,
-                                &freeBlocks);
+RK_QUERY_INFO info;
+RK_ERR err = kMemPartitionQuery(&logMemory, &info);
+if (err == RK_ERR_SUCCESS)
+{
+    ULONG freeBlocks = info.data.memPartition.nFreeBlocks;
+    ULONG totalBlocks = info.data.memPartition.nMaxBlocks;
+    ULONG blockBytes = info.data.memPartition.blkSize;
+    /* Use these sampled values for diagnostics. */
+}
 ----
 
-The selector may be `+RK_MEM_COUNT_FREE+`, `+RK_MEM_COUNT_TOTAL+`, or
-`+RK_MEM_BLKSIZE+`. The last returns the actual word-rounded block size in
-bytes.
+The word-rounded block size is in bytes. The snapshot does not reserve a
+block. Use `+kMemPartitionAlloc()+` to obtain ownership.
 
 Block size is rounded up to a word boundary. The pool must be aligned, sized for
 the rounded block geometry, and contain at least one block. Allocation does not
@@ -2195,7 +2861,7 @@ for each family.
 #define RK_CONF_DYNAMIC_SEMAPHORES_MAX   4U
 #define RK_CONF_DYNAMIC_MUTEXES_MAX      4U
 #define RK_CONF_DYNAMIC_SLEEP_QUEUES_MAX 2U
-#define RK_CONF_DYNAMIC_MESG_QUEUES_MAX  4U
+#define RK_CONF_DYNAMIC_MAILBOXES_MAX  4U
 #define RK_CONF_DYNAMIC_BROADCAST_MESGS_MAX 2U
 #define RK_CONF_DYNAMIC_TIMERS_MAX       2U
 #define RK_CONF_DYNAMIC_MRMS_MAX         1U
@@ -2230,6 +2896,9 @@ directly inside an `+RK_CONF_DYNAMIC_OBJECTS+` feature guard.
 
 === Static and dynamic forms
 
+.Intrusive circular doubly linked list used in bounded storage structures
+image::60-circular-doubly-linked-list.svg["Intrusive circular doubly linked list used in bounded storage structures",width=100%,align=center]
+
 [cols=",,",options="header",]
 |===
 |Property |Static object |Dynamic object
@@ -2246,7 +2915,7 @@ Create allocates the kernel control block, not every buffer referenced by it.
 |===
 |Dynamic family |Storage remaining application-owned
 |Semaphore, Mutex, Sleep Queue |none
-|Message Queue or Mailbox |message buffer supplied to `+Create+`
+|Mailbox |single aligned message slot supplied to `+Create+`
 |Broadcast Message |single frame buffer supplied to `+kBroadcastMesgCreate()+`
 |Timer |callback argument and anything it references
 |MRM |`+RK_MRM_BUF+` array and payload pool supplied to `+kMRMCreate()+`
@@ -2282,39 +2951,27 @@ Create and Destroy take the address of the typed handle variable. A failed
 Create leaves the output handle `+NULL+`. A successful Destroy clears the handle
 variable supplied to it and returns the control block to its family pool.
 
-For a Message Queue, only the control block is dynamic:
+For a Mailbox, only its control block is dynamic:
 
 [source,c]
 ----
-#define WORK_DEPTH 4U
+static RK_MAILBOX_HANDLE workBox = NULL;
+static ULONG workStorage[2] K_ALIGN(RK_WORD_SIZE);
 
-typedef struct
-{
-    ULONG command;
-    ULONG argument;
-} WorkItem;
+RK_ERR err = kMailboxCreate(&workBox, workStorage, 2UL, NULL);
+K_ASSERT((err == RK_ERR_SUCCESS) && (workBox != NULL));
 
-static RK_MESG_QUEUE_HANDLE workQueue = NULL;
-
-RK_DECLARE_MESG_QUEUE_BUF(workStorage,
-                          WorkItem,
-                          WORK_DEPTH)
-
-RK_ERR err = kMesgQueueCreate(&workQueue,
-                              workStorage,
-                              RK_MESGQ_MESG_SIZE(WorkItem),
-                              WORK_DEPTH);
-K_ASSERT((err == RK_ERR_SUCCESS) && (workQueue != NULL));
-
-/* Use workQueue through the ordinary Message Queue operations. */
-
-/* First stop users and drain the queue. */
-err = kMesgQueueDestroy(&workQueue);
-K_ASSERT((err == RK_ERR_SUCCESS) && (workQueue == NULL));
+/* Use kMailboxSend / kMailboxRecv. Stop users and drain first. */
+err = kMailboxDestroy(&workBox);
+K_ASSERT((err == RK_ERR_SUCCESS) && (workBox == NULL));
 ----
 
-`+workStorage+` is not released by Destroy. It is application storage and may be
-reused only after successful destruction.
+The application retains the backing slot. For a statically declared Mailbox
+use `+kMailboxDeinit()+`, not dynamic Destroy. Both require an empty slot and
+empty wait queues. Neither frees the contents of an application message list.
+
+.Dynamic Mailbox control-block storage is separate from the slot
+image::52-dynamic-object-storage.svg["Dynamic Mailbox control-block storage is separate from the slot",width=100%,align=center]
 
 === Destruction requires quiescence
 
@@ -2327,7 +2984,7 @@ must stop new users and allow current operations to finish.
 |Semaphore |no waiting tasks; a stored count may be discarded
 |Mutex |unlocked, no owner, no waiting tasks
 |Sleep Queue |no waiting tasks
-|Message Queue / Mailbox |empty, no waiting sender or receiver
+|Mailbox |empty, no waiting sender or receiver; remove external list users and stop callbacks
 |Broadcast Message |no waiting sender or receiver, active recipient, retained call, or ceiling membership
 |Timer |may be armed; Destroy cancels it before release
 |MRM |no outstanding reader reference and no reserved unpublished buffer
@@ -2370,15 +3027,8 @@ Each dynamic task consumes:
 * one TCB slot from the fixed kernel task pool;
 * one stack block from an application-selected Memory Partition.
 
-[source,mermaid]
-----
-flowchart LR
-    T["TCB pool"] --> S["Spawned task"]
-    P["Application stack partition"] --> S
-    S -->|"terminate"| C["PostProc cleanup"]
-    C --> T
-    C --> P
-----
+.Dynamic task and stack lifetime
+image::12-dynamic-task.svg["Dynamic task and stack lifetime",width=100%,align=center]
 
 Declare the task handle, entry, stack storage, and attributes.
 
@@ -2449,6 +3099,89 @@ many tasks may exist. A spawned periodic task must use
 
 '''''
 
+[[object-queries]]
+== Object queries and diagnostic snapshots
+
+V0.95.0 unifies object inspection around `+RK_QUERY_INFO+` and
+`+kQuery(objectPtr, &info)+`. A query copies a coherent snapshot in a critical
+section. It does not wait for an object condition, acquire ownership, reserve
+a resource, or establish a lifetime reference. A separate output buffer and
+a valid, initialised input object are required.
+
+The result contains `+objID+` (the discriminant), `+objName+`,
+`+objPtr+`, and one object-specific member of the `+data+` union.
+Select the member using the tag before reading it. Do not dereference a
+sampled pointer unless the application separately ensures its lifetime.
+
+[source,c]
+----
+RK_QUERY_INFO info;
+RK_ERR err = kQuery(&commandBox, &info);
+
+if (err == RK_ERR_SUCCESS && info.objID == RK_MAILBOX_KOBJ_ID)
+{
+    RK_BOOL occupied = info.data.mailbox.full;
+    ULONG nodes = info.data.mailbox.nItems;
+    ULONG senders = info.data.mailbox.waitingSenders;
+    /* Diagnostic observations; not a grant or reservation. */
+}
+----
+
+The typed queries `+kMemPartitionQuery()+`, `+kSemaphoreQuery()+`,
+`+kMutexQuery()+`, `+kSleepQueueQuery()+`, `+kMailboxQuery()+` and
+`+kBroadcastMesgQuery()+` all take the object and output snapshot pointer.
+`+kEventQuery(taskHandle, &info)+` addresses the task event register, which
+is not obtained by passing a TCB to the generic object query. Its snapshot
+is tagged `+RK_TASKHANDLE_KOBJ_ID+` and the `+data.task+` member includes
+`+flagsCurr+`, `+flagsReq+`, `+flagsOpt+`, task state, priority and other
+diagnostics.
+
+[cols="2,2,3",options="header"]
+|===
+|Object |Data member |Selected fields
+|Memory Partition |memPartition |blkSize (bytes), nMaxBlocks, nFreeBlocks, waitingTasks
+|Semaphore |semaphore |value, maxValue, waitOrder, waitingTasks
+|Mutex |mutex |lock, protocol, ownerPtr, mutexPrioCeiling, waitingTasks
+|Sleep Queue |sleepQueue |waitingTasks, waitOrder, lostSignals
+|Barrier |barrier |parties, arrived, generation, waitingTasks
+|Mailbox |mailbox |owner, full, mesgWords, waitingSenders, waitingReceivers, nItems
+|Broadcast Message |broadcastMesg |waitingReceivers, waitingSenders, activeReceivers, joinedTasks
+|Async endpoint |mesgEndpoint |mode, task, queuedMessages, ownedMessages, waitingReceivers, waitingAllocation
+|Channel |channel |mode, state, sender, receiver, receiverWaiting, transfer
+|Timer |timer |active, reload, period, nextTime
+|MRM |mrm |publisherHandle, currBufPtr, nFreeBuffers, currentUsers
+|===
+
+The union is configuration-dependent; only enabled object families appear.
+Query results are snapshots, not synchronization predicates. In particular,
+the inspected V0.95.0 implementation reports *physically linked waiters*
+for the usual wait-queue counts (including Mailbox senders/receivers) while
+the Broadcast Message receiver count filters for pending, non-expired
+receivers eligible to take a new frame. Committed broadcast recipients are
+reported separately as active receivers. A logically expired task may still
+be linked while PostProc or PendSV has not claimed the timeout; a resource
+grant must nonetheless skip it. Consequently a count can differ from the
+number of tasks eligible for immediate grant. Do not infer admission from
+a count: use the service's actual result.
+
+The Mailbox `+nItems+` field is neither queue depth nor a kernel-maintained
+counter. It starts at zero; the application may update it for its own linked
+list under the critical section protecting the list. The actual Mailbox
+still has only one slot. A Mailbox can be full with nItems zero in ordinary
+use, or advertise one head of a list with several nodes. This is not a
+generic queue service.
+
+The raw FIFO does not have the tagged kernel-object query contract; use
+its own empty/full functions with the same exclusion used for its reads and
+writes.
+
+A runnable example of snapshot usage is
+https://github.com/antoniogiacomelli/RK0/blob/main/app/examples/35_query_info.c[35_query_info.c].
+Use `+make PLATFORM=qemu ARCH=armv7m run-query-info-regression+` and the
+release counterpart to check this configuration.
+
+'''''
+
 == Trace and fault handling
 
 === Trace console
@@ -2479,7 +3212,7 @@ visible characters plus the terminating NUL.
 |Command |Use
 |`+top+` |Task state, effective and nominal priority, dispatches, CPU accounting, and stack watermark
 |`+list kobjects+` |Registered objects and last operation
-|`+list kmesg+` |Queue depth, Broadcast Message frame activity, and waiting senders or receivers
+|`+list kmesg+` |Mailbox occupancy/list count, Broadcast Message frame activity, and waiting senders or receivers
 |`+list kipc+` |Task-backed Synchronous/Invocation and Asynchronous Direct Message state
 |`+list ksema+` |Semaphore and Mutex state
 |`+list kmem+` |Partition block size and free count
@@ -2496,7 +3229,7 @@ causality.
 
 The optional application helper in `+app/inc/logger.h+` and
 `+app/src/logger.c+` provides deferred formatted output. It is separate from the
-Trace console and does not require Message Queue, Broadcast Message, or direct
+Trace console and does not require Mailbox, Broadcast Message, or direct
 message-passing support.
 
 Include `+logger.h+` and initialise the logger once from
@@ -2547,6 +3280,9 @@ argument evaluation still occurs at their call sites.
 
 === Error Handling
 
+.Diagnosing a kernel fault
+image::48-fault-trace.svg["Diagnosing a kernel fault",width=100%,align=center]
+
 In checked builds, invalid API use can call `+kErrHandler()+` in addition to
 returning an error. Configure it for the application's fault policy: halt,
 capture evidence, reset, or transfer control to a safety mechanism.
@@ -2579,6 +3315,9 @@ which priority dependency the kernel can observe.
 
 === Completion and retention matrix
 
+.Different communication contracts have different completion points
+image::30-message-completion.svg["Different communication contracts have different completion points",width=100%,align=center]
+
 [cols=",,,",options="header",]
 |===
 |Need |Choose |Success means |Retention
@@ -2587,14 +3326,28 @@ which priority dependency the kernel can observe.
 |Wait for a future notification |Sleep Queue |the task was signalled after waiting began |no latch
 |Guard shared state |Mutex |caller owns the lock |ownership until unlock
 |Wait on shared-state predicate |Condition Variable |wake completed and Mutex was reacquired |predicate remains application state
-|Preserve bounded message history |Message Queue |message copied to receiver or queue |bounded FIFO
+|Transfer one pending value to one competing receiver |public Mailbox |complete message copied to slot or receiver |one pending value
+|Send to a known consuming task |owned Mailbox |complete message copied; full-slot waiter donates urgency to owner |one pending value
+|Preserve bounded record history |Mailbox + fixed-block linked list |node appended and head published by application policy |pool-bounded record list
+|Retain ordered bytes |FIFO |returned byte count moved |bounded byte stream
+|Wait for data/space in a byte stream |monitor pipe |predicate satisfied and returned bytes moved, or closure observed |bounded byte stream
 |Keep one pending newest value |overwrite Mailbox |one-slot value replaced or delivered |newest slot
 |Deliver to present waiters |Broadcast Message |frame committed to all waiting receivers |one frame until selected receivers copy it; none for future readers
 |Transfer a pool-backed message |Asynchronous Direct Message |endpoint owns `+RK_MESG+` |queued message objects
 |Deliver directly and wait for copy |Synchronous Message |receiver copied payload |none
-|Invoke a server and receive result |Invocation |server replied |none
+|Invoke a server and receive result |Invocation |caller acquired reply; server handoff completes |none
 |Publish latest state to many readers |MRM |complete value became current |latest safe version(s)
 |===
+
+The central priority mechanism is not a single protocol. It recalculates and
+propagates live contributions, preserving an ownership ceiling when an
+independent inheritance donation is withdrawn.
+
+.Independent withdrawal of a priority contribution
+image::45-composed-priorities.svg["Independent withdrawal of a priority contribution",width=100%,align=center]
+
+.Priority propagation follows the next dependency recipient
+image::56-central-priority-propagation.svg["Priority propagation follows the next dependency recipient",width=100%,align=center]
 
 === Selection questions
 
@@ -2618,13 +3371,17 @@ scheduling semantics.
 === Common distinctions
 
 * A Signal is one-way. Signalling never waits for a reply.
-* A successful queue send means admission or direct copy to a waiting receiver;
-it does not mean processing completed.
+* A successful Mailbox send means commitment to the one slot or direct copy
+to a waiting receiver; it does not mean processing completed.
+* An application-managed queue defines its own admission, ordering, lifetime,
+and exhaustion policy; a Mailbox only coordinates publication of its head.
+* A FIFO returns the actual number of bytes moved; a pipe adds waiting and
+closure using explicit monitor predicates.
 * A successful Broadcast Message send commits a frame to the present waiting
 cohort; it does not wait for their copies or application processing.
 * A successful Synchronous Message means the receiver copied the payload; it
 does not imply a reply.
-* Invocation includes a reply and therefore has a later completion boundary.
+* Invocation completes through caller receipt of the reply, not merely server reply commitment.
 * A successful Asynchronous Direct Message send transfers ownership; it does
 not wait for receiver execution.
 * MRM provides safe latest-state access. It does not notify or wake consumers.
@@ -2649,14 +3406,13 @@ and time conversion. Declaration macros reserve application storage.
 |`+RK_WORD_SIZE+` |bytes in one `+ULONG+` |common sizing unit
 |`+RK_TYPE_WORD_COUNT(Type)+` |`+sizeof(Type)+` rounded to words |Memory Partition blocks
 |`+RK_TYPE_SIZE_POW2_WORDS(Type)+` |1, 2, 4, 8, or 16 words |lower-level slot sizing
-|`+RK_MESGQ_MESG_SIZE(Type)+` |Queue slot width in words |Queue or Mailbox init
-|`+RK_MESGQ_BUF_SIZE(Type, N)+` |total Queue backing words |explicit Queue arrays
+|`+RK_DECLARE_MAILBOX(Name, Buf, Words)+` |one aligned slot and zero-initialised control block |Mailbox init
 |`+RK_BROADCAST_MESG_SIZE(Type)+` |Broadcast Message frame width in words |broadcast initialisation and frame storage
 |`+RK_MESG_BLOCK_SIZE_BYTES(Type)+` |`+RK_MESG+` header plus word-aligned payload |direct-message block
 |`+RK_MESG_POOL_WORDS(Type, N)+` |total direct-message pool words |direct-message arrays
 |===
 
-Message Queue payloads and Broadcast Message frames are limited to 1, 2, 4,
+Mailbox payloads and Broadcast Message frames are limited to 1, 2, 4,
 or 8 words. A larger type may round to 16 words, but initialisation rejects it.
 Source and destination buffers must cover the full configured rounded size.
 
@@ -2696,52 +3452,36 @@ kMesgPoolInit(&asyncPool,
 |`+RK_DECLARE_TASK+` |entry prototype, aligned static stack, handle |`+kTaskInit()+` / `+kCreateTask()+`
 |`+RK_DECLARE_DYNAMIC_TASK+` |entry prototype and handle |`+kTaskSpawn()+`
 |`+RK_DECLARE_DYNAMIC_STACK_POOL+` |stack Memory Partition and blocks |`+kMemPartitionInit()+`
-|`+RK_DECLARE_MESG_QUEUE_BUF+` / `+RK_DECLARE_MESG_QUEUE+` |Queue storage; optionally control block |`+kMesgQueueInit()+`
-|`+RK_DECLARE_MBOX_BUF+` / `+RK_DECLARE_MBOX+` |one-slot Queue storage; optionally Mailbox |`+kMboxInit()+`
+|`+RK_DECLARE_MAILBOX+` |aligned one-slot storage and Mailbox control block |`+kMailboxInit()+`
 |`+RK_DECLARE_BROADCAST_MESG+` |broadcast control block and one aligned frame |`+kBroadcastMesgInit()+` / `+kBroadcastMesgInitCeiling()+`
 |`+RK_DECLARE_MESG_POOL_BUF+` / `+RK_DECLARE_MESG_POOL+` |direct-message blocks; optionally partition |`+kMesgPoolInit()+`
 |`+RK_DECLARE_MEM_POOL+` |word-aligned fixed blocks |`+kMemPartitionInit()+`
 |`+RK_INIT_OBJ_PARTITIONS+` |bounded dynamic control-block pools |once before Create calls
 |===
 
-Queue and Mailbox helpers encode payload type and capacity only into the C
-array size. Broadcast Message helpers similarly encode one frame's type into
-the storage size. The kernel does not retain that C type. Pass matching sizes
-and, for queues, capacity to initialisation.
+Mailbox declarations specify a slot width in words, not a C type or queue depth.
+A frame of two words can be represented explicitly:
 
 [source,c]
 ----
 typedef struct
 {
-    UINT command;
+    ULONG command;
     ULONG value;
 } Request_t;
 
-RK_DECLARE_MESG_QUEUE(requestQueue,
-                      requestStorage,
-                      Request_t,
-                      4U)
+RK_DECLARE_MAILBOX(requestBox, requestStorage, 2U)
 
-kMesgQueueInit(&requestQueue,
-               requestStorage,
-               RK_MESGQ_MESG_SIZE(Request_t),
-               4U);
+kMailboxInit(&requestBox, requestStorage, 2UL, NULL);
 
-RK_DECLARE_MESG_POOL(requestPool,
-                     requestPoolStorage,
-                     Request_t,
-                     4U)
-
-kMesgPoolInit(&requestPool,
-              requestPoolStorage,
-              sizeof(Request_t),
-              4U,
-              2U);
+RK_DECLARE_MESG_POOL(requestPool, requestPoolStorage, Request_t, 4U)
+kMesgPoolInit(&requestPool, requestPoolStorage, sizeof(Request_t), 4U, 2U);
 ----
 
-Use a Queue when RK0 should copy values into bounded slots. Use a
-direct-message pool when a task-addressed endpoint should take ownership of an
-allocated message object.
+Use a Mailbox when the kernel should coordinate one complete copied message.
+Use a direct-message pool when a task-addressed endpoint should take
+ownership of allocated message objects. Check that both message operands hold
+the configured number of full words, including any padding.
 
 All declaration macros reserve application storage. Its lifetime must cover
 every task and kernel path that can reference it.
@@ -2751,14 +3491,14 @@ every task and kernel path that can reference it.
 [cols=",,",options="header",]
 |===
 |Macro |Meaning |Important constraint
-|`+RK_MS_TO_TICKS(ms)+` |milliseconds divided by tick interval |truncates by default; optional switch rounds a positive sub-tick value to 1
+|`+RK_MS_TO_TICKS(ms)+` |milliseconds divided by tick interval |rounds every fractional tick up by default; OFF truncates
 |`+RK_TICKS_TO_MS(ticks)+` |ticks multiplied by tick interval |does not saturate on overflow
 |`+RK_RUNNING_TID+` |ID of running task |use after scheduling starts
 |`+RK_RUNNING_PRIO+` |current effective priority |may include inheritance or ceiling
 |`+RK_RUNNING_NOM_PRIO+` |assigned nominal priority |excludes temporary change
 |`+RK_RUNNING_HANDLE+` |running task handle |task context after scheduler start
 |`+RK_RUNNING_NAME+` |pointer to running task name |task owns the string
-|`+RK_TASK_TID(handle)+` |ID of selected task |handle must be valid
+|`+RK_TASK_ID(handle)+` |ID of selected task |handle must be valid
 |`+RK_TASK_PRIO(handle)+` |effective priority of selected task |may reflect inheritance or boost
 |`+RK_TASKNAME_PTR(handle)+` |pointer to selected task name |directly dereferences handle
 |===

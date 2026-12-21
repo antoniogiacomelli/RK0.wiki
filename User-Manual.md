@@ -1,1 +1,3 @@
-[Manual](https://github.com/antoniogiacomelli/RK0/blob/main/docs/usermanual.pdf)
+# User Manual
+
+[Read the RK0 User Manual (PDF)](https://antoniogiacomelli.github.io/RK0/RK0_User_Manual.pdf)

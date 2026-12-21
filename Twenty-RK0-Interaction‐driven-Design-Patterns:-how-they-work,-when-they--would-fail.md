@@ -1,32 +1,8 @@
 # Twenty interaction design patterns for RK0
 
-This guide shows firmware engineers how to choose and use RK0 services to coordinate tasks and interrupt handlers in real-time applications. Each of the 20 patterns pairs a design problem with runnable C code and a UART trace. You can run the examples in QEMU or on a NUCLEO-F103RB to check when a task runs, which updates a receiver sees, and when/why its priority changes.
+<i should write something here> 
 
-Consider public Mailbox in patterns 9 and 10. A fan drive needs only the latest speed target, so its sender can overwrite a pending setting. A printer must receive every command in order, so its sender waits for space. The QEMU trace shows that the second send waited three ticks and the printer received both commands. If the sender had overwritten the slot, the first print job would have been lost.
-
-## Run the examples
-
-Extract `RK0_Board_Patterns.zip` and run one command from that directory. QEMU emulates the Cortex-M3 on an LM3S6965EVB. Either probe programs the NUCLEO-F103RB over SWD and replaces the application in flash.
-
-| Target or probe | Command |
-|---|---|
-| QEMU | `qemu-system-arm -M lm3s6965evb -nographic -kernel patterns-qemu.elf` |
-| ST-LINK | `st-flash --reset write patterns-f103rb.bin 0x08000000` |
-| J-Link | `JLinkExe -CommandFile flash-f103rb.jlink` |
-
-In a terminal, type AB and press Return at P12. At P13 type SER, press Backspace, type T and press Return. After the summary you can try more lines. Exit QEMU with Ctrl-A, then lowercase x.
-
-### Capture a board run
-
-For a board report, use the USART2 serial port at 115200 8N1. Select the probe’s virtual COM port if routed to USART2, or a serial bridge on PA2/PA3. With pySerial installed, list ports with `python3 -m serial.tools.list_ports -v`. Close other serial terminals and substitute your port below.
-
-```sh
-python3 board_report.py capture <port> eg.: /dev/tty.usbmodem233222
-```
-
-Press RESET after the capture tool opens the port. It answers both prompts and saves `board-uart.txt` and `board-report.html`. Open `qemu-report.html` in the kit to see the recorded emulator run.
-
-## Periodic execution
+O tiranossauro rex, mandou avisar. Que acabar com a malandragem, tem que prender e comer todosotários.
 
 ### 1. Time-triggered tasks on a common grid
 

@@ -1,6 +1,6 @@
 # Twenty interaction design patterns for RK0
 
-<i should write something here> 
+_i should write something here_
 
 O tiranossauro rex, mandou avisar. Que acabar com a malandragem, tem que prender e comer todosotários.
 

@@ -1,3 +1,4 @@
+
 # Twenty interaction design patterns for RK0
 
 _i should write something here_
@@ -13,7 +14,8 @@ static void periodic(unsigned role)
 {
     const Job *job = &jobs[role];
     RK_TICK release;
-    do {
+    do 
+    {
         kSleepRelease(job->period);
         release = kTaskGetRunningHandle()->wakeTime;
         RK_TICK work = job->work;
@@ -88,7 +90,8 @@ One trigger opens round 42 for probes A, B and C. Each posts its ID, round and r
 ```c
 static void collect(Sample s, ULONG round)
 {
-    if (s.round != round || s.id >= 3U || (accepted & (1UL << s.id))) {
+    if (s.round != round || s.id >= 3U || (accepted & (1UL << s.id))) 
+    {
         ++rejected;
         return;
     }
@@ -150,9 +153,9 @@ Two tasks may start when both LINK_UP and CLOCK_VALID hold. Give the application
 static ULONG waitForBoth(void)
 {
     ULONG both = LINK_UP | CLOCK_VALID;
-    kMutexLock(&publicLock, FOREVER);
+    kMutexLock(&publicLock, RK_WAIT_FOREVER);
     while ((levels & both) != both)
-        kCondVarWait(&changed, &publicLock, FOREVER);
+        kCondVarWait(&changed, &publicLock, RK_WAIT_FOREVER);
     ULONG result = levels;
     kMutexUnlock(&publicLock);
     return result;
@@ -160,7 +163,7 @@ static ULONG waitForBoth(void)
 
 static void publishLevel(ULONG bit)
 {
-    kMutexLock(&publicLock, FOREVER);
+    kMutexLock(&publicLock, RK_WAIT_FOREVER);
     levels |= bit;
     kCondVarBroadcast(&changed);
     kMutexUnlock(&publicLock);
@@ -184,10 +187,13 @@ P05 public mask=3 reader A=3 B=3
 An optical sensor reports three parts passing a gate. Post one counting-semaphore token per part. The accounting task consumes three tokens even when it first runs after the third pulse. Set the maximum from the admissible backlog and expose overflow. Add a FIFO of records if each part also has an ID or a timestamp to preserve.
 
 ```c
+#define NUM_PARTS 3
+
 static void accountForParts(void)
 {
-    for (unsigned i = 0; i < 3; ++i) {
-        kSemaphorePend(&parts, FOREVER);
+    for (unsigned i = 0; i < NUM_PARTS; ++i) 
+    {
+        kSemaphorePend(&parts, RK_WAIT_FOREVER);
         ++counted;
     }
 }
@@ -214,7 +220,7 @@ A temperature publisher lets displays subscribe or unsubscribe. Under the regist
 ```c
 static void notifyObserver(void)
 {
-    kMutexLock(&registryLock, FOREVER);
+    kMutexLock(&registryLock, RK_WAIT_FOREVER);
     Observer callback = subscription;
     kMutexUnlock(&registryLock);
     if (callback)
@@ -244,7 +250,7 @@ static void publishAndWait(ULONG record)
     publication = record;
     kEventSet(aTask, NOTIFY);
     kEventSet(bTask, NOTIFY);
-    kEventGet(ACK_A | ACK_B, RK_EVENT_ALL, NULL, FOREVER);
+    kEventGet(ACK_A | ACK_B, RK_EVENT_ALL, NULL, RK_WAIT_FOREVER);
 }
 
 static void copyAndAck(unsigned role)
@@ -276,9 +282,9 @@ A producer posts a print command to a printer task using ordinary blocking `kMai
 static void sendPrintJobs(void)
 {
     ULONG first = 11, second = 22;
-    kMailboxSend(&printer, &first, FOREVER);
+    kMailboxSend(&printer, &first, RK_WAIT_FOREVER);
     RK_TICK begin = kTickGet();
-    kMailboxSend(&printer, &second, FOREVER);
+    kMailboxSend(&printer, &second, RK_WAIT_FOREVER);
     blockedTicks = kTickGet() - begin;
 }
 
@@ -286,7 +292,7 @@ static void printTwo(void)
 {
     kSleep(3U);
     for (unsigned i = 0; i < 2; ++i)
-        kMailboxRecv(&printer, &printed[i], FOREVER);
+        kMailboxRecv(&printer, &printed[i], RK_WAIT_FOREVER);
 }
 ```
 
@@ -345,7 +351,7 @@ static void slotChanged(RK_MAILBOX *box)
 static void selectInputs(void)
 {
     RK_TASK_EVENT bits = 0;
-    kEventGet(NOTIFY | SECOND, RK_EVENT_ANY, &bits, FOREVER);
+    kEventGet(NOTIFY | SECOND, RK_EVENT_ANY, &bits, RK_WAIT_FOREVER);
     if (bits & NOTIFY)
         kMailboxRecv(&target, &selectedTarget, RK_NO_WAIT);
     if (bits & SECOND)
@@ -374,7 +380,8 @@ USART2 has two application-owned RK0 FIFOs. The receive interrupt puts incoming 
 static void receiveFromWire(void)
 {
     unsigned received = 0U, errors = 0U;
-    for (unsigned i = 0U; i < 16U; ++i) {
+    for (unsigned i = 0U; i < 16U; ++i) 
+    {
         int data = hardwareRead(&errors);
         if (data < 0)
             break;
@@ -425,20 +432,25 @@ The TTY edits a line as bytes arrive from the RX FIFO and delivers it on Return.
 ```c
 static void editByte(char ch)
 {
-    if (ch == '\n' && wasCR) {
+    if (ch == '\n' && wasCR) 
+    {
         wasCR = 0;
         return;
     }
     wasCR = (ch == '\r');
-    if (ch == '\r' || ch == '\n') {
-        if (!discardLine) {
+    if (ch == '\r' || ch == '\n') 
+    {
+        if (!discardLine) 
+        {
             line[length] = 0;
             memcpy(completeLine, line, length + 1U);
             ++lineCount;
         }
         length = 0;
         discardLine = 0;
-    } else if (ch == '\b' || ch == 127) {
+    } 
+    else if (ch == '\b' || ch == 127) 
+    {
         if (length)
             --length;
     } else if (length + 1U < sizeof(line)) {
@@ -470,12 +482,14 @@ A flash-writer task owns the current address and handles one event at a time. On
 ```c
 static void dispatch(ULONG event, ULONG id)
 {
-    if (event == PROGRAM && flashState == IDLE) {
+    if (event == PROGRAM && flashState == IDLE) 
+    {
         currentId = id;
         flashState = WAIT_DONE;
         armDevice();
     } else if (event == DEVICE_DONE && flashState == WAIT_DONE &&
-               id == currentId) {
+               id == currentId) 
+    {
         ++nextAddress;
         replyId = id;
         flashState = IDLE;
@@ -503,9 +517,11 @@ A maintenance job occupies a FIFO worker for 8 ticks. An urgent sample request a
 static void runWorker(void)
 {
     ULONG job;
-    for (unsigned i = 0; i < 2; ++i) {
-        kMailboxRecv(&workBox, &job, FOREVER);
-        if (job == 1U) {
+    for (unsigned i = 0; i < 2; ++i) 
+    {
+        kMailboxRecv(&workBox, &job, RK_WAIT_FOREVER);
+        if (job == 1U) 
+        {
             kEventSet(aTask, NOTIFY);
             kBusyDelay(8U);
         } else
@@ -541,7 +557,7 @@ static ULONG reserve(ULONG client)
 
 static ULONG reserveInMonitor(ULONG client)
 {
-    kMutexLock(&reserveLock, FOREVER);
+    kMutexLock(&reserveLock, RK_WAIT_FOREVER);
     ULONG granted = reserve(client);
     kMutexUnlock(&reserveLock);
     return granted;
@@ -550,7 +566,7 @@ static ULONG reserveInMonitor(ULONG client)
 static void serveReservation(void)
 {
     ULONG client;
-    kMailboxRecv(&reservations, &client, FOREVER);
+    kMailboxRecv(&reservations, &client, RK_WAIT_FOREVER);
     replies[client - 1U] = reserve(client);
     kEventSet(actors[client - 1U], NOTIFY);
 }
@@ -578,7 +594,7 @@ A priority-12 producer obtains the only asynchronous message block, from a pool 
 static void sendBlock(void)
 {
     RK_MESG *block;
-    kMesgAlloc(&blocks, &block, FOREVER);
+    kMesgAlloc(&blocks, &block, RK_WAIT_FOREVER);
     producerHeld = kTaskGetPrio(cTask);
     *RK_MESG_PAYLOAD(block, ULONG) = 77U;
     kMesgSend(bTask, block);
@@ -588,7 +604,7 @@ static void sendBlock(void)
 static void receiveBlock(void)
 {
     RK_MESG *block;
-    kMesgWait(RK_ANY_TASK, &block, FOREVER);
+    kMesgWait(RK_ANY_TASK, &block, RK_WAIT_FOREVER);
     receiverHeld = kTaskGetPrio(bTask);
     payloadSeen = *RK_MESG_PAYLOAD(block, ULONG);
     kMesgFree(block);
@@ -654,7 +670,7 @@ static void sendFrameFromISR(void)
 
 static void receiveFrame(unsigned role)
 {
-    kBroadcastMesgRecv(&syncFrame, &broadcastValue[role], FOREVER);
+    kBroadcastMesgRecv(&syncFrame, &broadcastValue[role], RK_WAIT_FOREVER);
 }
 ```
 
@@ -690,7 +706,7 @@ static void plotterServer(void)
     for (unsigned i = 0; i < 2; ++i) {
         RK_CHANNEL_CALL_DATA call;
         ULONG id;
-        kChannelAccept(&plotter, &call, &id, sizeof(id), NULL, FOREVER);
+        kChannelAccept(&plotter, &call, &id, sizeof(id), NULL, RK_WAIT_FOREVER);
         ULONG result = advanceOnce(id);
         if (i == 0U)
             kSleep(4U);

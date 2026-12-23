@@ -1,11 +1,13 @@
  
 ## Starting by the conclusion: What these patterns say about interaction-driven design (as I can't make it a meme)
 
-The common lesson is not “use a mailbox instead of a queue” or “put every protocol in the kernel.” It is that a useful abstraction must preserve the distinctions on which the application depends.
+> The common lesson is not “use a mailbox instead of a queue” or “put every protocol in the kernel.” 
+> It is that a useful abstraction must preserve the distinctions on which the application depends.
 
 Some distinctions belong to domain logic: a valid sensor round, a completed command line or an acceptable retry window. Some belong to an application coordination protocol: acknowledgements from every reader or two barriers separating writing, reading and reuse. Others are recurring relationships that RK0 can maintain directly: ownership carrying a ceiling, an invocation that remains open after acceptance, or a broadcast whose recipients are fixed before deferred dispatch.
 
-Those boundaries give a reader a method:
+
+### Those boundaries give a reader a method:
 
 1. **Describe the interaction before choosing storage.** Identify participants, information that must survive, ownership, completion and timing requirements.
 2. **Identify the progress dependencies.** Determine who must run or release something for each participant to proceed, including across calls and handoffs.

@@ -1,5 +1,5 @@
  
-## Starting by the conclusion: What these patterns say about interaction-driven design (as I can't make it a meme)
+## Starting by the conclusion: What these patterns say about interaction-driven design (because I do not have the nerve to say these are secrets only experts know... uhhhh paywall... )
 
 > The common lesson is not “use a mailbox instead of a queue” or “put every protocol in the kernel.” 
 > It is that a useful abstraction must preserve the distinctions on which the application depends.

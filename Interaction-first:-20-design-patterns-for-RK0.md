@@ -1,8 +1,6 @@
 # Design the interaction first: twenty real-time patterns with RK0
 
-## Starting by the conclusion
-
-## What these patterns say about interaction-driven design
+## Starting by the conclusion: What these patterns say about interaction-driven design
 
 The common lesson is not “use a mailbox instead of a queue” or “put every protocol in the kernel.” It is that a useful abstraction must preserve the distinctions on which the application depends.
 

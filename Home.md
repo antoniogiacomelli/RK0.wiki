@@ -1,4 +1,4 @@
-[User Manual](https://rkernel0.org/wp-content/uploads/2026/12/usermanual.pdf)
+[**U S E R_M A N U A L**](https://rkernel0.org/wp-content/uploads/2026/12/usermanual.pdf)
 
 ```shell
 

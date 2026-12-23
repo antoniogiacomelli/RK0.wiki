@@ -11,7 +11,7 @@ RK0 provides services for recurring relationships: ownership transfer, synchrono
 
 The following twenty patterns show how to make that division deliberately. Each begins with general usage, works through design questions in RK0, and then shows the participants, their configuration and the code implementing the interaction. The point is not that every pattern needs a dedicated service, or that generic primitives cannot be composed correctly. It is to identify the contract first and make its implementation—and its limits—visible.
 
-> **About the code and evidence.** Each example now includes its participating tasks, nominal priorities, kernel object declarations and initialisation, ownership bindings, backing storage and the code that performs both sides of the interaction. Hardware-specific register setup, the kernel boot sequence, diagnostic harnesses and routine error handling are outside these excerpts. Return values are shown where they determine the interaction (for instance timeout, empty input or reserve failure). Assume successful initialisation, valid board configuration and sufficient configured task/object capacity; real applications must check these assumptions and define failure policies. The examples are independent applications, not twenty modules to link together. The reported QEMU observations refer to the earlier fixtures; the expanded excerpts have been API-reviewed but not built or rerun.
+> **About the code and evidence.**  Assume successful initialisation, valid board configuration and sufficient configured task/object capacity; real applications must check these assumptions and define failure policies. The examples are independent applications, not twenty modules to link together. 
 
 ### Common task declarations and initialisation
 
@@ -22,9 +22,11 @@ Each example uses the following two **article-local** convenience macros. They e
 #include <string.h>
 
 #define DEMO_STACK_WORDS 256U
-#define DEMO_TASK(entry, name) \
+
+/* alias handy macros */
+#define TASK(entry, name) \
     RK_DECLARE_TASK(name##Handle, entry, name##Stack, DEMO_STACK_WORDS)
-#define DEMO_START(entry, name, argPtr, prio) \
+#define TASKINIT(entry, name, argPtr, prio) \
     kTaskInit(&name##Handle, entry, argPtr, #entry, name##Stack, \
               DEMO_STACK_WORDS, prio, RK_PREEMPT)
 
@@ -70,9 +72,9 @@ typedef struct
     RK_TICK release, begin, end;
 } Interval;
 
-DEMO_TASK(Acquisition, acquisition)
-DEMO_TASK(Control, control)
-DEMO_TASK(Telemetry, telemetry)
+TASK(Acquisition, acquisition)
+TASK(Control, control)
+TASK(Telemetry, telemetry)
 
 static const Job jobs[] = {{10, 2}, {20, 3}, {30, 1}};
 static Interval history[3][8];
@@ -113,9 +115,9 @@ VOID Telemetry(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Acquisition, acquisition, RK_NO_ARGS, 3U);
-    DEMO_START(Control, control, RK_NO_ARGS, 5U);
-    DEMO_START(Telemetry, telemetry, RK_NO_ARGS, 8U);
+    TASKINIT(Acquisition, acquisition, RK_NO_ARGS, 3U);
+    TASKINIT(Control, control, RK_NO_ARGS, 5U);
+    TASKINIT(Telemetry, telemetry, RK_NO_ARGS, 8U);
     /* No IPC object: the tasks share the scheduler's release epoch. */
 }
 ```
@@ -143,8 +145,8 @@ After an overrun, an application may catch up on missed work, skip obsolete rele
 Sampler is more urgent than Logger. The absence of an IPC object is intentional: the interaction is through processor availability.
 
 ```c
-DEMO_TASK(Sampler, sampler)
-DEMO_TASK(Logger, logger)
+TASK(Sampler, sampler)
+TASK(Logger, logger)
 static RK_TICK anchors[3], lateAt[3], loggerFirstRun;
 static RK_ERR elapsed[3];
 
@@ -169,8 +171,8 @@ VOID Logger(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Sampler, sampler, RK_NO_ARGS, 3U);
-    DEMO_START(Logger, logger, RK_NO_ARGS, 8U);
+    TASKINIT(Sampler, sampler, RK_NO_ARGS, 3U);
+    TASKINIT(Logger, logger, RK_NO_ARGS, 8U);
     /* No kernel object beyond the two tasks. */
 }
 ```
@@ -205,10 +207,10 @@ typedef struct
     ULONG round, id, value, reserved;
 } Sample;
 
-DEMO_TASK(SensorA, sensorA)
-DEMO_TASK(SensorB, sensorB)
-DEMO_TASK(SensorC, sensorC)
-DEMO_TASK(Collector, collector)
+TASK(SensorA, sensorA)
+TASK(SensorB, sensorB)
+TASK(SensorC, sensorC)
+TASK(Collector, collector)
 static RK_MAILBOX samples;
 static ULONG storage[4];
 static ULONG accepted, sum, rejected, average;
@@ -259,10 +261,10 @@ VOID Collector(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Collector, collector, RK_NO_ARGS, 2U);
-    DEMO_START(SensorA, sensorA, RK_NO_ARGS, 4U);
-    DEMO_START(SensorB, sensorB, RK_NO_ARGS, 5U);
-    DEMO_START(SensorC, sensorC, RK_NO_ARGS, 6U);
+    TASKINIT(Collector, collector, RK_NO_ARGS, 2U);
+    TASKINIT(SensorA, sensorA, RK_NO_ARGS, 4U);
+    TASKINIT(SensorB, sensorB, RK_NO_ARGS, 5U);
+    TASKINIT(SensorC, sensorC, RK_NO_ARGS, 6U);
     /* Four words per record; one pending slot; only Collector consumes. */
     kMailboxInit(&samples, storage, 4U, collectorHandle);
 }
@@ -298,9 +300,9 @@ typedef struct
 #define N_BUFFERS 3U
 #define READING_WORDS (sizeof(Reading) / sizeof(ULONG))
 
-DEMO_TASK(Publisher, publisher)
-DEMO_TASK(Controller, controller)
-DEMO_TASK(Display, display)
+TASK(Publisher, publisher)
+TASK(Controller, controller)
+TASK(Display, display)
 static RK_MRM speeds;
 static RK_MRM_BUF descriptors[N_BUFFERS];
 static ULONG storage[N_BUFFERS][READING_WORDS];
@@ -352,9 +354,9 @@ VOID Display(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Publisher, publisher, RK_NO_ARGS, 3U);
-    DEMO_START(Controller, controller, RK_NO_ARGS, 5U);
-    DEMO_START(Display, display, RK_NO_ARGS, 8U);
+    TASKINIT(Publisher, publisher, RK_NO_ARGS, 3U);
+    TASKINIT(Controller, controller, RK_NO_ARGS, 5U);
+    TASKINIT(Display, display, RK_NO_ARGS, 8U);
     kSemaBinInit(&controllerReady, 0U, RK_WAIT_FIFO);
     kSemaBinInit(&displayReady,    0U, RK_WAIT_FIFO);
 }
@@ -385,10 +387,10 @@ Two producer tasks update persistent conditions; two readers observe the same sh
 ```c
 #define LINK_UP     1UL
 #define CLOCK_VALID 2UL
-DEMO_TASK(LinkMonitor, linkMonitor)
-DEMO_TASK(ClockMonitor, clockMonitor)
-DEMO_TASK(ReaderA, readerA)
-DEMO_TASK(ReaderB, readerB)
+TASK(LinkMonitor, linkMonitor)
+TASK(ClockMonitor, clockMonitor)
+TASK(ReaderA, readerA)
+TASK(ReaderB, readerB)
 static RK_MUTEX publicLock;
 static RK_SLEEP_QUEUE changed;
 static ULONG levels, observedA, observedB;
@@ -437,10 +439,10 @@ VOID ReaderB(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(ReaderA, readerA, RK_NO_ARGS, 3U);
-    DEMO_START(ReaderB, readerB, RK_NO_ARGS, 4U);
-    DEMO_START(LinkMonitor, linkMonitor, RK_NO_ARGS, 6U);
-    DEMO_START(ClockMonitor, clockMonitor, RK_NO_ARGS, 7U);
+    TASKINIT(ReaderA, readerA, RK_NO_ARGS, 3U);
+    TASKINIT(ReaderB, readerB, RK_NO_ARGS, 4U);
+    TASKINIT(LinkMonitor, linkMonitor, RK_NO_ARGS, 6U);
+    TASKINIT(ClockMonitor, clockMonitor, RK_NO_ARGS, 7U);
     levels = 0;
     /* kCondVarInit initialises the associated PIP mutex as well. */
     kCondVarInit(&changed, &publicLock);
@@ -471,8 +473,8 @@ Detector posts three times before the lower-priority Accountant runs. The semaph
 
 ```c
 #define NUM_PARTS 3U
-DEMO_TASK(Detector, detector)
-DEMO_TASK(Accountant, accountant)
+TASK(Detector, detector)
+TASK(Accountant, accountant)
 static RK_SEMAPHORE parts;
 static UINT counted;
 
@@ -498,8 +500,8 @@ VOID Accountant(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Detector, detector, RK_NO_ARGS, 3U);
-    DEMO_START(Accountant, accountant, RK_NO_ARGS, 5U);
+    TASKINIT(Detector, detector, RK_NO_ARGS, 3U);
+    TASKINIT(Accountant, accountant, RK_NO_ARGS, 5U);
     /* Empty counting semaphore, three outstanding tokens permitted. */
     kSemaphoreInit(&parts, 0U, NUM_PARTS, RK_WAIT_FIFO);
     /* A binary semaphore (maximum 1) cannot preserve this burst. */
@@ -530,8 +532,8 @@ Registrar installs a static-lifetime callback; Publisher invokes it in its own c
 
 ```c
 typedef VOID (*Observer)(VOID);
-DEMO_TASK(Registrar, registrar)
-DEMO_TASK(Publisher, publisher)
+TASK(Registrar, registrar)
+TASK(Publisher, publisher)
 static RK_MUTEX registryLock;
 static Observer subscriptionPtr;
 static UINT notifications;
@@ -574,8 +576,8 @@ VOID Publisher(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Registrar, registrar, RK_NO_ARGS, 3U);
-    DEMO_START(Publisher, publisher, RK_NO_ARGS, 5U);
+    TASKINIT(Registrar, registrar, RK_NO_ARGS, 3U);
+    TASKINIT(Publisher, publisher, RK_NO_ARGS, 5U);
     kMutexInit(&registryLock, RK_PRIO_INHERITANCE, RK_NO_CEILING);
     subscriptionPtr = NULL;
 }
@@ -607,9 +609,9 @@ One publisher, two readers, one outstanding record. Task-event bits identify eac
 #define NOTIFY 1UL
 #define ACK_A  2UL
 #define ACK_B  4UL
-DEMO_TASK(Publisher, publisher)
-DEMO_TASK(ReaderA, readerA)
-DEMO_TASK(ReaderB, readerB)
+TASK(Publisher, publisher)
+TASK(ReaderA, readerA)
+TASK(ReaderB, readerB)
 static ULONG publication, copies[2][2];
 
 VOID Publisher(VOID *argsPtr)
@@ -645,9 +647,9 @@ VOID ReaderB(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Publisher, publisher, RK_NO_ARGS, 3U);
-    DEMO_START(ReaderA, readerA, RK_NO_ARGS, 5U);
-    DEMO_START(ReaderB, readerB, RK_NO_ARGS, 7U);
+    TASKINIT(Publisher, publisher, RK_NO_ARGS, 3U);
+    TASKINIT(ReaderA, readerA, RK_NO_ARGS, 5U);
+    TASKINIT(ReaderB, readerB, RK_NO_ARGS, 7U);
     /* Task event flags are initialised with each task, no event object. */
 }
 ```
@@ -675,8 +677,8 @@ A printer must retain an accepted command until the printer task receives it. A 
 Submitter sends two commands, while the sole printer receiver delays its first receive. The mailbox has one word of pending storage.
 
 ```c
-DEMO_TASK(Submitter, submitter)
-DEMO_TASK(Printer, printer)
+TASK(Submitter, submitter)
+TASK(Printer, printer)
 static RK_MAILBOX printer;
 static ULONG pendingCommand, printed[2];
 static RK_TICK blockedTicks;
@@ -703,8 +705,8 @@ VOID Printer(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Printer, printer, RK_NO_ARGS, 5U);
-    DEMO_START(Submitter, submitter, RK_NO_ARGS, 8U);
+    TASKINIT(Printer, printer, RK_NO_ARGS, 5U);
+    TASKINIT(Submitter, submitter, RK_NO_ARGS, 8U);
     /* One-word slot; only Printer receives; blocked sender may donate. */
     kMailboxInit(&printer, &pendingCommand, 1U, printerHandle);
 }
@@ -733,8 +735,8 @@ A fan controller may care about the latest requested speed, not every intermedia
 The more urgent Operator produces three replaceable targets before FanController inspects the slot. Unlike Pattern 9, receive is not used to drain a command history.
 
 ```c
-DEMO_TASK(Operator, operator)
-DEMO_TASK(FanController, fanController)
+TASK(Operator, operator)
+TASK(FanController, fanController)
 static RK_MAILBOX target;
 static ULONG pendingTarget, latest, secondPeek;
 
@@ -757,8 +759,8 @@ VOID FanController(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Operator, operator, RK_NO_ARGS, 3U);
-    DEMO_START(FanController, fanController, RK_NO_ARGS, 5U);
+    TASKINIT(Operator, operator, RK_NO_ARGS, 3U);
+    TASKINIT(FanController, fanController, RK_NO_ARGS, 5U);
     kMailboxInit(&target, &pendingTarget, 1U, fanControllerHandle);
     /* Same slot shape as Pattern 9; different update and read rules. */
 }
@@ -789,9 +791,9 @@ Two independent producers share a motor task, but have separate mailbox objects 
 ```c
 #define TARGET_CHANGED 1UL
 #define CALIBRATION    2UL
-DEMO_TASK(TargetSource, targetSource)
-DEMO_TASK(CalibrationSource, calibrationSource)
-DEMO_TASK(Motor, motor)
+TASK(TargetSource, targetSource)
+TASK(CalibrationSource, calibrationSource)
+TASK(Motor, motor)
 static RK_MAILBOX target, calibration;
 static ULONG targetSlot, calibrationSlot, selectedTarget, selectedCalibration;
 
@@ -833,9 +835,9 @@ VOID Motor(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(TargetSource, targetSource, RK_NO_ARGS, 3U);
-    DEMO_START(CalibrationSource, calibrationSource, RK_NO_ARGS, 4U);
-    DEMO_START(Motor, motor, RK_NO_ARGS, 6U);
+    TASKINIT(TargetSource, targetSource, RK_NO_ARGS, 3U);
+    TASKINIT(CalibrationSource, calibrationSource, RK_NO_ARGS, 4U);
+    TASKINIT(Motor, motor, RK_NO_ARGS, 6U);
     kMailboxInit(&target,      &targetSlot,      1U, motorHandle);
     kMailboxInit(&calibration, &calibrationSlot, 1U, motorHandle);
     kMboxInstallSendCbk(&target, SlotChanged_);
@@ -868,7 +870,7 @@ An ISR produces RX bytes and consumes TX bytes; UartOwner consumes RX and produc
 ```c
 #define RX_READY 1UL
 #define TX_SPACE 2UL
-DEMO_TASK(UartOwner, uartOwner)
+TASK(UartOwner, uartOwner)
 static RK_FIFO rxFifo, txFifo;
 static BYTE rxStorage[64] K_ALIGN(RK_WORD_SIZE);
 static BYTE txStorage[64] K_ALIGN(RK_WORD_SIZE);
@@ -964,7 +966,7 @@ VOID UartOwner(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(UartOwner, uartOwner, RK_NO_ARGS, 5U);
+    TASKINIT(UartOwner, uartOwner, RK_NO_ARGS, 5U);
     kFIFOInit(&rxFifo, rxStorage, sizeof rxStorage);
     kFIFOInit(&txFifo, txStorage, sizeof txStorage);
     /* UART interrupts remain disabled until UartOwner starts. */
@@ -997,8 +999,8 @@ The ISR publishes bytes into a FIFO; LineDiscipline edits them, then sends fixed
 #define RX_READY 1UL
 #define LINE_WORDS 8U
 #define LINE_BYTES (LINE_WORDS * sizeof(ULONG))
-DEMO_TASK(LineDiscipline, lineDiscipline)
-DEMO_TASK(Shell, shell)
+TASK(LineDiscipline, lineDiscipline)
+TASK(Shell, shell)
 static RK_FIFO rxFifo;
 static BYTE rxStorage[64] K_ALIGN(RK_WORD_SIZE);
 static RK_MAILBOX completed;
@@ -1104,8 +1106,8 @@ VOID Shell(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(LineDiscipline, lineDiscipline, RK_NO_ARGS, 4U);
-    DEMO_START(Shell, shell, RK_NO_ARGS, 6U);
+    TASKINIT(LineDiscipline, lineDiscipline, RK_NO_ARGS, 4U);
+    TASKINIT(Shell, shell, RK_NO_ARGS, 6U);
     kFIFOInit(&rxFifo, rxStorage, sizeof rxStorage);
     kMailboxInit(&completed, completedSlot, LINE_WORDS, shellHandle);
 }
@@ -1141,8 +1143,8 @@ typedef enum
 {
     IDLE, WAIT_DONE
 } FlashState;
-DEMO_TASK(Client, client)
-DEMO_TASK(Flash, flash)
+TASK(Client, client)
+TASK(Flash, flash)
 static RK_MAILBOX requests;
 static ULONG requestSlot, currentId, nextAddress, replyId;
 static volatile ULONG completedId;
@@ -1198,8 +1200,8 @@ VOID Flash(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Client, client, RK_NO_ARGS, 3U);
-    DEMO_START(Flash, flash, RK_NO_ARGS, 5U);
+    TASKINIT(Client, client, RK_NO_ARGS, 3U);
+    TASKINIT(Flash, flash, RK_NO_ARGS, 5U);
     kMailboxInit(&requests, &requestSlot, 1U, flashHandle);
     kMboxInstallSendCbk(&requests, RequestReady_);
     /* Device IRQ must be configured before armDevice can enable it. */
@@ -1230,9 +1232,9 @@ MaintenanceClient and UrgentClient submit separate jobs to a single Worker. The 
 
 ```c
 #define MAINTENANCE_STARTED 1UL
-DEMO_TASK(MaintenanceClient, maintenanceClient)
-DEMO_TASK(UrgentClient, urgentClient)
-DEMO_TASK(Worker, worker)
+TASK(MaintenanceClient, maintenanceClient)
+TASK(UrgentClient, urgentClient)
+TASK(Worker, worker)
 static RK_MAILBOX workBox;
 static ULONG slot;
 static RK_TICK urgentArrival, urgentStart;
@@ -1275,9 +1277,9 @@ VOID Worker(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(UrgentClient, urgentClient, RK_NO_ARGS, 3U);
-    DEMO_START(MaintenanceClient, maintenanceClient, RK_NO_ARGS, 5U);
-    DEMO_START(Worker, worker, RK_NO_ARGS, 8U);
+    TASKINIT(UrgentClient, urgentClient, RK_NO_ARGS, 3U);
+    TASKINIT(MaintenanceClient, maintenanceClient, RK_NO_ARGS, 5U);
+    TASKINIT(Worker, worker, RK_NO_ARGS, 8U);
     kMailboxInit(&workBox, &slot, 1U, workerHandle);
 }
 ```
@@ -1308,9 +1310,9 @@ Choose one of two builds. Clients compete for one resource; the reservation is s
 /* Build once with VIA_SERVER = 0 (monitor) and once with 1 (server). */
 #define VIA_SERVER 1
 #define REPLY 1UL
-DEMO_TASK(ClientA, clientA)
-DEMO_TASK(ClientB, clientB)
-DEMO_TASK(Server, server)
+TASK(ClientA, clientA)
+TASK(ClientB, clientB)
+TASK(Server, server)
 static RK_MUTEX reserveLock;
 static RK_MAILBOX reservations;
 static ULONG requestSlot, owner, replies[2];
@@ -1362,10 +1364,10 @@ VOID Server(VOID *argsPtr)
 VOID kApplicationInit(VOID)
 {
     owner = 0;
-    DEMO_START(ClientA, clientA, RK_NO_ARGS, 3U);
-    DEMO_START(ClientB, clientB, RK_NO_ARGS, 4U);
+    TASKINIT(ClientA, clientA, RK_NO_ARGS, 3U);
+    TASKINIT(ClientB, clientB, RK_NO_ARGS, 4U);
 #if VIA_SERVER
-    DEMO_START(Server, server, RK_NO_ARGS, 6U);
+    TASKINIT(Server, server, RK_NO_ARGS, 6U);
     kMailboxInit(&reservations, &requestSlot, 1U, serverHandle);
 #else
     kMutexInit(&reserveLock, RK_PRIO_INHERITANCE, RK_NO_CEILING);
@@ -1396,8 +1398,8 @@ A producer obtains scarce buffer storage, fills it and transfers it to a receive
 Producer and Receiver have explicit asynchronous messaging endpoints. A one-block pool imposes an ownership ceiling of priority 3.
 
 ```c
-DEMO_TASK(Producer, producer)
-DEMO_TASK(Receiver, receiver)
+TASK(Producer, producer)
+TASK(Receiver, receiver)
 static RK_MESG_ENDPOINT producerEndpoint, receiverEndpoint;
 RK_DECLARE_MESG_POOL(blocks, blockStorage, ULONG, 1U)
 static RK_PRIO producerHeld, producerAfter, receiverHeld, receiverAfter;
@@ -1427,8 +1429,8 @@ VOID Receiver(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Producer, producer, RK_NO_ARGS, 12U);
-    DEMO_START(Receiver, receiver, RK_NO_ARGS,  8U);
+    TASKINIT(Producer, producer, RK_NO_ARGS, 12U);
+    TASKINIT(Receiver, receiver, RK_NO_ARGS,  8U);
     kMesgEndpointInit(&producerEndpoint, producerHandle, RK_MESG_SEND_ONLY);
     kMesgEndpointInit(&receiverEndpoint, receiverHandle, RK_MESG_SEND_RECV);
     /* One transferable block, one ULONG payload, ownership ceiling 3. */
@@ -1461,9 +1463,9 @@ Two workers fill different halves of a frame and a display reads the result. Fin
 Two writers and Display participate in both barriers. Each barrier has a party count of three; the second barrier closes the reading phase.
 
 ```c
-DEMO_TASK(WorkerA, workerA)
-DEMO_TASK(WorkerB, workerB)
-DEMO_TASK(Display, display)
+TASK(WorkerA, workerA)
+TASK(WorkerB, workerB)
+TASK(Display, display)
 static RK_BARRIER filled, consumed;
 static ULONG halves[2], frames[2][2];
 
@@ -1498,9 +1500,9 @@ VOID Display(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(WorkerA, workerA, RK_NO_ARGS, 3U);
-    DEMO_START(WorkerB, workerB, RK_NO_ARGS, 5U);
-    DEMO_START(Display, display, RK_NO_ARGS, 7U);
+    TASKINIT(WorkerA, workerA, RK_NO_ARGS, 3U);
+    TASKINIT(WorkerB, workerB, RK_NO_ARGS, 5U);
+    TASKINIT(Display, display, RK_NO_ARGS, 7U);
     /* Both barriers have all three participants, no priority ceiling. */
     kBarrierInit(&filled,   3U);
     kBarrierInit(&consumed, 3U);
@@ -1534,10 +1536,10 @@ Three receiver tasks await frames, while Coordinator triggers the board ISR. A/B
 #define ACK_A   2UL
 #define ACK_B   4UL
 #define ACK_C   8UL
-DEMO_TASK(ReceiverA, receiverA)
-DEMO_TASK(ReceiverB, receiverB)
-DEMO_TASK(ReceiverC, receiverC)
-DEMO_TASK(Coordinator, coordinator)
+TASK(ReceiverA, receiverA)
+TASK(ReceiverB, receiverB)
+TASK(ReceiverC, receiverC)
+TASK(Coordinator, coordinator)
 static RK_BROADCAST_MESG syncFrame;
 static ULONG frameStorage, syncData, broadcastValue[3];
 static UINT cohortSize;
@@ -1585,10 +1587,10 @@ VOID Coordinator(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(ReceiverA, receiverA, RK_NO_ARGS, 3U);
-    DEMO_START(ReceiverB, receiverB, RK_NO_ARGS, 4U);
-    DEMO_START(ReceiverC, receiverC, RK_NO_ARGS, 5U);
-    DEMO_START(Coordinator, coordinator, RK_NO_ARGS, 8U);
+    TASKINIT(ReceiverA, receiverA, RK_NO_ARGS, 3U);
+    TASKINIT(ReceiverB, receiverB, RK_NO_ARGS, 4U);
+    TASKINIT(ReceiverC, receiverC, RK_NO_ARGS, 5U);
+    TASKINIT(Coordinator, coordinator, RK_NO_ARGS, 8U);
     kBroadcastMesgInit(&syncFrame, &frameStorage, 1U);
     /* Enable the RK0 deferred-processing task and initialise the board IRQ. */
 }
@@ -1618,8 +1620,8 @@ Client and the dedicated Plotter server share an invocation channel, not a mailb
 
 ```c
 #define CLOSED 1UL
-DEMO_TASK(Client, client)
-DEMO_TASK(Plotter, plotter)
+TASK(Client, client)
+TASK(Plotter, plotter)
 static RK_CHANNEL plotter;
 static ULONG lastId, cachedReply, paperLines, clientResult;
 static UINT cacheValid;
@@ -1673,8 +1675,8 @@ VOID Client(VOID *argsPtr)
 
 VOID kApplicationInit(VOID)
 {
-    DEMO_START(Client, client, RK_NO_ARGS, 3U);
-    DEMO_START(Plotter, plotter, RK_NO_ARGS, 8U);
+    TASKINIT(Client, client, RK_NO_ARGS, 3U);
+    TASKINIT(Plotter, plotter, RK_NO_ARGS, 8U);
     kChannelInit(&plotter, &plotterHandle, SYNCH_INVOCATION);
 }
 ```
@@ -1698,5 +1700,4 @@ Those boundaries give a reader a method:
 This is also why composition deserves scrutiny without being dismissed. Pattern 16 shows two structures implementing a shared reservation rule. Pattern 18 shows how individually valid synchronisation operations can still leave a required lifecycle transition unrepresented. Pattern 17 shows the alternative: represent the relationship explicitly and let the kernel maintain its scheduling consequences across task boundaries.
 
 The value of interaction-driven design is that these responsibilities are no longer accidental consequences of how the code happens to be assembled. They become part of the design that can be explained, checked and preserved when the implementation changes.
- 
-Copyright © Antonio Giacomelli · [rkernel0.org](https://rkernel0.org)
+ )

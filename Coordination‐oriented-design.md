@@ -1,12 +1,5 @@
  
-## Starting with the conclusion: What these patterns say about interaction-driven design 
-
-> The common lesson is not “use a mailbox instead of a queue” or “put every protocol in the kernel.” 
-> It is that a useful abstraction must preserve the distinctions on which the application depends.
-
-Some distinctions belong to domain logic: a valid sensor round, a completed command line or an acceptable retry window. Some belong to an application coordination protocol: acknowledgements from every reader or two barriers separating writing, reading and reuse. Others are recurring relationships that RK0 can maintain directly: ownership carrying a ceiling, an invocation that remains open after acceptance, or a broadcast whose recipients are fixed before deferred dispatch.
-
-This catalogue helps firmware engineers choose an RK0 service for a recurring coordination problem. A fan drive can replace an unread speed target. A printer must retain an accepted command. When a sensor sends the last free buffer, the receiver takes responsibility for storage the sensor will need again. Each pattern identifies the event that counts as success, the task that can make progress next, and the interval during which that task needs priority protection.
+## This catalogue helps firmware engineers choose an RK0 service for a recurring coordination problem. A fan drive can replace an unread speed target. A printer must retain an accepted command. When a sensor sends the last free buffer, the receiver takes responsibility for storage the sensor will need again. Each pattern identifies the event that counts as success, the task that can make progress next, and the interval during which that task needs priority protection.
  
 
 # Periodic execution

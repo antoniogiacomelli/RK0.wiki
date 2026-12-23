@@ -1,3 +1,4 @@
+[User Manual](https://rkernel0.org/wp-content/uploads/2026/12/usermanual.pdf)
 
 ```shell
 

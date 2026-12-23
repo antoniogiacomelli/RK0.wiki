@@ -21,6 +21,8 @@ The value of interaction-driven design is that these responsibilities are no lon
 
 ## Now, the text.
 
+> ⚠️ You should be acquainted with the Real-Time and Communication Model used in RK0.
+
 A command, a measurement and a notification can all fit into the same machine word. That does not make them interchangeable messages.
 
 A command may have to be executed exactly once. A measurement may become useless when a newer one arrives. A notification may simply tell a task to inspect something whose authoritative state is stored elsewhere. Choosing a queue before making those distinctions settles an implementation detail while leaving the actual design undecided.

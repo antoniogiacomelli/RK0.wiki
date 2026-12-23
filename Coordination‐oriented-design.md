@@ -1,5 +1,5 @@
  
-## This catalogue helps firmware engineers choose an RK0 service for a recurring coordination problem. A fan drive can replace an unread speed target. A printer must retain an accepted command. When a sensor sends the last free buffer, the receiver takes responsibility for storage the sensor will need again. Each pattern identifies the event that counts as success, the task that can make progress next, and the interval during which that task needs priority protection.
+**This catalogue helps firmware engineers choose an RK0 service for a recurring coordination problem. A fan drive can replace an unread speed target. A printer must retain an accepted command. When a sensor sends the last free buffer, the receiver takes responsibility for storing what the sensor will need next. Each pattern identifies the event that counts as success, the task that can make progress next, and the interval during which that task needs priority protection.**
  
 
 # Periodic execution

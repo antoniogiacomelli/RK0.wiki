@@ -241,6 +241,21 @@ If three parts pass an optical gate before the accounting task runs, three occur
 ```c
 #define NUM_PARTS 3
 
+#define NUM_PARTS 3U
+
+static RK_SEMAPHORE parts;
+static UINT counted;
+
+static void init(void)
+{
+    kSemaphoreInit(&parts, 0U, NUM_PARTS, RK_WAIT_FIFO);
+}
+
+static void partDetected(void)
+{
+    kSemaphorePost(&parts);
+}
+
 static void accountForParts(void)
 {
     for (unsigned i = 0; i < NUM_PARTS; ++i) {
@@ -248,8 +263,8 @@ static void accountForParts(void)
         ++counted;
     }
 }
-```
 
+```
 The fixture posts once per part. Three posts yield three consumed tokens; setting the same event bit three times yields one latched indication. The design decision is whether coalescing is permitted, not whether flags or semaphores are generally better.
 
 ## 7. Notify observers without holding their route to progress

@@ -1,5 +1,27 @@
 # Design the interaction first: twenty real-time patterns with RK0
 
+## Starting by the conclusion
+
+## What these patterns say about interaction-driven design
+
+The common lesson is not “use a mailbox instead of a queue” or “put every protocol in the kernel.” It is that a useful abstraction must preserve the distinctions on which the application depends.
+
+Some distinctions belong to domain logic: a valid sensor round, a completed command line or an acceptable retry window. Some belong to an application coordination protocol: acknowledgements from every reader or two barriers separating writing, reading and reuse. Others are recurring relationships that RK0 can maintain directly: ownership carrying a ceiling, an invocation that remains open after acceptance, or a broadcast whose recipients are fixed before deferred dispatch.
+
+Those boundaries give a reader a method:
+
+1. **Describe the interaction before choosing storage.** Identify participants, information that must survive, ownership, completion and timing requirements.
+2. **Identify the progress dependencies.** Determine who must run or release something for each participant to proceed, including across calls and handoffs.
+3. **Choose where each obligation is maintained.** Use a kernel service where its contract matches; make remaining application protocols explicit.
+4. **Test the boundaries, not only the happy path.** Delay a receiver, overlap generations, fill storage, let a timeout race with completion, or change who owns a resource.
+5. **Compare implementations under the same contract.** Matching payloads or final counters does not establish matching progress, priority or timing behaviour.
+
+This is also why composition deserves scrutiny without being dismissed. Pattern 16 shows two structures implementing a shared reservation rule. Pattern 18 shows how individually valid synchronisation operations can still leave a required lifecycle transition unrepresented. Pattern 17 shows the alternative: represent the relationship explicitly and let the kernel maintain its scheduling consequences across task boundaries.
+
+The value of interaction-driven design is that these responsibilities are no longer accidental consequences of how the code happens to be assembled. They become part of the design that can be explained, checked and preserved when the implementation changes.
+
+## Now, the text.
+
 A command, a measurement and a notification can all fit into the same machine word. That does not make them interchangeable messages.
 
 A command may have to be executed exactly once. A measurement may become useless when a newer one arrives. A notification may simply tell a task to inspect something whose authoritative state is stored elsewhere. Choosing a queue before making those distinctions settles an implementation detail while leaving the actual design undecided.
@@ -787,23 +809,6 @@ static void plotterServer(void)
 
 Request 71 times out after acceptance; the client waits for closure and retries the same ID. The saved result is returned and the modelled paper advance remains one. This is a bounded retry protocol, not a general exactly-once guarantee for physical devices.
 
-## What these patterns say about interaction-driven design
-
-The common lesson is not “use a mailbox instead of a queue” or “put every protocol in the kernel.” It is that a useful abstraction must preserve the distinctions on which the application depends.
-
-Some distinctions belong to domain logic: a valid sensor round, a completed command line or an acceptable retry window. Some belong to an application coordination protocol: acknowledgements from every reader or two barriers separating writing, reading and reuse. Others are recurring relationships that RK0 can maintain directly: ownership carrying a ceiling, an invocation that remains open after acceptance, or a broadcast whose recipients are fixed before deferred dispatch.
-
-Those boundaries give a reader a method:
-
-1. **Describe the interaction before choosing storage.** Identify participants, information that must survive, ownership, completion and timing requirements.
-2. **Identify the progress dependencies.** Determine who must run or release something for each participant to proceed, including across calls and handoffs.
-3. **Choose where each obligation is maintained.** Use a kernel service where its contract matches; make remaining application protocols explicit.
-4. **Test the boundaries, not only the happy path.** Delay a receiver, overlap generations, fill storage, let a timeout race with completion, or change who owns a resource.
-5. **Compare implementations under the same contract.** Matching payloads or final counters does not establish matching progress, priority or timing behaviour.
-
-This is also why composition deserves scrutiny without being dismissed. Pattern 16 shows two structures implementing a shared reservation rule. Pattern 18 shows how individually valid synchronisation operations can still leave a required lifecycle transition unrepresented. Pattern 17 shows the alternative: represent the relationship explicitly and let the kernel maintain its scheduling consequences across task boundaries.
-
-The value of interaction-driven design is that these responsibilities are no longer accidental consequences of how the code happens to be assembled. They become part of the design that can be explained, checked and preserved when the implementation changes.
 
 ---
 

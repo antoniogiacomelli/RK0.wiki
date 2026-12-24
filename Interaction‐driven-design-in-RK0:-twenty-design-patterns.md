@@ -1,9 +1,9 @@
-# Intro starts by the conclusion
+# Conclusion 1st, as who reads?
 
 The same physical application often needs several patterns. For example, the HVAC system can combine the periodic input acquisition of Pattern 1, a persistent alarm monitor (5), an operator's replaceable setpoint (10) and the confirmed actuator invocation (16). A sensor-facing driver can use a FIFO and notification (12) while an analysis pipeline transfers scarce blocks with a ceiling (17). A design is successful when each composition maintains the underlying operational contract, not merely when all its individual API calls are legal.
  
 
-# Intro 
+# Now, Intro 
 
 https://rkernel0.org/wp-content/uploads/2026/12/dptrns.zip
 

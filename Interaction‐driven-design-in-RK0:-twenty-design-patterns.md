@@ -1,5 +1,7 @@
 # Intro
 
+https://rkernel0.org/wp-content/uploads/2026/12/dptrns.zip
+
 An embedded application is not principally a collection of threads using peripherals. It consists of cooperating activities whose relationships have meaning: a sensor supplies a measurement to a controller; a client requires a device to execute a command; a buffer becomes available only when its last user releases it; an alarm remains relevant even after somebody has observed it.
 
 Those relationships determine the software architecture. A message queue, mutex, semaphore or event bit is an implementation choice, not the starting point of the design.

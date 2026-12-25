@@ -25,6 +25,12 @@ For each pattern, identify:
 - **The RK0 design:** choose the mechanism and configure it to represent that contract. Where coordination involves multiple mechanisms, explain the invariant the application maintains.
 - **The consequences:** where the pattern works, where it does not, and what must be verified.
 
+### Reading the serial output
+
+The 22 examples below ran on a NUCLEO-F103RB with RK0 v0.95.0 and a 100 Hz tick. Each listing is followed by the output captured from USART2 at 115200 baud, 8N1. The accompanying [source archive](https://rkernel0.org/wp-content/uploads/2026/12/dptrns.zip) includes the board integration and test checks.
+
+The applications use repeatable inputs for external devices, including the modem and terminal byte streams. Pattern 18B uses the hardware timers for PWM generation and capture. Pattern 20 reads back the actuator pin. Each `PASS` records the outcome of the checks for that run. The tick values include the effects of instrumentation.
+
 ### Reading the UML sequence diagrams
 
 _Disclaimer_: UML was generated using the code as the input.
@@ -202,6 +208,25 @@ VOID kApplicationInit(VOID)
 }
 ```
 
+### STM32F103RB serial output — 1
+
+Firmware source `01_multirate.c`.
+
+```text
+RK0 interaction design | 01_multirate | 100 Hz
+tick=0 motion hold
+tick=0 display force=100 direction=200
+tick=2 motion force=102 direction=200
+tick=4 motion force=104 direction=200
+tick=6 motion force=106 direction=205
+tick=8 motion force=108 direction=205
+tick=10 motion force=110 direction=205
+tick=12 motion force=112 direction=210
+tick=20 display force=120 direction=220
+tick=40 display force=140 direction=240
+PASS
+```
+
 The startup handshake is explicit: Motion waits for both publisher initialisations, then releases Display. A ready event signifies object initialisation, not necessarily the existence of a first valid publication; `Read_()` checks that separately.
 
 ### Consequences and verification
@@ -298,6 +323,20 @@ VOID kApplicationInit(VOID)
     INIT_TASK(DisplayTask, displayTask, 10U);
     kMailboxInit(&pressureBox, pressureStorage, 2U, displayTaskHandle);
 }
+```
+
+### STM32F103RB serial output — 2
+
+Firmware source `02_process_display.c`.
+
+```text
+RK0 interaction design | 02_process_display | 100 Hz
+tick=0 draw=100000 Pa age=0 ticks
+display busy for 27 ticks
+tick=30 draw=100300 Pa age=0 ticks
+tick=40 draw=100400 Pa age=0 ticks
+tick=50 draw=100500 Pa age=0 ticks
+PASS
 ```
 
 ### Consequences and verification
@@ -482,6 +521,21 @@ VOID kApplicationInit(VOID)
 }
 ```
 
+### STM32F103RB serial output — 3A
+
+Firmware source `03a_sensor_average.c`.
+
+```text
+RK0 interaction design | 03a_sensor_average | 100 Hz
+sensor=2 sequence gap; restart window
+sensor=0 mean=1005 last-seq=10 tick=69
+sensor=1 mean=2005 last-seq=10 tick=71
+sensor=3 mean=4005 last-seq=10 tick=75
+sensor=2 mean=3010 last-seq=15 tick=113
+interrupt-drops=1 pool-drops=0 gaps=1
+PASS
+```
+
 In contrast to the historical notification-driven queue consumer, the current endpoint can directly wait for the next transferred block. There is no separate event needed to announce a queued message, and no application-managed wakeup race between checking the endpoint and waiting. The pool uses **no priority ceiling**, since the application tolerates accounted loss rather than retaining a scarce block at protected urgency. Monitor `interruptDrops` and `poolDrops` through a suitable counter-snapshot interface. Check window continuity, pool exhaustion, interleaved sensor sequences, invalid readings and stopped sources. This restores the March DocBook's §7.1.3.7.2, rather than merely using an invented averaging demo.
 
 ### Variant B — fusion of comparable measurements in one round
@@ -636,6 +690,31 @@ VOID kApplicationInit(VOID)
     INIT_TASK(ProbeCTask, probeCTask, 6U);
     kMailboxInit(&sampleBox, sampleStorage, 4U, fusionTaskHandle);
 }
+```
+
+### STM32F103RB serial output — 3B
+
+Firmware source `03b_probe_fusion.c`.
+
+```text
+RK0 interaction design | 03b_probe_fusion | 100 Hz
+round=1 probe=0 value=24000 tick=0
+round=1 probe=1 value=24300 tick=0
+round=1 probe=2 value=24600 tick=0
+round=1 accepted mean=24300 mC
+round=2 probe=0 value=24000 tick=20
+round=2 probe=1 value=4294967295 tick=20
+round=2 probe=2 value=24600 tick=20
+round=2 rejected
+round=3 probe=0 value=24000 tick=40
+round=3 probe=1 value=24300 tick=40
+round=3 probe=2 value=24600 tick=44
+round=3 rejected
+round=4 probe=0 value=24000 tick=60
+round=4 probe=1 value=24300 tick=60
+round=4 probe=2 value=24600 tick=60
+round=4 accepted mean=24300 mC
+PASS
 ```
 
 **Consequences and verification.**
@@ -793,6 +872,29 @@ VOID kApplicationInit(VOID)
     INIT_TASK(WiperTask, wiperTask, 7U);
     INIT_TASK(AudioTask, audioTask, 12U);
 }
+```
+
+### STM32F103RB serial output — 4
+
+Firmware source `04_vehicle_speed.c`.
+
+```text
+RK0 interaction design | 04_vehicle_speed | 100 Hz
+tick=0 cruise=10000 mm/s
+tick=0 wiper speed=10000
+tick=0 audio speed=10000
+tick=2 cruise=10200 mm/s
+tick=4 cruise=10400 mm/s
+tick=6 cruise=10600 mm/s
+tick=10 wiper speed=11000
+tick=20 wiper speed=12000
+tick=30 wiper speed=13000
+tick=30 audio speed=13000
+tick=40 wiper speed=14000
+tick=50 wiper speed=15000
+tick=60 wiper speed=16000
+tick=60 audio speed=16000
+PASS
 ```
 
 ### Consequences and verification
@@ -960,6 +1062,29 @@ VOID kApplicationInit(VOID)
 }
 ```
 
+### STM32F103RB serial output — 5
+
+Firmware source `05_alarms.c`.
+
+```text
+RK0 interaction design | 05_alarms | 100 Hz
+panel gen=1 active=0 unack=0
+telemetry gen=1 active=0 unack=0
+panel gen=2 active=1 unack=1
+telemetry gen=2 active=1 unack=1
+panel gen=3 active=0 unack=1
+telemetry gen=3 active=0 unack=1
+operator acknowledge=1 generation=3
+panel gen=4 active=0 unack=0
+telemetry gen=4 active=0 unack=0
+panel gen=5 active=2 unack=2
+telemetry gen=5 active=2 unack=2
+operator acknowledge=2 generation=5
+panel gen=6 active=2 unack=0
+telemetry gen=6 active=2 unack=0
+PASS
+```
+
 ### Consequences and verification
 
 The panel may be delayed or disconnected without clearing the alarm for other observers. An acknowledged but physically active alarm remains in `active`; a cleared but unacknowledged alarm remains in `unacknowledged`. Observer I/O occurs after release of the monitor. The generation check conservatively rejects acknowledgements of obsolete snapshots; the HMI must refresh and allow a new acknowledgement. Specify generation wrap and recovery if the system must handle indefinitely disconnected observers. Test cause active/clear, acknowledge before and after clearance, simultaneous sources and delayed observers. Independent hardware protection is necessary wherever alarm detection is a safety requirement.
@@ -1053,6 +1178,21 @@ VOID kApplicationInit(VOID)
     kSemaphoreInit(&pulses, 0U, MAX_PENDING_PULSES, RK_WAIT_FIFO);
     /* Enable the peripheral only after the kernel and object are ready. */
 }
+```
+
+### STM32F103RB serial output — 6
+
+Firmware source `06_flow_meter.c`.
+
+```text
+RK0 interaction design | 06_flow_meter | 100 Hz
+volume=250 uL
+volume=500 uL
+volume=750 uL
+volume=1000 uL
+volume=1250 uL
+attempted=45 accepted=38 lost=7 measured=9500 uL unreliable
+PASS
 ```
 
 ### Consequences and verification
@@ -1173,6 +1313,30 @@ VOID kApplicationInit(VOID)
 }
 ```
 
+### STM32F103RB serial output — 7
+
+Firmware source `07_observer.c`.
+
+```text
+RK0 interaction design | 07_observer | 100 Hz
+tick=0 monitor=24000 mC
+tick=1 diagnostic subscribed
+tick=5 monitor=24000 mC
+tick=10 monitor=31000 mC
+tick=10 diagnostic observation=31000 mC
+tick=15 monitor=31000 mC
+tick=20 monitor=24000 mC
+tick=25 monitor=24000 mC
+tick=30 monitor=31000 mC
+tick=35 monitor=31000 mC
+tick=40 monitor=24000 mC
+tick=40 diagnostic subscribed
+tick=45 monitor=24000 mC
+tick=50 monitor=31000 mC
+tick=50 diagnostic observation=31000 mC
+PASS
+```
+
 ### Consequences and verification
 
 The observer only captures a threshold transition occurring after its subscription; if a diagnostic requires notification when the condition is already true, it must sample and subscribe atomically or use the persistent-state monitor from Pattern 5. The registry is protected by PIP, but the callback itself is not protected by that mutex; no arbitrary slow I/O belongs in it. Static lifetime and one-shot operation permit the selected callback to remain valid after unlocking. A dynamic registry needs an in-flight reference policy. Test unregistering during notification, delayed diagnostic dispatch and a new subscription after the old event has been consumed.
@@ -1289,6 +1453,30 @@ VOID kApplicationInit(VOID)
 }
 ```
 
+### STM32F103RB serial output — 8
+
+Firmware source `08_calibration.c`.
+
+```text
+RK0 interaction design | 08_calibration | 100 Hz
+publish calibration version=1
+measurement copied version=1
+measurement using version=1
+diagnostic copied version=1
+both ACKs received for version=1
+publish calibration version=2
+measurement copied version=2
+measurement using version=2
+diagnostic copied version=2
+both ACKs received for version=2
+publish calibration version=3
+measurement copied version=3
+measurement using version=3
+diagnostic copied version=3
+both ACKs received for version=3
+PASS
+```
+
 ### Consequences and verification
 
 The acknowledgement explicitly ends one reader's use of the staging buffer, not the lifetime of the adopted local table and not necessarily physical recalibration. If configuration must switch both participants at exactly the same logical phase, add a commit boundary rather than using acknowledgement alone. A slow or missing participant postpones the next update; event acknowledgement does not automatically donate the configuration task's priority to the readers. Test a delayed reader, changed table versions and the absence of overwrites before both acknowledgements. Compare with MRM (Pattern 4), where reader adoption of every version is not required.
@@ -1375,6 +1563,35 @@ VOID kApplicationInit(VOID)
     INIT_TASK(PrinterTask, printerTask, 8U);
     kMailboxInit(&printBox, printStorage, 2U, printerTaskHandle);
 }
+```
+
+### STM32F103RB serial output — 9
+
+Firmware source `09_printer.c`.
+
+```text
+RK0 interaction design | 09_printer | 100 Hz
+tick=0 scan serial=1
+tick=0 admitted serial=1
+tick=0 scan serial=2
+tick=0 admitted serial=2
+tick=0 scan serial=3
+tick=1 print start serial=1
+tick=9 printed serial=1
+tick=9 admitted serial=3
+tick=9 scan serial=4
+tick=9 print start serial=2
+tick=17 printed serial=2
+tick=17 admitted serial=4
+tick=17 scan serial=5
+tick=17 print start serial=3
+tick=25 printed serial=3
+tick=25 admitted serial=5
+tick=25 print start serial=4
+tick=33 printed serial=4
+tick=33 print start serial=5
+tick=41 printed serial=5
+PASS
 ```
 
 ### Consequences and verification
@@ -1473,6 +1690,23 @@ VOID kApplicationInit(VOID)
     INIT_TASK(FanTask, fanTask, 5U);
     kMailboxInit(&fanReference, referenceStorage, 2U, fanTaskHandle);
 }
+```
+
+### STM32F103RB serial output — 10
+
+Firmware source `10_fan_setpoint.c`.
+
+```text
+RK0 interaction design | 10_fan_setpoint | 100 Hz
+tick=0 CAN target=1000 rpm
+tick=0 CAN target=2000 rpm
+tick=0 CAN target=3000 rpm
+tick=0 applied target=3000 rpm
+tick=5 applied target=3000 rpm
+tick=10 applied target=3000 rpm
+tick=15 applied target=3000 rpm
+tick=20 reference expired; simulated fan safe state
+PASS
 ```
 
 ### Consequences and verification
@@ -1594,6 +1828,21 @@ VOID kApplicationInit(VOID)
     kMboxInstallSendCbk(&speedBox, NotifyMotor_);
     kMboxInstallSendCbk(&calibrationBox, NotifyMotor_);
 }
+```
+
+### STM32F103RB serial output — 11
+
+Firmware source `11_motor_service.c`.
+
+```text
+RK0 interaction design | 11_motor_service | 100 Hz
+tick=0 calibration start id=17
+tick=3 CAN target=1000
+tick=3 CAN target=2000
+tick=3 CAN target=3000
+tick=8 calibration complete id=17
+tick=8 motor demand=3000
+PASS
 ```
 
 ### Consequences and verification
@@ -1786,6 +2035,20 @@ VOID kApplicationInit(VOID)
     kFIFOInit(&rxFifo, rxStorage, sizeof rxStorage);
     kFIFOInit(&txFifo, txStorage, sizeof txStorage);
 }
+```
+
+### STM32F103RB serial output — 12
+
+Firmware source `12_uart_modem.c`.
+
+```text
+RK0 interaction design | 12_uart_modem | 100 Hz
+valid modem frame=PING
+TX bytes=3 (expected 3)
+RX loss: FIFO flushed and parser reset
+valid modem frame=NEXT
+TX bytes=6 (expected 6)
+PASS
 ```
 
 ### Consequences and verification
@@ -1981,6 +2244,18 @@ VOID kApplicationInit(VOID)
 }
 ```
 
+### STM32F103RB serial output — 13
+
+Firmware source `13_terminal.c`.
+
+```text
+RK0 interaction design | 13_terminal | 100 Hz
+shell committed line=status
+shell committed line=CAL
+overlong lines discarded=1 RX loss recoveries=1
+PASS
+```
+
 ### Consequences and verification
 
 The Shell depends on complete-line delivery, not a UART or keyboard implementation. Moving the line discipline to USB CDC, for example, changes the byte transport rather than the interpreter's contract. Backpressure against a slow shell can fill the RX FIFO, so apply flow control or explicit loss policy. The example flushes a bounded FIFO with interrupts masked on detected loss; measure that exceptional critical-section duration against the UART's timing needs. Test backspace, CR/LF, a long line, burst reception and loss during line editing. An admitted line must survive subsequent edits and the shell must never act on an incomplete command.
@@ -2115,6 +2390,24 @@ VOID kApplicationInit(VOID)
 }
 ```
 
+### STM32F103RB serial output — 14
+
+Firmware source `14_flash_completion.c`.
+
+```text
+RK0 interaction design | 14_flash_completion | 100 Hz
+tick=0 loader submitted seq=1
+tick=0 flash start seq=1 addr=0x1020
+tick=5 completion delivered seq=1 status=0
+tick=5 loader submitted seq=2
+tick=6 flash start seq=2 addr=0x1040
+tick=11 completion delivered seq=2 status=1
+tick=11 loader submitted seq=3
+tick=12 flash start seq=3 addr=0x1060
+tick=17 completion delivered seq=3 status=0
+PASS
+```
+
 ### Consequences and verification
 
 Admission, peripheral start, physical completion and response delivery are separate transitions. A start handler that blocks the same dispatcher until it handles completion would prevent its own progress. The board driver must guarantee a completion indication even for failure, or provide a recovery protocol including operation IDs and peripheral reset. Check the chosen flash's actual busy and completion mechanism; not all devices expose a direct completion IRQ. An SPI transfer-complete interrupt alone does not prove programming completed. Test delayed completion, a failed program, and a queued request while busy. Authenticating firmware, address-range validation, rollback protection and power-loss-safe updates are outside this coordination example.
@@ -2218,6 +2511,20 @@ VOID kApplicationInit(VOID)
     INIT_TASK(WorkerTask, workerTask, 9U);
     kMailboxInit(&workBox, workStorage, 2U, workerTaskHandle);
 }
+```
+
+### STM32F103RB serial output — 15
+
+Firmware source `15_shared_worker.c`.
+
+```text
+RK0 interaction design | 15_shared_worker | 100 Hz
+tick=1000 worker maintenance start
+tick=1002 urgent export requested
+tick=1002 export admitted id=1
+tick=1012 worker maintenance end
+tick=1012 export id=1 wait=10 ticks
+PASS
 ```
 
 ### Consequences and verification
@@ -2415,6 +2722,22 @@ VOID kApplicationInit(VOID)
 }
 ```
 
+### STM32F103RB serial output — 16
+
+Firmware source `16_hvac.c`.
+
+```text
+RK0 interaction design | 16_hvac | 100 Hz
+tick=0 waiting for valid HVAC inputs
+tick=10 actuator seq=1 fan=20% effective-prio=1
+tick=10 supervisor reply seq=1 status=0 fan=20%
+tick=20 actuator seq=2 fan=20% effective-prio=1
+tick=20 supervisor reply seq=2 status=0 fan=20%
+tick=30 actuator seq=3 fan=20% effective-prio=1
+tick=30 supervisor reply seq=3 status=0 fan=20%
+PASS
+```
+
 ### Consequences and verification
 
 The sensor snapshot is coherent as software state, but timestamps must establish whether its constituent measurements are sufficiently recent. The actuator is not a permanently high-priority task: the queued caller donates urgency; after acceptance the server follows the caller's effective priority, subject to other contributions. Reply commitment and retrieval are separate: RK0 retains the invocation's scheduling relationship until the client obtains its reply. A channel call alone does not establish actuator response-time bounds.
@@ -2539,6 +2862,29 @@ VOID kApplicationInit(VOID)
 }
 ```
 
+### STM32F103RB serial output — 17
+
+Firmware source `17_vibration.c`.
+
+```text
+RK0 interaction design | 17_vibration | 100 Hz
+tick=0 reporter heartbeat
+tick=3 acquisition seq=1 ceiling=3
+tick=3 analysis owns block effective-prio=3
+seq=1 energy=64 after-free-prio=8
+tick=6 acquisition seq=2 ceiling=3
+tick=6 analysis owns block effective-prio=3
+seq=2 energy=256 after-free-prio=8
+tick=9 acquisition seq=3 ceiling=3
+tick=9 analysis owns block effective-prio=3
+seq=3 energy=576 after-free-prio=8
+tick=10 reporter heartbeat
+tick=12 acquisition seq=4 ceiling=3
+tick=12 analysis owns block effective-prio=3
+seq=4 energy=1024 after-free-prio=8
+PASS
+```
+
 ### Consequences and verification
 
 The ceiling follows ownership, not a short queue insertion operation: allocation can contribute the ceiling; successful transfer removes the producer's ownership contribution and applies it to the receiver; free removes the receiver's contribution. Other priority contributions remain in effect independently. This differs from simply protecting a pointer queue with a mutex. Size the pool and capture staging to tolerate the physical acquisition rate; blocking AcquisitionTask cannot stop an uncontrolled ADC or accelerometer stream. Bound the work while owning a protected block, including interference and any nested dependency. Verify exclusive ownership, pool exhaustion, priority transitions and release of the ceiling on free. DMA directly into message-pool storage would need an explicit hardware ownership protocol and is not claimed here.
@@ -2634,6 +2980,27 @@ VOID kApplicationInit(VOID)
     kBarrierInit(&readyToRead, 3U);
     kBarrierInit(&readyToOverwrite, 3U);
 }
+```
+
+#### STM32F103RB serial output — 18A
+
+Firmware source `18a_frame_barrier.c`.
+
+```text
+RK0 interaction design | 18a_frame_barrier | 100 Hz
+tick=0 measurement frame=1
+tick=2 status frame=1
+tick=2 display begins frame=1
+tick=7 display completed frame=1
+tick=7 measurement frame=2
+tick=9 status frame=2
+tick=9 display begins frame=2
+tick=14 display completed frame=2
+tick=14 measurement frame=3
+tick=16 status frame=3
+tick=16 display begins frame=3
+tick=21 display completed frame=3
+PASS
 ```
 
 ### Consequences of the single-buffer design
@@ -2818,6 +3185,30 @@ VOID kApplicationInit(VOID)
 }
 ```
 
+#### STM32F103RB serial output — 18B
+
+Firmware source `18b_pwm_capture.c`.
+
+TIM3 generated the PWM signal internally. TIM2 captured the period and TIM4 counted only while the signal was high. Both counters ran at 50 kHz and latched on the same rising edge. The monitor recorded the snapshots in RAM and printed them after capture stopped.
+
+```text
+RK0 interaction design | 18b_pwm_capture | 100 Hz
+TIM3 OC1REF -> TIM2 period + TIM4 gated high | counter=50000 Hz
+seq=1 incomplete first cycle rejected
+seq=4 tick=4 read=0 write=1 period=1000 high=800 duty=800/1000 hz=50 during-read=0
+seq=5 tick=5 read=1 write=0 period=500 high=250 duty=500/1000 hz=100 during-read=2
+seq=7 tick=8 read=0 write=1 period=500 high=250 duty=500/1000 hz=100 during-read=2
+seq=9 tick=11 read=1 write=0 period=500 high=250 duty=500/1000 hz=100 during-read=3
+seq=12 tick=16 read=0 write=1 period=1000 high=800 duty=800/1000 hz=50 during-read=3
+seq=15 tick=20 read=1 write=0 period=500 high=250 duty=500/1000 hz=100 during-read=2
+seq=17 tick=23 read=0 write=1 period=500 high=250 duty=500/1000 hz=100 during-read=3
+seq=20 tick=28 read=1 write=0 period=1000 high=800 duty=800/1000 hz=50 during-read=3
+seq=23 tick=32 read=0 write=1 period=500 high=250 duty=500/1000 hz=100 during-read=2
+seq=25 tick=35 read=1 write=0 period=500 high=250 duty=500/1000 hz=100 during-read=3
+skipped=14 redundant=1 overcapture=0 stable-under-IRQ=9
+PASS
+```
+
 #### Why the exchange must be protected
 
 The task modifies the position used by the ISR. Without exclusion, an interrupt between the index update and the clearing of `readyToRead` could publish a new observation and then have that readiness indication erased by the task. The exchange and flag update must be indivisible with respect to the producing interrupt.
@@ -2844,7 +3235,7 @@ Feed TIM2 from a known PWM source (for example, a spare timer output routed to t
 - index swaps occur only with a new completed publication, including redundant notification tests;
 - the task processes with interrupts enabled; the masked exchange is measured separately if a latency bound matters.
 
-A stale or missing signal requires its own freshness supervision. Skipped task observations are distinct from hardware overcapture; the sequence counter counts ISR publications, not undetected physical edges. The listing was syntax-checked against the reviewed API signatures with stand-in kernel object types. A bounded abstract interleaving check covered 386 states over six ISR publications, including interrupt execution between notification consumption and exchange and between the two task field reads; it found no mixed pairs or stale acquisitions. This checks the ownership protocol, not the actual kernel or timer driver. No STM32F103RB pass or timing measurement is claimed for this revised example.
+A stale or missing signal requires its own freshness supervision. Skipped task observations are distinct from hardware overcapture; the sequence counter counts ISR publications, not undetected physical edges. The listing was syntax-checked against the reviewed API signatures with stand-in kernel object types. A bounded abstract interleaving check covered 386 states over six ISR publications, including interrupt execution between notification consumption and exchange and between the two task field reads; it found no mixed pairs or stale acquisitions. This checks the ownership protocol, not the actual kernel or timer driver. In the separate STM32F103RB run shown above, the monitor acquired ten valid pairs and skipped 14 intermediate observations. The counters reported zero overcaptures. The task retained a stable snapshot during nine analyses that overlapped new publications.
 
 
 ## 19. Time-of-publication fan-out — synchronous diagnostic input snapshot
@@ -2966,6 +3357,26 @@ VOID kApplicationInit(VOID)
     kBroadcastMesgInit(&inputBroadcast, broadcastStorage, 2U);
     /* Configure the timer ISR and RK0 post-processing service. */
 }
+```
+
+### STM32F103RB serial output — 19
+
+Firmware source `19_broadcast.c`.
+
+```text
+RK0 interaction design | 19_broadcast | 100 Hz
+coverage missed=0 partial=0 pattern=0 edge=0
+pattern received bits=1 stamp=5
+edge received bits=1 stamp=5
+pattern received bits=2 stamp=10
+pattern received bits=3 stamp=15
+edge received bits=3 stamp=15
+pattern received bits=4 stamp=20
+pattern received bits=5 stamp=25
+edge received bits=5 stamp=25
+edge received bits=7 stamp=35
+coverage missed=0 partial=9 pattern=19 edge=10
+PASS
 ```
 
 ### Consequences and verification
@@ -3153,6 +3564,53 @@ VOID kApplicationInit(VOID)
     INIT_TASK(DispenserTask, dispenserTask, 7U);
     kChannelInit(&dispenserChannel, &dispenserTaskHandle, SYNCH_INVOCATION);
 }
+```
+
+### STM32F103RB serial output — 20
+
+Firmware source `20_dispense_retry.c`.
+
+The test used the onboard LED on PA5 as the actuator and checked the pin level through GPIOA_IDR. The quantities are simulated. Status 0 means success, 1 means an invalid quantity, 2 means the same ID was reused with a different quantity, and 3 means an unexpected ID.
+
+```text
+RK0 interaction design | 20_dispense_retry | 100 Hz
+tick=0 call id=1 target=2500 uL
+tick=20 timeout before acceptance id=1 edges=0
+tick=20 pending id=1; retry same quantity
+tick=25 call id=1 target=2500 uL
+tick=25 accepted id=1 target=2500 uL
+tick=25 PA5 rising id=1 target=2500 uL edges=1
+tick=45 timeout after acceptance id=1 edges=1
+tick=45 pending id=1; retry same quantity
+tick=50 call id=1 target=2500 uL
+tick=50 channel busy id=1 edges=1
+tick=50 pending id=1; retry same quantity
+tick=55 call id=1 target=2500 uL
+tick=55 channel busy id=1 edges=1
+tick=55 pending id=1; retry same quantity
+tick=58 PA5 falling id=1 simulated=2500 uL
+tick=58 abandoned invocation closed id=1
+tick=60 call id=1 target=2500 uL
+tick=60 accepted id=1 target=2500 uL
+tick=60 cached replay id=1
+tick=60 reply id=1 status=0 measured=2500 uL edges=1
+tick=61 call id=1 target=3000 uL
+tick=61 accepted id=1 target=3000 uL
+tick=61 reply id=1 status=2 measured=0 uL edges=1
+tick=62 call id=3 target=4500 uL
+tick=62 accepted id=3 target=4500 uL
+tick=63 reply id=3 status=3 measured=0 uL edges=1
+tick=63 call id=2 target=0 uL
+tick=63 accepted id=2 target=0 uL
+tick=64 reply id=2 status=1 measured=0 uL edges=1
+tick=64 call id=2 target=4000 uL
+tick=64 accepted id=2 target=4000 uL
+tick=65 PA5 rising id=2 target=4000 uL edges=2
+tick=69 PA5 falling id=2 simulated=4000 uL
+tick=69 id=2 reply committed; delaying controller 22 ticks
+tick=91 reply id=2 status=0 measured=4000 uL edges=2
+PA5 rising edges=2 IDs=1,2
+PASS
 ```
 
 ### Consequences and verification
